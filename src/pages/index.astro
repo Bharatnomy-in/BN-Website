@@ -951,6 +951,8 @@ const folio = (o: any) => `<p class="folio label${o.sticky ? ' folio--sticky' : 
 const legend = (o: any) => { const gaps = [12,8,5.5,3.6,2.5]; return `<figure class="legend${o.class ? ' ' + o.class : ''}" style="--tilt:${tilt(o.seed ?? o.title, 0)}deg"><figcaption class="label legend-title">${escapeHtml(o.title)}</figcaption>${o.hachure ? `<div class="legend-hatch"><svg viewBox="0 0 150 22" width="150" height="22" aria-hidden="true">${gaps.map((g,i)=>`<svg x="${i*30}" y="0" width="28" height="22" viewBox="0 0 28 22">${Array.from({length:Math.ceil(50/g)+1},(_,k)=>`<line x1="${k*g-20}" y1="22" x2="${k*g}" y2="0" stroke="currentColor" stroke-width="0.7"/>`).join('')}<rect x="0.5" y="0.5" width="27" height="21" fill="none" stroke="currentColor" stroke-width="0.75"/></svg>`).join('')}</svg><p class="label"><span>SPARSE = FEW HOT DAYS</span><span>DENSE = MANY</span></p>${o.range ? `<p class="mono legend-range">${escapeHtml(o.range)}</p>` : ''}</div>` : `<ul class="legend-list">${(o.entries ?? []).map((e:any)=>`<li><span class="legend-swatch" style="background:${escapeHtml(e.color)}"></span><span class="mono">${escapeHtml(e.label)}</span></li>`).join('')}${o.nodata ? `<li><span class="legend-swatch legend-swatch--nodata"></span><span class="mono">${escapeHtml(o.nodataLabel || 'no data')}</span></li>` : ''}</ul>`}</figure>`; };
 const trendFigure = (o: any) => `<figure class="trendfig${o.class ? ' ' + o.class : ''}">${o.caption ? `<p class="label trendfig-cap">${escapeHtml(o.caption)}</p>` : ''}<div class="trendfig-plot">${renderTrend(o)}</div><figcaption class="source label">SOURCE: ${escapeHtml(o.source)}${o.href ? ` · <a href="${escapeHtml(o.href)}">OPEN IN ATLAS</a>` : ''}</figcaption></figure>`;
 const specimenTag = (o: any) => { const d=o.dataset, key=o.seed ?? d?.code ?? o.planned ?? 'tag'; const dg=tilt(key,1), drop=Math.round(rng(key+'drop')()*20), H=o.headingTag??'h3'; const basePath=d?u(`/data/${d.slug}/${d.folder}`):''; return `<article class="tag${d?'':' tag--planned'}${o.class?' '+o.class:''}" style="--tilt:${dg}deg; --drop:${drop}px"><span class="tag-string" aria-hidden="true"></span><span class="tag-hole" aria-hidden="true"></span>${d?`<p class="label tag-code">${escapeHtml(d.code)}</p><${H} class="display tag-title"><a href="${u(`/datasets/${d.slug}`)}">${escapeHtml(d.title)}</a></${H}><p class="label tag-cover">${escapeHtml(o.state??'Maharashtra').toUpperCase()} · ${d.districts} DISTRICTS · ${d.first_year}–${d.last_year}</p><dl class="tag-facts label"><div><dt>Columns</dt><dd class="num">${d.columns}</dd></div><div><dt>Rows</dt><dd class="num">${d.rows.toLocaleString('en-IN')}</dd></div><div><dt>Formats</dt><dd>CSV · JSON</dd></div><div><dt>Size</dt><dd class="num">${d.csv_kb} KB CSV</dd></div></dl><p class="tag-dl"><a href="${basePath}.csv" download>CSV</a><a href="${basePath}.json" download>JSON</a><a href="${u(`/datasets/${d.slug}`)}">Dataset page</a></p>`:`<p class="label tag-code">COMING</p><${H} class="display tag-title">${escapeHtml(o.planned)}</${H}>${o.note?`<p class="tag-note">${escapeHtml(o.note)}</p>`:''}`}</article>`; };
+// Dataset tag from the live catalog (Datasets page entries), with its dashboard when it has one.
+const catTag = (c: any) => { const dg = tilt(c.code, 1), drop = Math.round(rng(c.code + 'drop')() * 20); const cover = c.level === 'state' ? 'MAHARASHTRA · STATE TOTAL' : `MAHARASHTRA · ${c.districts} DISTRICTS`; return `<article class="tag" style="--tilt:${dg}deg; --drop:${drop}px"><span class="tag-string" aria-hidden="true"></span><span class="tag-hole" aria-hidden="true"></span><p class="label tag-code">${escapeHtml(c.code)} · ${escapeHtml(c.theme.toUpperCase())}</p><h3 class="display tag-title"><a href="${u(`/datasets/${c.slug}`)}">${escapeHtml(c.title)}</a></h3><p class="label tag-cover">${cover} · ${escapeHtml((c.period ?? '').replace(/ to /g, '–'))}</p><dl class="tag-facts label"><div><dt>Rows</dt><dd class="num">${c.rows.toLocaleString('en-IN')}</dd></div><div><dt>Columns</dt><dd class="num">${c.columns}</dd></div><div><dt>Formats</dt><dd>CSV · JSON</dd></div><div><dt>Zip</dt><dd class="num">${c.zip_kb} KB</dd></div></dl><p class="tag-dl"><a href="${u(`/data/${c.slug}/${c.folder}.zip`)}" download>Download</a><a href="${u(`/datasets/${c.slug}`)}">Dataset</a>${c.dashboard ? `<a href="${u(`/dashboard?d=${c.dashboard}`)}">Dashboard</a>` : ''}</p></article>`; };
 const sketchMap = (o: any) => { const fc=districtsGeo(); const fitTo=o.extend?{type:'FeatureCollection',features:[...fc.features,{type:'Feature',properties:{},geometry:{type:'MultiPoint',coordinates:[[o.extend[0],o.extend[1]],[o.extend[2],o.extend[3]]]}}]}:stateGeo(); const frame=frameFor(fitTo,o.width??640,o.height??470,o.pad??14); const ds=sketchDistricts(fc,{frame,values:o.values,range:o.range,seedSalt:o.seedSalt??0}); const pts=(o.waypoints??[]).map((w:any,i:number)=>{let x:number,y:number;if(w.lgd){const d=ds.find((q:any)=>q.lgd===w.lgd)!;x=d.x;y=d.y;}else [x,y]=frame.project([w.lon,w.lat]);return {...w,x,y,n:String(i+1).padStart(2,'0'),ring:roughCircle(x,y,22,900+i)};}); const route=pts.length>1?'M'+pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L'):''; return `<svg class="sketch${o.colors?' sketch--color':''}${o.class?' '+o.class:''}" viewBox="0 0 ${o.width??640} ${o.height??470}" role="img" aria-label="${escapeHtml(o.title)}">${o.desc?`<desc>${escapeHtml(o.desc)}</desc>`:''}<g class="sketch-districts">${ds.map((d:any)=>`<g class="sk-d${d.lgd===o.selected?' is-selected':''}" data-lgd="${d.lgd}" data-name="${escapeHtml(d.name)}"><path class="sk-hit" d="${d.plain}"${o.colors?.[d.lgd]?` style="fill:${o.colors[d.lgd]}"`:''}/>${d.hatch.length?`<path class="sk-hatch" d="${d.hatch.join(' ')}"/>`:''}<path class="sk-line" d="${d.outline.join(' ')}"/><title>${escapeHtml(d.name)}${o.values?`: ${o.values[d.lgd]==null?'no data':fmt(o.values[d.lgd],0)}${o.unit?' '+o.unit:''}`:''}</title></g>`).join('')}</g>${route?`<path class="wp-route" d="${route}"/>`:''}${pts.map(p=>`<g class="wp" transform-origin="${p.x} ${p.y}"><circle cx="${p.x}" cy="${p.y}" r="11" class="wp-fill"/><path d="${p.ring}" class="wp-ring"/><text x="${p.x}" y="${p.y+3.5}" text-anchor="middle" class="wp-n">${p.n}</text><text x="${p.x+16}" y="${p.y+4}" class="wp-label">${escapeHtml(p.label)}</text></g>`).join('')}</svg>`; };
 const indiaSketch = (o:any={}) => { const width=o.width??620,height=o.height??700,cls=o.class??'',thaneId=o.thaneId??'sk-thane',mhId=o.mhId??'sk-mh';const india=indiaGeo(),frame=frameFor(india,width,height,8),states=sketchOutlines(india,frame,{roughness:.55}),mh=districtsGeo(),uniform=Object.fromEntries(mh.features.map((f:any)=>[String(f.properties.lgd),1])),ds=sketchDistricts(mh,{frame,values:uniform,range:[0,1],gap:[4.2,4.2],roughness:.5,hatchWeight:.5}),thane=ds.find((d:any)=>d.name==='Thane'),mhState=states.find((s:any)=>s.props.mapped),cx=ds.reduce((a:number,d:any)=>a+d.x,0)/ds.length,cy=ds.reduce((a:number,d:any)=>a+d.y,0)/ds.length,ring=roughCircle(cx,cy,22,4242);return `<svg class="india ${cls}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Map of India by state. Maharashtra is inked in with its 35 districts; other states are outlines, not yet mapped."><g class="india-states">${states.filter((s:any)=>!s.props.mapped).map((s:any)=>`<path d="${s.d}"><title>${escapeHtml(s.props.name)}: not yet mapped</title></path>`).join('')}</g><g class="india-mh" id="${mhId}"><g class="india-mh-fill">${ds.map((d:any)=>`<path d="${d.plain}"/>`).join('')}</g><g class="india-mh-hatch">${ds.map((d:any)=>`<path d="${d.hatch.join(' ')}"/>`).join('')}</g><g class="india-mh-lines">${ds.map((d:any)=>`<path class="draw" pathLength="1" d="${d.outline.join(' ')}"${d.name==='Thane'?` id="${thaneId}"`:''}><title>${escapeHtml(d.name)}</title></path>`).join('')}</g>${mhState?`<path class="india-mh-edge" d="${mhState.d}"/>`:''}</g><g class="india-wp" id="sk-mh-pt"><circle cx="${cx}" cy="${cy}" r="11" class="wp-fill"/><path d="${ring}" class="wp-ring"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" class="wp-n">01</text></g>${thane?`<circle cx="${thane.x}" cy="${thane.y}" r="1" fill="none" id="${thaneId}-pt"/>`:''}</svg>`; };
 // ===== Ch. III map layers: temperature, rainfall, air quality =====
@@ -1076,7 +1078,7 @@ const census = (slots: Record<string, string>, o: any = {}) => {
   };
   return `<div class="census" data-census data-layers='${JSON.stringify(built.map((b: any) => b.client)).replace(/'/g, '&#39;')}'>`
     + `<div class="census-map">`
-    + `<div class="census-controls"><p class="census-decade display" aria-live="off" data-decade></p><div class="layer-wrap"><div class="layer-switch" role="group" aria-label="Map layer">${layers.map((L: any, i: number) => `<button type="button" class="layer-btn label" data-layer-btn="${L.id}" aria-pressed="${i === 0}">${escapeHtml(L.button)}</button>`).join('')}</div>${mapHint()}</div></div>`
+    + `<div class="census-controls"><div class="layer-wrap"><p class="layer-ask label">Switch the map</p><div class="layer-switch" role="group" aria-label="Map layer">${layers.map((L: any, i: number) => `<button type="button" class="layer-btn" data-layer-btn="${L.id}" aria-pressed="${i === 0}"><span class="lt-sw" aria-hidden="true">${L.scale.legend.map((e: any) => `<i style="background:${e.color}"></i>`).join('')}</span><span class="lt-name">${escapeHtml(L.button)}</span><span class="lt-sub">${escapeHtml(({ temperature: 'Unusually hot days', rainfall: 'Monsoon against normal', aqi: 'Days with AQI above 100' } as any)[L.id] ?? '')}</span></button>`).join('')}</div></div><p class="census-decade display" aria-live="off" data-decade></p></div>`
     + `<svg class="sketch census-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${escapeHtml(first.L.mapAria)}" data-map-svg><defs><pattern id="census-nodata" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#4C535C" stroke-width="0.8" opacity="0.55"/></pattern></defs>`
     + `<g class="census-fill">${outline.map((d: any) => `<path data-lgd="${d.lgd}" d="${d.plain}"/>`).join('')}</g>`
     + `<g class="census-nodata">${outline.map((d: any) => `<path data-lgd="${d.lgd}" d="${d.plain}" fill="url(#census-nodata)"/>`).join('')}</g>`
@@ -1197,7 +1199,7 @@ const censusSlots: Record<string, string> = {
         </p>
       </div>
     </div>
-    <Fragment set:html={ticker(s.ticker.map((t) => t.text), {label:"Latest readings from our data", speed:30})} />
+    <Fragment set:html={ticker((s.home_ticker ?? s.ticker).map((t) => t.text), {label:"Readings from our datasets", speed:30})} />
   </section>
 
   <!-- ================================================== CH. I · FIVE LENSES -->
@@ -1288,22 +1290,20 @@ const censusSlots: Record<string, string> = {
     <div class="sheet five-sheet">
       <div class="five-head">
         <h2 id="h-five" class="display t-xl">Take the data with you.</h2>
-        <p class="t-lead measure">Our first two datasets are live: district-level temperature and rainfall for Maharashtra, every year since {Math.min(temp.first_year, rain.first_year)}. CSV and JSON, with sources and methods attached.</p>
+        <p class="t-lead measure">{s.catalog.length} datasets are live for Maharashtra: climate, air, water, forests and energy, from {Math.min(temp.first_year, rain.first_year)} to 2026. Every file is free, in CSV and JSON, with its source and method attached.</p>
       </div>
-      <dl class="five-who">
-        <div><dt class="label">Civic actors & citizens</dt><dd>Transparent, evidence-based data and systems-level analysis that connects issues most coverage treats in isolation.</dd></div>
-        <div><dt class="label">Market & institutional actors</dt><dd>Rigorous, non-partisan primary datasets and macro-level risk assessments, not just headline indicators.</dd></div>
+      <dl class="five-stats">
+        <div><dt class="label">Datasets</dt><dd class="display">{s.catalog.length}</dd></div>
+        <div><dt class="label">Dashboards</dt><dd class="display">{new Set(s.catalog.map((c) => c.dashboard).filter(Boolean)).size}</dd></div>
+        <div><dt class="label">Rows of data</dt><dd class="display">{Math.round(s.catalog.reduce((a, c) => a + c.rows, 0) / 1000)}k</dd></div>
+        <div><dt class="label">Districts</dt><dd class="display">{s.district_count}</dd></div>
       </dl>
       <div class="five-tags" data-sc-reveal="up" data-sc-reveal-at="0.12 0.42">
         <svg class="five-string" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0,5 C250,15 750,15 1000,5" /></svg>
-        <Fragment set:html={specimenTag({dataset:temp})} />
-        <Fragment set:html={specimenTag({dataset:rain})} />
-        <Fragment set:html={specimenTag({planned:"Original survey data"})} />
-        <Fragment set:html={specimenTag({planned:"Cleaned government data"})} />
-        <Fragment set:html={specimenTag({planned:"Proprietary indices"})} />
+        {['temperature', 'rainfall', 'air-quality', 'power-stations', 'electricity-supply'].map((slug) => s.catalog.find((c) => c.slug === slug)).filter(Boolean).map((c) => <Fragment set:html={catTag(c)} />)}
       </div>
       <aside class="mnote five-note"><span class="label mnote-label">Data standard</span>Open formats, CSV and JSON, with source and collection-date metadata attached to every file. Government data is used with source attribution.</aside>
-      <p class="five-more"><Fragment set:html={button("All datasets", {href:u("/datasets"), primary:true})} /></p>
+      <p class="five-more"><Fragment set:html={button(`All ${s.catalog.length} datasets`, {href:u("/datasets"), primary:true})} /> <Fragment set:html={button("Dashboards", {href:u("/dashboard"), primary:true})} /></p>
     </div>
   </section>
 
@@ -1312,7 +1312,7 @@ const censusSlots: Record<string, string> = {
     <div class="sheet colophon-sheet">
       <h2 id="h-colophon" class="visually-hidden">Colophon</h2>
       <p class="display t-l colophon-line">Bharatnomy is young, independent and building in the open. Write to us at <a href="mailto:namaste@bharatnomy.com">namaste@bharatnomy.com</a>.</p>
-      <p class="colophon-sub">We are building our first body of work in public, and we will email when research, datasets or dashboards go live, only when there is something real to share. Until then, open the Atlas.</p>
+      <p class="colophon-sub">We are building our first body of work in public, and we will email when research, datasets or dashboards go live, only when there is something real to share. Until then, browse the datasets.</p>
       <div class="colophon-small mono soft">
         <p>Srikar, Partner &amp; CEO · Kartik, Partner · Sanchit, Partner</p>
         <p>Set in Big Shoulders Display and Geist. Maps drawn from Census 2011 district boundaries (DataMeet). Data: India Meteorological Department.</p>
@@ -2800,11 +2800,11 @@ if (census && act) {
         const { L, groups, clip, nib } = cur;
         const frames = L.frames, n = frames.length;
         const raw = frameAt(p, n);
-        const silent = raw < -0.45;
+        const silent = false;   // the map opens already shaded with its first frame
         const c = Math.max(0, Math.min(n - 1, raw));
         const k0 = Math.floor(c), k1 = Math.min(n - 1, k0 + 1);
         const t = k1 === k0 ? 0 : ease(c - k0);
-        const intro = clamp((raw + 0.5) / 0.5); // first frame fades in from blank paper
+        const intro = 1;
         groups.forEach((g, i) => {
             const o = silent ? 0 : i === k0 ? (1 - t) * intro : i === k1 ? t * intro : 0;
             g.style.opacity = o.toFixed(3);
@@ -3222,18 +3222,18 @@ p, li { text-wrap: pretty; }
   border-top: var(--hair);
   border-bottom: var(--hair);
   overflow: hidden;
-  /* A deep navy band that sits under the blue title mark: same family,
-     a step darker and a touch more indigo, so the two read together. */
-  background: linear-gradient(90deg, #1C2F6E, #24408F 55%, #1C2F6E);
-  color: #E4EBFB;
-  border-color: #16255A;
+  /* turmeric band (the energy lens colour), ink text: it sets the readings
+     apart from the blue title mark and the blue footer */
+  background: var(--lens-eng);
+  color: var(--ink);
+  border-color: var(--ink);
   padding: 10px 0 9px;
 }
-html[data-theme="dark"] .ticker { background: linear-gradient(90deg, #17244F, #1E3470 55%, #17244F); color: #C9D6F6; border-color: #2B3F7A; }
+html[data-theme="dark"] .ticker { background: #B8860B; color: #16181C; border-color: #16181C; }
 .ticker-track { display: flex; width: max-content; animation: ticker var(--ticker-dur, 80s) linear infinite; }
 .ticker:hover .ticker-track, .ticker:focus .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
 .ticker-list { display: flex; gap: 0; padding: 0; margin: 0; list-style: none; white-space: nowrap; }
-.ticker-list li { padding: 0 var(--s-5); border-right: 1px solid rgba(160, 185, 240, 0.4); }
+.ticker-list li { padding: 0 var(--s-5); border-right: 1px solid rgba(22, 24, 28, 0.35); }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none; width: auto; }
@@ -3569,17 +3569,29 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
 .census-map > .census-legends { grid-area: legends; }
 .census [hidden] { display: none !important; }
 .census-nodata path { opacity: 0; stroke: none; pointer-events: none; }
-.census-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--s-2) var(--s-4); min-height: 34px; position: relative; z-index: 2; }
-.layer-wrap { position: relative; }
-.layer-switch { display: inline-flex; border: var(--hair); background: var(--paper-raised); }
+.census-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--s-3) var(--s-5); position: relative; z-index: 2; margin-bottom: var(--s-3); }
+.layer-wrap { display: grid; gap: 6px; }
+.layer-ask { color: var(--accent); margin: 0; display: flex; align-items: center; gap: 8px; }
+.layer-ask::after { content: "↓"; font-family: var(--f-mono); animation: layer-nudge 1.6s ease-in-out infinite; }
+@keyframes layer-nudge { 50% { transform: translateY(3px); } }
+.layer-switch { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .layer-btn {
-  font: inherit; font-size: 0.66rem; letter-spacing: var(--track-label); text-transform: uppercase;
-  color: var(--ink); background: transparent; border: 0; padding: 7px 11px; cursor: pointer; min-height: 32px;
+  font: inherit; color: var(--ink); background: var(--paper-raised); border: var(--hair); border-radius: 0; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left;
+  padding: 9px 14px 9px 10px; min-width: 180px; transition: box-shadow 120ms linear, transform 120ms linear;
 }
-.layer-btn + .layer-btn { border-left: var(--hair); }
-.layer-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.layer-btn:hover:not([aria-pressed="true"]) { background: var(--accent-wash); }
+.layer-btn .lt-sw { grid-row: 1 / 3; display: grid; grid-template-rows: repeat(5, 6px); width: 12px; border: 1px solid var(--ink); }
+.layer-btn .lt-sw i { display: block; }
+.layer-btn .lt-name { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; line-height: 1; letter-spacing: var(--track-display); }
+.layer-btn .lt-sub { font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-soft); margin-top: 3px; }
+.layer-btn:hover { box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px); }
+.layer-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--accent); }
+.layer-btn[aria-pressed="true"] .lt-sub { color: rgba(242, 243, 239, 0.75); }
+.layer-btn[aria-pressed="true"] .lt-sw { border-color: var(--paper); }
 .layer-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .layer-ask::after { animation: none; } .layer-btn { transition: none; } }
+/* the map sits on a raised plate */
+.census-map { background: var(--paper-raised); border: var(--hair); box-shadow: 4px 4px 0 var(--ink); padding: var(--s-4); }
 .census-legends { display: grid; gap: var(--s-2); align-content: end; justify-items: stretch; min-height: 0; }
 .census-src { margin: 4px 0 0; font-size: 0.6rem; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 /* the hint: a hand-written note and arrow pointing at the layer buttons */
@@ -3610,7 +3622,7 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
 .census-svg { width: 100%; height: 100%; min-height: 0; max-height: calc(100svh - 360px); }
 .census-frame { opacity: 0; }
 .census-decade {
-  margin: 0 auto 0 0; white-space: nowrap;
+  margin: 0; white-space: nowrap;
   font-family: var(--f-mono); font-weight: 500; font-size: clamp(1.2rem, 0.9rem + 1vw, 1.9rem); letter-spacing: 0.02em;
   border-bottom: 2px solid var(--accent); padding-bottom: 2px; min-height: 1.2em;
 }
@@ -3652,6 +3664,13 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
 .five-sheet { row-gap: var(--s-7); }
 .five-head { grid-column: 1 / 8; display: grid; gap: var(--s-5); }
 .five-who { grid-column: 9 / 13; margin: 0; display: grid; gap: var(--s-5); align-content: end; }
+.five-stats { grid-column: 9 / 13; align-self: end; margin: 0; display: grid; grid-template-columns: 1fr 1fr; border: var(--hair); background: var(--paper-raised); }
+.five-stats div { padding: var(--s-3) var(--s-4); border-bottom: var(--hair-soft); }
+.five-stats div:nth-child(odd) { border-right: var(--hair-soft); }
+.five-stats div:nth-last-child(-n+2) { border-bottom: 0; }
+.five-stats dd { margin: 4px 0 0; font-size: clamp(2rem, 1.6rem + 1.2vw, 2.8rem); font-weight: 800; line-height: 1; }
+.five-more { display: flex; gap: var(--s-3); flex-wrap: wrap; }
+html body .five-more .btn--primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .five-who div { border-top: var(--hair); padding-top: var(--s-3); }
 .five-who dd { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--ink-soft); }
 .five-tags { grid-column: 1 / -1; position: relative; display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-5); padding-top: var(--s-7); align-items: flex-start; }
@@ -3673,7 +3692,7 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
   .ch-title, .ch-one, .ch-four, .ch-five, .ch-colophon { padding-block: var(--s-8); }
   .title-h1, .title-sub,
   .one-text, .one-map, .four-title, .four-why, .four-lines,
-  .five-head, .five-who, .five-note, .five-more, .colophon-line, .colophon-sub { grid-column: 1 / -1; grid-row: auto; }
+  .five-head, .five-who, .five-stats, .five-note, .five-more, .colophon-line, .colophon-sub { grid-column: 1 / -1; grid-row: auto; }
   .title-h1 { font-size: clamp(3rem, 15vw, 5rem); }
   .title-mark { display: none; }
   .one-text { padding-top: 0; }
@@ -3689,7 +3708,10 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
   .census-legends .legend-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.6rem; }
   .census-controls { justify-content: flex-start; gap: var(--s-2); }
   .census-decade { order: 3; flex-basis: 100%; font-size: 1.05rem; }
-  .layer-btn { padding: 6px 7px; font-size: 0.58rem; min-height: 30px; letter-spacing: 0.04em; }
+  .layer-btn { min-width: 0; padding: 7px 10px 7px 8px; }
+  .layer-btn .lt-name { font-size: 1.05rem; }
+  .layer-btn .lt-sub { display: none; }
+  .census-map { padding: var(--s-3); box-shadow: 3px 3px 0 var(--ink); }
   .census-src { font-size: 0.52rem; }
   .map-hint { top: calc(100% + 2px); right: auto; left: 34%; flex-direction: row-reverse; align-items: flex-start; transform: translateY(6px); }
   .map-hint.is-on { transform: none; }

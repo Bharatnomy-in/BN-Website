@@ -91,6 +91,38 @@
       "text": "SINDHUDURG · 2025 · WETTEST DISTRICT, 4,418 MM IN THE YEAR"
     }
   ],
+  "home_ticker": [
+    {
+      "text": "MAHARASHTRA · MAY 2026 · RECORD PEAK DEMAND 32.4 GW"
+    },
+    {
+      "text": "MAHARASHTRA · FY2025-26 · POWER STATIONS EMITTED 121 MT CO2"
+    },
+    {
+      "text": "GONDIA · FY2025-26 · TIRORA TPP, 17.7 MT CO2, LARGEST EMITTER"
+    },
+    {
+      "text": "CHANDRAPUR · 2025 · AQI ABOVE 100 ON 50% OF DAYS"
+    },
+    {
+      "text": "GADCHIROLI · 2023 · 69% FOREST COVER, MOST IN THE STATE"
+    },
+    {
+      "text": "MAHARASHTRA · OCT 2026 · 91% OF RURAL HOMES HAVE A TAP"
+    },
+    {
+      "text": "NASHIK · 1999–2018 · SUNNIEST FOR SOLAR, 4.47 KWH/KWP A DAY"
+    },
+    {
+      "text": "PUNE · 2025 · 916 SATELLITE FIRE DETECTIONS, MOST IN THE STATE"
+    },
+    {
+      "text": "GADCHIROLI · 2011 · 84% OF HOMES COOKED ON FIREWOOD"
+    },
+    {
+      "text": "MAHARASHTRA · NOV 2026 · 97% OF VILLAGES ODF PLUS"
+    }
+  ],
   "datasets": [
     {
       "slug": "temperature",

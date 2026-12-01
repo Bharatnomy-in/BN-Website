@@ -476,6 +476,41 @@ fs.writeFileSync(path.join(OUT, 'temperature', 'decades_days_tmax_above_p90.json
 const { stats, ticker } = buildStats(temp, rain, frames, geo.districts, stamp);
 buildStateTables();
 const catalog = buildCatalog(repo.dir);   // copies the downloads the next step measures
+// Home ticker: one fact per dataset, across climate, energy, air, water and forests
+// (the temperature facts above stay in stats for the home page's chapters).
+function buildHomeTicker(catalog) {
+  const rowsOf = (slug) => { const c = catalog.find((x) => x.slug === slug); return c ? JSON.parse(fs.readFileSync(path.join(OUT, slug, `${c.folder}.json`), 'utf8')) : []; };
+  const n = (v) => (v == null || v === '' ? null : +v);
+  const best = (rows, col, dir = 1) => rows.filter((r) => n(r[col]) != null).sort((a, b) => dir * (n(b[col]) - n(a[col])))[0];
+  const latest = (rows, key) => rows.filter((r) => String(r[key]) === String([...new Set(rows.map((x) => String(x[key])))].sort().at(-1)));
+  const out = [];
+  const add = (place, when, text) => out.push({ text: `${upper(place)} · ${when} · ${text}` });
+  try {
+    const el = rowsOf('electricity-supply');
+    const rec = best(el, 'peak_demand_mw');
+    add(STATE.name, new Date(`${rec.month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase(), `RECORD PEAK DEMAND ${fmt(n(rec.peak_demand_mw) / 1000, 1)} GW`);
+    const ps = rowsOf('power-stations'); const fy = latest(ps, 'year');
+    add(STATE.name, `FY${fy[0].year}`, `POWER STATIONS EMITTED ${fmt(fy.reduce((a, r) => a + (n(r.co2_emissions_t) ?? 0), 0) / 1e6, 0)} MT CO2`);
+    const big = best(fy, 'co2_emissions_t');
+    add(big.district, `FY${big.year}`, `${big.station}, ${fmt(n(big.co2_emissions_t) / 1e6, 1)} MT CO2, LARGEST EMITTER`);
+    const aq = latest(rowsOf('air-quality').filter((r) => +r.year < 2026), 'year'); const worst = best(aq, 'city_days_aqi_above_100_pct');
+    add(worst.district, worst.year, `AQI ABOVE 100 ON ${fmt(n(worst.city_days_aqi_above_100_pct), 0)}% OF DAYS`);
+    const fo = rowsOf('forest-cover'); const green = best(fo, 'forest_cover_pct_of_area');
+    add(green.district, 2023, `${fmt(n(green.forest_cover_pct_of_area), 0)}% FOREST COVER, MOST IN THE STATE`);
+    const tw = rowsOf('rural-tap-water'); const hh = tw.reduce((a, r) => a + (n(r.total_households) ?? 0), 0), tap = tw.reduce((a, r) => a + (n(r.households_with_tap) ?? 0), 0);
+    add(STATE.name, 'OCT 2026', `${fmt((tap / hh) * 100, 0)}% OF RURAL HOMES HAVE A TAP`);
+    const so = rowsOf('solar-resource'); const sun = best(so, 'pvout_kwh_kwp_day');
+    add(sun.district, '1999–2018', `SUNNIEST FOR SOLAR, ${fmt(n(sun.pvout_kwh_kwp_day), 2)} KWH/KWP A DAY`);
+    const fi = latest(rowsOf('active-fires'), 'year'); const fire = best(fi, 'fire_detections');
+    add(fire.district, fire.year, `${fmt(n(fire.fire_detections), 0)} SATELLITE FIRE DETECTIONS, MOST IN THE STATE`);
+    const he = rowsOf('household-energy').filter((r) => r.residence === 'Total'); const wood = best(he, 'cooking_fuel_fire_wood_pct');
+    add(wood.district, 2011, `${fmt(n(wood.cooking_fuel_fire_wood_pct), 0)}% OF HOMES COOKED ON FIREWOOD`);
+    const od = latest(rowsOf('odf-plus-villages'), 'date'); const tv = od.reduce((a, r) => a + (n(r.total_villages) ?? 0), 0), ov = od.reduce((a, r) => a + (n(r.odf_plus_villages) ?? 0), 0);
+    add(STATE.name, 'NOV 2026', `${fmt((ov / tv) * 100, 0)}% OF VILLAGES ODF PLUS`);
+  } catch (e) { fail(`home ticker: ${e.message}`); }
+  return out;
+}
+const homeTicker = buildHomeTicker(catalog);
 const datasetsMeta = loaded.map((d) => ({
   ...d.ds,
   rows: d.rows.length, districts: d.codes.length, columns: d.cols.length,
@@ -486,7 +521,7 @@ const datasetsMeta = loaded.map((d) => ({
 }));
 stats.states_mapped = STATES_MAPPED.map((s) => s.name);
 stats.india_boundaries = { states_2011: india.states, commit: india.sha.slice(0, 7) };
-fs.writeFileSync(path.join(OUT, 'stats.json'), JSON.stringify({ ...stats, ticker, datasets: datasetsMeta, catalog }, null, 2));
+fs.writeFileSync(path.join(OUT, 'stats.json'), JSON.stringify({ ...stats, ticker, home_ticker: homeTicker, datasets: datasetsMeta, catalog }, null, 2));
 
 // -------------------------------------------------------------- 6. summary
 log(`\nBharatnomy data build  (${repo.via})`);
@@ -513,5 +548,5 @@ log(`INDIA  ${india.states} state/UT outlines (Census 2011, warehouse ${india.sh
 log('STATS (CONTENT.md placeholders)');
 for (const [k, v] of Object.entries(stats)) if (k !== 'data') log(`  ${k.padEnd(32)} ${JSON.stringify(v)}`);
 log('\nTICKER');
-for (const t of ticker) log(`  ${t.text}`);
+for (const t of homeTicker) log(`  ${t.text}`);
 log(`\ndone in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
