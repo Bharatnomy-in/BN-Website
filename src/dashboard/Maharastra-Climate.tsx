@@ -177,9 +177,9 @@ export const METRIC_GROUP_LABEL: Record<MetricGroup, string> = {
 
 /* ---------- Colour scale ---------- */
 
-export const CLIMATE_COLORS = ["#BFE8F5", "#8DD3E8", "#F4E7A1", "#F7BD75", "#ED8759", "#D94A42"] as const;
+export const CLIMATE_COLORS = ["#FBF4E6", "#F6EBD3", "#F0C46E", "#E07E3C", "#B53D2C", "#6B1F1D"] as const;   // site warm scale (src/lib/atlas-shared.ts STOPS.warm)
 export const CLASS_LABELS = ["Very low", "Low", "Moderate", "Elevated", "High", "Very high"] as const;
-export const NO_DATA_COLOR = "#CBD5E1";
+export const NO_DATA_COLOR = "#E4E4DE";
 
 /** Equal-interval six-class scale computed from the values currently on the map. */
 export function buildScale(values: number[]): ColorScale {
@@ -741,7 +741,7 @@ export function cn(...inputs: ClassValue[]): string {
 // ==================== src/components/ui.tsx ====================
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn("text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748B]", className)}>{children}</p>
+    <p className={cn("text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--ink-soft)]", className)}>{children}</p>
   );
 }
 
@@ -754,7 +754,7 @@ interface SegmentedProps<T extends string> {
 
 export function Segmented<T extends string>({ value, options, onChange, className }: SegmentedProps<T>) {
   return (
-    <div className={cn("flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5", className)} role="tablist">
+    <div className={cn("flex rounded-none border border-[color:var(--rule)] bg-[color:var(--paper)] p-0.5", className)} role="tablist">
       {options.map((o) => (
         <button
           key={o.value}
@@ -763,8 +763,8 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "flex-1 rounded-md px-2.5 py-1 text-xs font-medium transition",
-            o.value === value ? "bg-white text-[#1E293B] shadow-sm" : "text-[#64748B] hover:text-[#1E293B]",
+            "flex-1 rounded-none px-2.5 py-1 text-xs font-medium transition",
+            o.value === value ? "bg-[color:var(--paper-raised)] text-[color:var(--ink)] shadow-none" : "text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]",
           )}
         >
           {o.label}
@@ -776,10 +776,10 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
 
 export function Stat({ label, value, sub, className }: { label: string; value: ReactNode; sub?: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-lg border border-[#E2E8F0] bg-white px-3 py-2", className)}>
-      <p className="text-[10px] font-medium uppercase tracking-wide text-[#64748B]">{label}</p>
-      <p className="mt-0.5 text-sm font-semibold tabular-nums text-[#1E293B]">{value}</p>
-      {sub ? <p className="text-[10px] text-[#64748B]">{sub}</p> : null}
+    <div className={cn("rounded-none border border-[color:var(--rule)] bg-[color:var(--paper-raised)] px-3 py-2", className)}>
+      <p className="text-[10px] font-medium uppercase tracking-wide text-[color:var(--ink-soft)]">{label}</p>
+      <p className="mt-0.5 text-sm font-semibold tabular-nums text-[color:var(--ink)]">{value}</p>
+      {sub ? <p className="text-[10px] text-[color:var(--ink-soft)]">{sub}</p> : null}
     </div>
   );
 }
@@ -787,21 +787,21 @@ export function Stat({ label, value, sub, className }: { label: string; value: R
 export function EmptyState({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-8 text-center">
-      <p className="text-sm font-semibold text-[#1E293B]">{title}</p>
-      <p className="mt-1 text-xs leading-5 text-[#64748B]">{body}</p>
+      <p className="text-sm font-semibold text-[color:var(--ink)]">{title}</p>
+      <p className="mt-1 text-xs leading-5 text-[color:var(--ink-soft)]">{body}</p>
     </div>
   );
 }
 
 export const selectClass =
-  "w-full rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#1E293B] outline-none transition focus:border-[#0EA5E9] focus:ring-2 focus:ring-[#0EA5E9]/15";
+  "w-full rounded-none border border-[color:var(--rule)] bg-[color:var(--paper-raised)] px-2.5 py-1.5 text-xs text-[color:var(--ink)] outline-none transition focus:border-[color:var(--accent)] focus:ring-2 focus:ring-[color:var(--accent)]/15";
 
 export const chartTooltipStyle = {
-  border: "1px solid #E2E8F0",
-  borderRadius: 8,
+  border: "1px solid var(--ink)",
+  borderRadius: 0,
   fontSize: 11,
   padding: "6px 10px",
-  boxShadow: "0 4px 14px rgba(15,23,42,0.08)",
+  boxShadow: "2px 2px 0 var(--ink)", background: "var(--paper-raised)",
 } as const;
 
 
@@ -836,29 +836,29 @@ export function TopNav({ metric, onLayer, panelOpen, onTogglePanel, drawerTab, o
   const PanelIcon = panelOpen ? PanelLeftClose : PanelLeftOpen;
 
   return (
-    <header className="z-30 flex h-12 shrink-0 items-center gap-3 border-b border-[#E2E8F0] bg-white px-3">
+    <header className="z-30 flex h-12 shrink-0 items-center gap-3 border-b border-[color:var(--rule)] bg-[color:var(--paper-raised)] px-3">
       <button
         type="button"
         onClick={onTogglePanel}
         aria-label={panelOpen ? "Hide filters" : "Show filters"}
-        className="rounded-md p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#1E293B]"
+        className="rounded-none p-1.5 text-[color:var(--ink-soft)] transition hover:bg-[color:var(--paper)] hover:text-[color:var(--ink)]"
       >
         <PanelIcon size={18} />
       </button>
 
       <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0EA5E9] text-white">
+        <div className="flex h-7 w-7 items-center justify-center rounded-none bg-[color:var(--accent)] text-[color:var(--paper)]">
           <Thermometer size={15} />
         </div>
         <div className="leading-none">
-          <p className="text-sm font-bold tracking-tight text-[#1E293B]">
-            Climate<span className="text-[#0EA5E9]">Atlas</span>
+          <p className="text-sm font-bold tracking-tight text-[color:var(--ink)]">
+            Climate<span className="text-[color:var(--accent)]">Atlas</span>
           </p>
-          <p className="mt-0.5 text-[9px] uppercase tracking-[0.16em] text-[#64748B]">Maharashtra</p>
+          <p className="mt-0.5 text-[9px] uppercase tracking-[0.16em] text-[color:var(--ink-soft)]">Maharashtra</p>
         </div>
       </div>
 
-      <nav className="ml-3 flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5" aria-label="Map layer">
+      <nav className="ml-3 flex items-center gap-1 rounded-none border border-[color:var(--rule)] bg-[color:var(--paper)] p-0.5" aria-label="Map layer">
         {LAYERS.map((l) => {
           const Icon = LAYER_ICONS[l.id];
           const active = l.id === activeGroup;
@@ -868,8 +868,8 @@ export function TopNav({ metric, onLayer, panelOpen, onTogglePanel, drawerTab, o
               type="button"
               onClick={() => onLayer(active ? metric : l.defaultMetric)}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition",
-                active ? "bg-white text-[#0EA5E9] shadow-sm" : "text-[#64748B] hover:text-[#1E293B]",
+                "flex items-center gap-1.5 rounded-none px-2.5 py-1 text-xs font-medium transition",
+                active ? "bg-[color:var(--paper-raised)] text-[color:var(--accent)] shadow-none" : "text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]",
               )}
             >
               <Icon size={13} />
@@ -880,29 +880,29 @@ export function TopNav({ metric, onLayer, panelOpen, onTogglePanel, drawerTab, o
       </nav>
 
       <div className="ml-auto flex items-center gap-1">
-        <span className="mr-2 hidden text-[11px] text-[#64748B] xl:inline">{coverage}</span>
+        <span className="mr-2 hidden text-[11px] text-[color:var(--ink-soft)] xl:inline">{coverage}</span>
         {TOOLS.map(({ tab, label, icon: Icon }) => (
           <button
             key={tab}
             type="button"
             onClick={() => onTool(tab)}
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition",
-              drawerTab === tab ? "bg-[#0EA5E9]/10 text-[#0EA5E9]" : "text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]",
+              "flex items-center gap-1.5 rounded-none px-2.5 py-1.5 text-xs font-medium transition",
+              drawerTab === tab ? "bg-[color:var(--accent)]/10 text-[color:var(--accent)]" : "text-[color:var(--ink-soft)] hover:bg-[color:var(--paper)] hover:text-[color:var(--ink)]",
             )}
           >
             <Icon size={14} />
             <span className="hidden md:inline">{label}</span>
             {tab === "compare" && compareCount > 0 ? (
-              <span className="rounded-full bg-[#14B8A6] px-1.5 text-[10px] font-semibold text-white">{compareCount}</span>
+              <span className="rounded-none bg-[color:var(--accent)] px-1.5 text-[10px] font-semibold text-[color:var(--paper)]">{compareCount}</span>
             ) : null}
           </button>
         ))}
-        <div className="mx-1 h-5 w-px bg-[#E2E8F0]" />
+        <div className="mx-1 h-5 w-px bg-[color:var(--rule)]" />
         <button
           type="button"
           onClick={onExport}
-          className="flex items-center gap-1.5 rounded-md border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-medium text-[#1E293B] transition hover:border-[#0EA5E9] hover:text-[#0EA5E9]"
+          className="flex items-center gap-1.5 rounded-none border border-[color:var(--rule)] px-2.5 py-1.5 text-xs font-medium text-[color:var(--ink)] transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
         >
           <Download size={13} />
           <span className="hidden md:inline">Export CSV</span>
@@ -949,10 +949,10 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
   const suffix = unitSuffix(metric, view.mode);
 
   return (
-    <div className="flex h-full w-[296px] flex-col bg-white">
-      <div className="space-y-4 border-b border-[#E2E8F0] p-4">
+    <div className="flex h-full w-[296px] flex-col bg-[color:var(--paper-raised)]">
+      <div className="space-y-4 border-b border-[color:var(--rule)] p-4">
         <div className="relative">
-          <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+          <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[color:var(--ink-soft)]" />
           <input
             type="search"
             value={filters.search}
@@ -981,7 +981,7 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
               </optgroup>
             ))}
           </select>
-          <p className="mt-1 font-mono text-[10px] text-[#64748B]">{metric}</p>
+          <p className="mt-1 font-mono text-[10px] text-[color:var(--ink-soft)]">{metric}</p>
         </div>
 
         <div>
@@ -998,8 +998,8 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
           {filters.mode === "year" ? (
             <div className="mt-3">
               <div className="mb-1 flex items-baseline justify-between">
-                <span className="text-xs text-[#64748B]">Year</span>
-                <span className="text-sm font-semibold tabular-nums text-[#1E293B]">{filters.year}</span>
+                <span className="text-xs text-[color:var(--ink-soft)]">Year</span>
+                <span className="text-sm font-semibold tabular-nums text-[color:var(--ink)]">{filters.year}</span>
               </div>
               <input
                 type="range"
@@ -1009,16 +1009,16 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
                 value={filters.year}
                 onChange={(e) => onChange({ year: Number(e.target.value) })}
                 aria-label="Year"
-                className="w-full accent-[#0EA5E9]"
+                className="w-full accent-[color:var(--accent)]"
               />
-              <div className="flex justify-between text-[10px] text-[#64748B]">
+              <div className="flex justify-between text-[10px] text-[color:var(--ink-soft)]">
                 <span>{yearMin}</span>
                 <span>{yearMax}</span>
               </div>
             </div>
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <label className="text-[10px] text-[#64748B]">
+              <label className="text-[10px] text-[color:var(--ink-soft)]">
                 From
                 <select value={filters.range.start} onChange={(e) => setStart(Number(e.target.value))} className={cn(selectClass, "mt-0.5")}>
                   {years.map((y) => (
@@ -1026,7 +1026,7 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
                   ))}
                 </select>
               </label>
-              <label className="text-[10px] text-[#64748B]">
+              <label className="text-[10px] text-[color:var(--ink-soft)]">
                 To
                 <select value={filters.range.end} onChange={(e) => setEnd(Number(e.target.value))} className={cn(selectClass, "mt-0.5")}>
                   {years.map((y) => (
@@ -1044,10 +1044,10 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
                 type="button"
                 onClick={() => onChange({ mode: "range", range: p.range })}
                 className={cn(
-                  "flex-1 rounded-md border px-1 py-1 text-[11px] font-medium transition",
+                  "flex-1 rounded-none border px-1 py-1 text-[11px] font-medium transition",
                   presetActive(p.range)
-                    ? "border-[#0EA5E9] bg-[#0EA5E9]/10 text-[#0EA5E9]"
-                    : "border-[#E2E8F0] text-[#64748B] hover:border-[#CBD5E1] hover:text-[#1E293B]",
+                    ? "border-[color:var(--accent)] bg-[color:var(--accent)]/10 text-[color:var(--accent)]"
+                    : "border-[color:var(--rule)] text-[color:var(--ink-soft)] hover:border-[color:var(--ink-faint)] hover:text-[color:var(--ink)]",
                 )}
               >
                 {p.label}
@@ -1059,11 +1059,11 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
 
       <div className="flex items-center justify-between px-4 pb-1 pt-3">
         <SectionLabel>Districts · {list.length}</SectionLabel>
-        <span className="text-[10px] text-[#64748B]">{METRIC_BY_KEY[metric].short}</span>
+        <span className="text-[10px] text-[color:var(--ink-soft)]">{METRIC_BY_KEY[metric].short}</span>
       </div>
 
       <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-        {list.length === 0 ? <li className="px-2 py-6 text-center text-xs text-[#64748B]">No districts match “{filters.search}”.</li> : null}
+        {list.length === 0 ? <li className="px-2 py-6 text-center text-xs text-[color:var(--ink-soft)]">No districts match “{filters.search}”.</li> : null}
         {list.map((d) => {
           const v = values.get(d.name) ?? null;
           const active = selected === d.name;
@@ -1074,13 +1074,13 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
                 type="button"
                 onClick={() => onSelect(active ? null : d.name)}
                 className={cn(
-                  "flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition",
-                  active ? "bg-[#0EA5E9]/10 text-[#1E293B]" : "text-[#1E293B] hover:bg-[#F8FAFC]",
+                  "flex min-w-0 flex-1 items-center gap-2 rounded-none px-2 py-1.5 text-left text-xs transition",
+                  active ? "bg-[color:var(--accent)]/10 text-[color:var(--ink)]" : "text-[color:var(--ink)] hover:bg-[color:var(--paper)]",
                 )}
               >
-                <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: colorFor(scale, v) }} />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-none" style={{ backgroundColor: colorFor(scale, v) }} />
                 <span className="truncate font-medium">{d.name}</span>
-                <span className="ml-auto shrink-0 tabular-nums text-[#64748B]">
+                <span className="ml-auto shrink-0 tabular-nums text-[color:var(--ink-soft)]">
                   {formatValue(metric, v)}
                   {v !== null ? <span className="text-[10px]">{suffix.startsWith(" °") ? "°" : ""}</span> : null}
                 </span>
@@ -1092,8 +1092,8 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
                 aria-label={inCompare ? `Remove ${d.name} from comparison` : `Add ${d.name} to comparison`}
                 title={inCompare ? "Remove from comparison" : compare.length >= maxCompare ? `Up to ${maxCompare} districts` : "Add to comparison"}
                 className={cn(
-                  "ml-1 rounded-md p-1 transition disabled:cursor-not-allowed disabled:opacity-30",
-                  inCompare ? "bg-[#14B8A6] text-white" : "text-[#94A3B8] opacity-0 hover:bg-[#F1F5F9] hover:text-[#1E293B] focus:opacity-100 group-hover:opacity-100",
+                  "ml-1 rounded-none p-1 transition disabled:cursor-not-allowed disabled:opacity-30",
+                  inCompare ? "bg-[color:var(--accent)] text-[color:var(--paper)]" : "text-[color:var(--ink-soft)] opacity-0 hover:bg-[color:var(--paper)] hover:text-[color:var(--ink)] focus:opacity-100 group-hover:opacity-100",
                 )}
               >
                 {inCompare ? <Check size={12} /> : <Plus size={12} />}
@@ -1103,11 +1103,11 @@ export function FilterPanel({ view, filters, onChange, onReset, selected, onSele
         })}
       </ul>
 
-      <div className="border-t border-[#E2E8F0] p-3">
+      <div className="border-t border-[color:var(--rule)] p-3">
         <button
           type="button"
           onClick={onReset}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] py-2 text-xs font-medium text-[#64748B] transition hover:border-[#0EA5E9] hover:text-[#0EA5E9]"
+          className="flex w-full items-center justify-center gap-2 rounded-none border border-[color:var(--rule)] py-2 text-xs font-medium text-[color:var(--ink-soft)] transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
         >
           <RotateCcw size={13} />
           Reset filters
@@ -1134,7 +1134,7 @@ const BASE_STYLE: StyleSpecification = {
     },
   },
   layers: [
-    { id: "background", type: "background", paint: { "background-color": "#F8FAFC" } },
+    { id: "background", type: "background", paint: { "background-color": "#F2F3EF" } },
     { id: "osm-light", type: "raster", source: "osm", paint: { "raster-opacity": 0.62 } },
   ],
 };
@@ -1160,28 +1160,28 @@ const stateFlag = (key: string): unknown => ["boolean", ["feature-state", key], 
 const lineLayer: LayerProps = {
   id: "districts-line",
   type: "line",
-  paint: { "line-color": "#FFFFFF", "line-width": 1 },
+  paint: { "line-color": "#16181C", "line-width": 0.75 },
 };
 const hoverLayer = {
   id: "districts-hover",
   type: "line",
-  paint: { "line-color": "#1E293B", "line-width": 2, "line-opacity": ["case", stateFlag("hover"), 1, 0] },
+  paint: { "line-color": "#2346C7", "line-width": 2.4, "line-opacity": ["case", stateFlag("hover"), 1, 0] },
 } as unknown as LayerProps;
 const selectedLayer = {
   id: "districts-selected",
   type: "line",
-  paint: { "line-color": "#0EA5E9", "line-width": 3, "line-opacity": ["case", stateFlag("selected"), 1, 0] },
+  paint: { "line-color": "var(--accent)", "line-width": 3, "line-opacity": ["case", stateFlag("selected"), 1, 0] },
 } as unknown as LayerProps;
 /** The no-data polygon (Palghar) darkens under the pointer instead of drawing an outline. */
 const nodataFillLayer = {
   id: NODATA_FILL_ID,
   type: "fill",
-  paint: { "fill-color": ["case", stateFlag("hover"), "#94A3B8", NO_DATA_COLOR], "fill-opacity": 0.95 },
+  paint: { "fill-color": ["case", stateFlag("hover"), "#B9BFC7", NO_DATA_COLOR], "fill-opacity": 0.95 },
 } as unknown as LayerProps;
 const nodataLineLayer: LayerProps = {
   id: "nodata-line",
   type: "line",
-  paint: { "line-color": "#94A3B8", "line-width": 1, "line-dasharray": [2, 1] },
+  paint: { "line-color": "#4C535C", "line-width": 1, "line-dasharray": [2, 1] },
 };
 
 /* ---------- Hover controller (framework-free, requestAnimationFrame-coalesced) ---------- */
@@ -1365,7 +1365,7 @@ function ControlButton({ label, onClick, children }: { label: string; onClick: (
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-8 w-8 items-center justify-center text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0EA5E9]"
+      className="flex h-8 w-8 items-center justify-center text-[color:var(--ink-soft)] transition hover:bg-[color:var(--paper)] hover:text-[color:var(--accent)]"
     >
       {children}
     </button>
@@ -1554,7 +1554,7 @@ export function ClimateMap({ geo, match, view, selected, onSelect, isFullscreen,
         </Source>
       </MapGL>
 
-      <div className="absolute left-3 top-3 z-10 flex flex-col divide-y divide-[#E2E8F0] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
+      <div className="absolute left-3 top-3 z-10 flex flex-col divide-y divide-[color:var(--rule)] overflow-hidden rounded-none border border-[color:var(--rule)] bg-[color:var(--paper-raised)] shadow-none">
         <ControlButton label="Zoom in" onClick={() => { stopAutoFit(); mapRef.current?.zoomIn({ duration: 250 }); }}>
           <ZoomIn size={16} />
         </ControlButton>
@@ -1569,7 +1569,7 @@ export function ClimateMap({ geo, match, view, selected, onSelect, isFullscreen,
         </ControlButton>
       </div>
 
-      <div className="pointer-events-none absolute bottom-7 right-3 z-10 rounded-md border border-[#E2E8F0] bg-white/90 px-2 py-1 text-[9px] text-[#64748B] shadow-sm">
+      <div className="pointer-events-none absolute bottom-7 right-3 z-10 rounded-none border border-[color:var(--rule)] bg-[color:var(--paper-raised)]/90 px-2 py-1 text-[9px] text-[color:var(--ink-soft)] shadow-none">
         District boundaries: 2011 reference vintage · not survey-grade
       </div>
 
@@ -1593,18 +1593,18 @@ export function HoverTooltip({ view, name, lgd }: { view: AtlasView; name: strin
     .filter((r): r is { k: MetricKey; v: number } => r.v !== null);
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-lg">
-      <p className="text-sm font-semibold text-[#1E293B]">{name}</p>
-      <p className="text-[10px] text-[#64748B]">
+    <div className="rounded-none border border-[color:var(--rule)] bg-[color:var(--paper-raised)] p-3 shadow-none">
+      <p className="text-sm font-semibold text-[color:var(--ink)]">{name}</p>
+      <p className="text-[10px] text-[color:var(--ink-soft)]">
         {lgd !== null ? `LGD ${lgd} · ` : ""}
         {mode === "year" ? `Year ${period.start}` : `Period ${periodLabel(period)}`}
       </p>
 
-      <div className="mt-2 flex items-center gap-2 rounded-lg bg-[#F8FAFC] px-2 py-1.5">
-        <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: colorFor(scale, value) }} />
+      <div className="mt-2 flex items-center gap-2 rounded-none bg-[color:var(--paper)] px-2 py-1.5">
+        <span className="h-3 w-3 shrink-0 rounded-none" style={{ backgroundColor: colorFor(scale, value) }} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[10px] text-[#64748B]">{METRIC_BY_KEY[metric].label}</p>
-          <p className="text-sm font-bold tabular-nums text-[#1E293B]">{formatWithUnit(metric, value, mode)}</p>
+          <p className="truncate text-[10px] text-[color:var(--ink-soft)]">{METRIC_BY_KEY[metric].label}</p>
+          <p className="text-sm font-bold tabular-nums text-[color:var(--ink)]">{formatWithUnit(metric, value, mode)}</p>
         </div>
       </div>
 
@@ -1612,8 +1612,8 @@ export function HoverTooltip({ view, name, lgd }: { view: AtlasView; name: strin
         <dl className="mt-2 space-y-1">
           {extras.map(({ k, v }) => (
             <div key={k} className="flex justify-between text-[11px]">
-              <dt className="text-[#64748B]">{METRIC_BY_KEY[k].short}</dt>
-              <dd className="font-medium tabular-nums text-[#1E293B]">{formatWithUnit(k, v, mode)}</dd>
+              <dt className="text-[color:var(--ink-soft)]">{METRIC_BY_KEY[k].short}</dt>
+              <dd className="font-medium tabular-nums text-[color:var(--ink)]">{formatWithUnit(k, v, mode)}</dd>
             </div>
           ))}
         </dl>
@@ -1625,12 +1625,12 @@ export function HoverTooltip({ view, name, lgd }: { view: AtlasView; name: strin
 /** Card content for a boundary polygon that has no climate dataset (Palghar). */
 export function NoDataTooltip({ name, lgd }: { name: string; lgd: number | null }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-lg">
-      <p className="text-sm font-semibold text-[#1E293B]">{name}</p>
-      {lgd !== null ? <p className="text-[10px] text-[#64748B]">LGD {lgd}</p> : null}
-      <div className="mt-2 flex items-center gap-2 rounded-lg bg-[#F8FAFC] px-2 py-1.5">
-        <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: NO_DATA_COLOR }} />
-        <p className="text-[11px] text-[#64748B]">Climate data unavailable for this district.</p>
+    <div className="rounded-none border border-[color:var(--rule)] bg-[color:var(--paper-raised)] p-3 shadow-none">
+      <p className="text-sm font-semibold text-[color:var(--ink)]">{name}</p>
+      {lgd !== null ? <p className="text-[10px] text-[color:var(--ink-soft)]">LGD {lgd}</p> : null}
+      <div className="mt-2 flex items-center gap-2 rounded-none bg-[color:var(--paper)] px-2 py-1.5">
+        <span className="h-3 w-3 shrink-0 rounded-none" style={{ backgroundColor: NO_DATA_COLOR }} />
+        <p className="text-[11px] text-[color:var(--ink-soft)]">Climate data unavailable for this district.</p>
       </div>
     </div>
   );
@@ -1712,43 +1712,43 @@ export function MapLegend({ view, hasNoData }: { view: AtlasView; hasNoData: boo
   const suffix = unitSuffix(metric, mode);
 
   return (
-    <div className="pointer-events-auto absolute bottom-3 left-3 z-10 w-[min(440px,calc(100%-24px))] rounded-xl border border-[#E2E8F0] bg-white/95 px-3 py-2 shadow-sm backdrop-blur">
+    <div className="pointer-events-auto absolute bottom-3 left-3 z-10 w-[min(440px,calc(100%-24px))] rounded-none border border-[color:var(--rule)] bg-[color:var(--paper-raised)]/95 px-3 py-2 shadow-none backdrop-blur">
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <p className="truncate text-[11px] font-semibold text-[#1E293B]">
-          {cfg.label} <span className="font-normal text-[#64748B]">· {periodLabel(period)}</span>
+        <p className="truncate text-[11px] font-semibold text-[color:var(--ink)]">
+          {cfg.label} <span className="font-normal text-[color:var(--ink-soft)]">· {periodLabel(period)}</span>
         </p>
-        <p className="shrink-0 text-[10px] text-[#64748B]">{aggregationNote(metric, mode)}</p>
+        <p className="shrink-0 text-[10px] text-[color:var(--ink-soft)]">{aggregationNote(metric, mode)}</p>
       </div>
 
       {scale.bins.length === 0 ? (
-        <p className="text-[11px] text-[#64748B]">No values available for this selection.</p>
+        <p className="text-[11px] text-[color:var(--ink-soft)]">No values available for this selection.</p>
       ) : scale.uniform ? (
-        <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
-          <span className="h-2.5 w-8 rounded-sm" style={{ backgroundColor: scale.bins[0].color }} />
-          Same value in every district: <b className="text-[#1E293B]">{formatValue(metric, scale.min)}{suffix}</b>
+        <div className="flex items-center gap-2 text-[11px] text-[color:var(--ink-soft)]">
+          <span className="h-2.5 w-8 rounded-none" style={{ backgroundColor: scale.bins[0].color }} />
+          Same value in every district: <b className="text-[color:var(--ink)]">{formatValue(metric, scale.min)}{suffix}</b>
         </div>
       ) : (
         <div className="flex items-start gap-2">
           <div className="grid flex-1 grid-cols-6 gap-0.5">
             {scale.bins.map((b) => (
               <div key={b.label} title={`${b.label}: ${formatValue(metric, b.from)} – ${formatValue(metric, b.to)}${suffix}`}>
-                <div className="h-2.5 rounded-sm" style={{ backgroundColor: b.color }} />
-                <p className="mt-1 text-center text-[9px] tabular-nums leading-none text-[#64748B]">{formatValue(metric, b.from)}</p>
+                <div className="h-2.5 rounded-none" style={{ backgroundColor: b.color }} />
+                <p className="mt-1 text-center text-[9px] tabular-nums leading-none text-[color:var(--ink-soft)]">{formatValue(metric, b.from)}</p>
               </div>
             ))}
           </div>
-          <p className="pt-3 text-[9px] tabular-nums leading-none text-[#64748B]">
+          <p className="pt-3 text-[9px] tabular-nums leading-none text-[color:var(--ink-soft)]">
             {formatValue(metric, scale.max)}
             {suffix.trim().startsWith("°") ? "°" : ""}
           </p>
         </div>
       )}
 
-      <div className="mt-1.5 flex items-center justify-between text-[9px] text-[#64748B]">
+      <div className="mt-1.5 flex items-center justify-between text-[9px] text-[color:var(--ink-soft)]">
         <span>Very low → Very high · equal intervals</span>
         {hasNoData ? (
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: NO_DATA_COLOR }} /> No data
+            <span className="h-2 w-2 rounded-none" style={{ backgroundColor: NO_DATA_COLOR }} /> No data
           </span>
         ) : null}
       </div>
@@ -1760,29 +1760,29 @@ export function MapLegend({ view, hasNoData }: { view: AtlasView; hasNoData: boo
 // ==================== src/components/MapPlaceholder.tsx ====================
 export function MapPlaceholder({ loading, message }: { loading: boolean; message?: string }) {
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-[#F8FAFC]">
+    <div className="absolute inset-0 flex items-center justify-center bg-[color:var(--paper)]">
       <div
         className="absolute inset-0 opacity-50"
-        style={{ backgroundImage: "radial-gradient(#CBD5E1 1px, transparent 1px)", backgroundSize: "22px 22px" }}
+        style={{ backgroundImage: "radial-gradient(rgba(22,24,28,.14) 1px, transparent 1px)", backgroundSize: "22px 22px" }}
       />
-      <div className="relative max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center shadow-sm">
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#0EA5E9]/10 text-[#0EA5E9]">
+      <div className="relative max-w-sm rounded-none border border-[color:var(--rule)] bg-[color:var(--paper-raised)] p-6 text-center shadow-none">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-none bg-[color:var(--accent)]/10 text-[color:var(--accent)]">
           <MapIcon size={22} />
         </div>
-        <h2 className="mt-4 text-base font-semibold text-[#1E293B]">
+        <h2 className="mt-4 text-base font-semibold text-[color:var(--ink)]">
           {loading ? "Loading district boundaries…" : "District boundaries not loaded"}
         </h2>
         {loading ? null : (
           <>
-            <p className="mt-2 text-xs leading-5 text-[#64748B]">
+            <p className="mt-2 text-xs leading-5 text-[color:var(--ink-soft)]">
               The Maharashtra district boundaries could not be loaded from
             </p>
-            <code className="mt-1.5 inline-block rounded-md bg-[#F1F5F9] px-2 py-1 text-[11px] text-[#1E293B]">{GEOJSON_URL}</code>
-            <p className="mt-3 text-xs leading-5 text-[#64748B]">
+            <code className="mt-1.5 inline-block rounded-none bg-[color:var(--paper)] px-2 py-1 text-[11px] text-[color:var(--ink)]">{GEOJSON_URL}</code>
+            <p className="mt-3 text-xs leading-5 text-[color:var(--ink-soft)]">
               No map is drawn until the real boundary file is available. Filters, ranking, trends, comparison and CSV export all work from the
               climate dataset in the meantime.
             </p>
-            {message ? <p className="mt-3 text-[10px] text-[#94A3B8]">{message}</p> : null}
+            {message ? <p className="mt-3 text-[10px] text-[color:var(--ink-soft)]">{message}</p> : null}
           </>
         )}
       </div>
@@ -1833,8 +1833,8 @@ export function DistrictDetail({ view, district, inCompare, compareFull, onToggl
     <div className="space-y-4 p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="truncate text-lg font-bold tracking-tight text-[#1E293B]">{district}</h2>
-          <p className="text-[11px] text-[#64748B]">
+          <h2 className="truncate text-lg font-bold tracking-tight text-[color:var(--ink)]">{district}</h2>
+          <p className="text-[11px] text-[color:var(--ink-soft)]">
             {info?.lgd !== null && info?.lgd !== undefined ? `LGD ${info.lgd} · ` : ""}
             {cfg.label} · {mode === "year" ? `Year ${period.start}` : periodLabel(period)}
           </p>
@@ -1845,7 +1845,7 @@ export function DistrictDetail({ view, district, inCompare, compareFull, onToggl
             onClick={() => onToggleCompare(district)}
             disabled={!inCompare && compareFull}
             title={inCompare ? "Remove from comparison" : compareFull ? "Comparison is full (4)" : "Add to comparison"}
-            className="rounded-md border border-[#E2E8F0] p-1.5 text-[#64748B] transition hover:border-[#14B8A6] hover:text-[#14B8A6] disabled:opacity-40 aria-pressed:border-[#14B8A6] aria-pressed:text-[#14B8A6]"
+            className="rounded-none border border-[color:var(--rule)] p-1.5 text-[color:var(--ink-soft)] transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)] disabled:opacity-40 aria-pressed:border-[color:var(--accent)] aria-pressed:text-[color:var(--accent)]"
             aria-pressed={inCompare}
             aria-label="Toggle comparison"
           >
@@ -1856,20 +1856,20 @@ export function DistrictDetail({ view, district, inCompare, compareFull, onToggl
             onClick={() => onExportRecords(district)}
             title="Download this district's source records (CSV)"
             aria-label="Download district records"
-            className="rounded-md border border-[#E2E8F0] p-1.5 text-[#64748B] transition hover:border-[#0EA5E9] hover:text-[#0EA5E9]"
+            className="rounded-none border border-[color:var(--rule)] p-1.5 text-[color:var(--ink-soft)] transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
           >
             <Download size={14} />
           </button>
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] p-3" style={{ borderLeft: `4px solid ${colorFor(scale, value)}` }}>
+      <div className="flex items-center gap-3 rounded-none border border-[color:var(--rule)] p-3" style={{ borderLeft: `4px solid ${colorFor(scale, value)}` }}>
         <div className="flex-1">
-          <p className="text-[10px] uppercase tracking-wide text-[#64748B]">{mode === "year" ? "Value" : "Period value"}</p>
-          <p className="text-2xl font-bold tabular-nums text-[#1E293B]">{formatWithUnit(metric, value, mode)}</p>
+          <p className="text-[10px] uppercase tracking-wide text-[color:var(--ink-soft)]">{mode === "year" ? "Value" : "Period value"}</p>
+          <p className="text-2xl font-bold tabular-nums text-[color:var(--ink)]">{formatWithUnit(metric, value, mode)}</p>
         </div>
-        <div className="text-right text-[11px] text-[#64748B]">
-          {rank ? <p>Rank <b className="text-[#1E293B]">#{rank.rank}</b> of {rank.total}</p> : null}
+        <div className="text-right text-[11px] text-[color:var(--ink-soft)]">
+          {rank ? <p>Rank <b className="text-[color:var(--ink)]">#{rank.rank}</b> of {rank.total}</p> : null}
           {vsState !== null ? <p>{formatDelta(metric, vsState)}{unitSuffix(metric, mode).trim().startsWith("°") ? " °C" : ""} vs district mean</p> : null}
         </div>
       </div>
@@ -1882,27 +1882,27 @@ export function DistrictDetail({ view, district, inCompare, compareFull, onToggl
               <AreaChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: -18 }}>
                 <defs>
                   <linearGradient id="detailFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0EA5E9" stopOpacity={0.25} />
-                    <stop offset="100%" stopColor="#0EA5E9" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.25} />
+                    <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="year" tick={{ fontSize: 10, fill: "#64748B" }} axisLine={false} tickLine={false} minTickGap={28} />
-                <YAxis tick={{ fontSize: 10, fill: "#64748B" }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
+                <CartesianGrid stroke="var(--rule)" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="year" tick={{ fontSize: 10, fill: "var(--ink-soft)", fontFamily: "var(--f-mono)" }} axisLine={false} tickLine={false} minTickGap={28} />
+                <YAxis tick={{ fontSize: 10, fill: "var(--ink-soft)", fontFamily: "var(--f-mono)" }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
                 <Tooltip contentStyle={chartTooltipStyle} formatter={(v) => [typeof v === "number" ? formatWithUnit(metric, v, "year") : "—", cfg.short]} labelFormatter={(y) => `Year ${y}`} />
                 {mode === "range" || period.start !== period.end ? (
-                  <ReferenceArea x1={period.start} x2={period.end} fill="#0EA5E9" fillOpacity={0.07} strokeOpacity={0} />
+                  <ReferenceArea x1={period.start} x2={period.end} fill="var(--accent)" fillOpacity={0.07} strokeOpacity={0} />
                 ) : (
-                  <ReferenceArea x1={period.start} x2={period.start} stroke="#0EA5E9" strokeOpacity={0.6} />
+                  <ReferenceArea x1={period.start} x2={period.start} stroke="var(--accent)" strokeOpacity={0.6} />
                 )}
-                <Area type="monotone" dataKey="value" stroke="#0EA5E9" strokeWidth={2} fill="url(#detailFill)" connectNulls={false} dot={false} />
+                <Area type="monotone" dataKey="value" stroke="var(--accent)" strokeWidth={2} fill="url(#detailFill)" connectNulls={false} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         ) : (
-          <p className="text-xs text-[#64748B]">No annual values available for this metric.</p>
+          <p className="text-xs text-[color:var(--ink-soft)]">No annual values available for this metric.</p>
         )}
-        <p className="mt-1 text-[10px] text-[#64748B]">Shaded band = selected period. Chart always shows the full record.</p>
+        <p className="mt-1 text-[10px] text-[color:var(--ink-soft)]">Shaded band = selected period. Chart always shows the full record.</p>
       </section>
 
       <section>
@@ -1916,10 +1916,10 @@ export function DistrictDetail({ view, district, inCompare, compareFull, onToggl
               label="Linear trend"
               value={
                 tooFewForTrend ? (
-                  <span className="flex items-center gap-1 text-[#64748B]"><Minus size={12} /> n/a</span>
+                  <span className="flex items-center gap-1 text-[color:var(--ink-soft)]"><Minus size={12} /> n/a</span>
                 ) : (
                   <span className="flex items-center gap-1">
-                    {trend > 0 ? <TrendingUp size={13} className="text-[#ED8759]" /> : <TrendingDown size={13} className="text-[#0EA5E9]" />}
+                    {trend > 0 ? <TrendingUp size={13} className="text-[color:var(--lens-clm)]" /> : <TrendingDown size={13} className="text-[color:var(--accent)]" />}
                     {formatDelta(metric, trend)}
                   </span>
                 )
@@ -1928,7 +1928,7 @@ export function DistrictDetail({ view, district, inCompare, compareFull, onToggl
             />
           </div>
         ) : (
-          <p className="text-xs text-[#64748B]">No values in this period.</p>
+          <p className="text-xs text-[color:var(--ink-soft)]">No values in this period.</p>
         )}
       </section>
 
@@ -1941,44 +1941,44 @@ export function DistrictDetail({ view, district, inCompare, compareFull, onToggl
           })}
         </div>
         {peakHeat && peakHeat.max > 0 ? (
-          <p className="mt-2 text-[11px] text-[#64748B]">
-            Peak heatwave year in period: <b className="text-[#1E293B]">{peakHeat.maxYear}</b> ({peakHeat.max} days).
+          <p className="mt-2 text-[11px] text-[color:var(--ink-soft)]">
+            Peak heatwave year in period: <b className="text-[color:var(--ink)]">{peakHeat.maxYear}</b> ({peakHeat.max} days).
           </p>
         ) : (
-          <p className="mt-2 text-[11px] text-[#64748B]">No heatwave days recorded in this period.</p>
+          <p className="mt-2 text-[11px] text-[color:var(--ink-soft)]">No heatwave days recorded in this period.</p>
         )}
       </section>
 
       <section>
         <SectionLabel className="mb-2">Year-over-year</SectionLabel>
         {yoy ? (
-          <div className="rounded-xl border border-[#E2E8F0] p-3 text-xs">
+          <div className="rounded-none border border-[color:var(--rule)] p-3 text-xs">
             <div className="flex items-baseline justify-between">
-              <span className="text-[#64748B]">{yoy.previousYear} → {yoy.year}</span>
-              <span className="font-semibold tabular-nums text-[#1E293B]">
+              <span className="text-[color:var(--ink-soft)]">{yoy.previousYear} → {yoy.year}</span>
+              <span className="font-semibold tabular-nums text-[color:var(--ink)]">
                 {formatDelta(metric, yoy.delta)} {cfg.unit}
-                {yoy.pct !== null ? <span className="ml-1 font-normal text-[#64748B]">({yoy.pct > 0 ? "+" : yoy.pct < 0 ? "−" : ""}{Math.abs(yoy.pct).toFixed(1)}%)</span> : null}
+                {yoy.pct !== null ? <span className="ml-1 font-normal text-[color:var(--ink-soft)]">({yoy.pct > 0 ? "+" : yoy.pct < 0 ? "−" : ""}{Math.abs(yoy.pct).toFixed(1)}%)</span> : null}
               </span>
             </div>
-            <div className="mt-1 flex justify-between tabular-nums text-[#64748B]">
+            <div className="mt-1 flex justify-between tabular-nums text-[color:var(--ink-soft)]">
               <span>{formatWithUnit(metric, yoy.previous, "year")}</span>
               <span>{formatWithUnit(metric, yoy.current, "year")}</span>
             </div>
           </div>
         ) : (
-          <p className="text-xs text-[#64748B]">Year-over-year needs values for both {period.end - 1} and {period.end}.</p>
+          <p className="text-xs text-[color:var(--ink-soft)]">Year-over-year needs values for both {period.end - 1} and {period.end}.</p>
         )}
         {deltas.length > 1 ? (
           <div className="mt-2 h-24">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={deltas} margin={{ top: 2, right: 4, bottom: 0, left: -18 }}>
-                <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="year" tick={{ fontSize: 9, fill: "#64748B" }} axisLine={false} tickLine={false} minTickGap={24} />
-                <YAxis tick={{ fontSize: 9, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <CartesianGrid stroke="var(--rule)" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="year" tick={{ fontSize: 9, fill: "var(--ink-soft)", fontFamily: "var(--f-mono)" }} axisLine={false} tickLine={false} minTickGap={24} />
+                <YAxis tick={{ fontSize: 9, fill: "var(--ink-soft)", fontFamily: "var(--f-mono)" }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={chartTooltipStyle} formatter={(v) => [typeof v === "number" ? formatDelta(metric, v) : "—", "Change"]} labelFormatter={(y) => `${Number(y) - 1} → ${y}`} />
                 <Bar dataKey="delta" radius={[2, 2, 0, 0]}>
                   {deltas.map((d) => (
-                    <Cell key={d.year} fill={d.delta >= 0 ? "#ED8759" : "#8DD3E8"} />
+                    <Cell key={d.year} fill={d.delta >= 0 ? "#B53D2C" : "#2F5D9A"} />
                   ))}
                 </Bar>
               </BarChart>
@@ -2009,15 +2009,15 @@ export function RankingPanel({ view, selected, onSelect }: RankingPanelProps) {
     <div className="p-4">
       <div className="mb-3 flex items-start justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold text-[#1E293B]">District ranking</h2>
-          <p className="text-[11px] text-[#64748B]">
+          <h2 className="text-sm font-bold text-[color:var(--ink)]">District ranking</h2>
+          <p className="text-[11px] text-[color:var(--ink-soft)]">
             {METRIC_BY_KEY[metric].label} · {mode === "year" ? `Year ${period.start}` : periodLabel(period)}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setDir(dir === "desc" ? "asc" : "desc")}
-          className="flex items-center gap-1 rounded-md border border-[#E2E8F0] px-2 py-1 text-[11px] font-medium text-[#64748B] transition hover:border-[#0EA5E9] hover:text-[#0EA5E9]"
+          className="flex items-center gap-1 rounded-none border border-[color:var(--rule)] px-2 py-1 text-[11px] font-medium text-[color:var(--ink-soft)] transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
         >
           <DirIcon size={12} />
           {dir === "desc" ? "Highest first" : "Lowest first"}
@@ -2032,18 +2032,18 @@ export function RankingPanel({ view, selected, onSelect }: RankingPanelProps) {
               <button
                 type="button"
                 onClick={() => onSelect(r.name)}
-                className={cn("w-full rounded-md px-2 py-1.5 text-left transition hover:bg-[#F8FAFC]", selected === r.name && "bg-[#0EA5E9]/10")}
+                className={cn("w-full rounded-none px-2 py-1.5 text-left transition hover:bg-[color:var(--paper)]", selected === r.name && "bg-[color:var(--accent)]/10")}
               >
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="w-5 shrink-0 text-right tabular-nums text-[#64748B]">{r.rank ?? "–"}</span>
-                  <span className="truncate font-medium text-[#1E293B]">{r.name}</span>
-                  <span className="ml-auto shrink-0 tabular-nums font-semibold text-[#1E293B]">
+                  <span className="w-5 shrink-0 text-right tabular-nums text-[color:var(--ink-soft)]">{r.rank ?? "–"}</span>
+                  <span className="truncate font-medium text-[color:var(--ink)]">{r.name}</span>
+                  <span className="ml-auto shrink-0 tabular-nums font-semibold text-[color:var(--ink)]">
                     {formatValue(metric, r.value)}
-                    <span className="ml-0.5 text-[10px] font-normal text-[#64748B]">{r.value === null ? "" : unitSuffix(metric, mode).trim()}</span>
+                    <span className="ml-0.5 text-[10px] font-normal text-[color:var(--ink-soft)]">{r.value === null ? "" : unitSuffix(metric, mode).trim()}</span>
                   </span>
                 </div>
-                <div className="ml-7 mt-1 h-1 rounded-full bg-[#F1F5F9]">
-                  <div className="h-1 rounded-full" style={{ width: `${pct}%`, backgroundColor: colorFor(scale, r.value) }} />
+                <div className="ml-7 mt-1 h-1 rounded-none bg-[color:var(--paper)]">
+                  <div className="h-1 rounded-none" style={{ width: `${pct}%`, backgroundColor: colorFor(scale, r.value) }} />
                 </div>
               </button>
             </li>
@@ -2081,20 +2081,20 @@ export function TrendsPanel({ view, selected }: { view: AtlasView; selected: str
   return (
     <div className="space-y-4 p-4">
       <div>
-        <h2 className="text-sm font-bold text-[#1E293B]">Historical trends</h2>
-        <p className="text-[11px] text-[#64748B]">{cfg.label} · mean across all districts{selected ? ` vs ${selected}` : ""}</p>
+        <h2 className="text-sm font-bold text-[color:var(--ink)]">Historical trends</h2>
+        <p className="text-[11px] text-[color:var(--ink-soft)]">{cfg.label} · mean across all districts{selected ? ` vs ${selected}` : ""}</p>
       </div>
 
       <div className="h-52">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={{ top: 4, right: 6, bottom: 0, left: -18 }}>
-            <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="year" tick={{ fontSize: 10, fill: "#64748B" }} axisLine={false} tickLine={false} minTickGap={28} />
-            <YAxis tick={{ fontSize: 10, fill: "#64748B" }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
+            <CartesianGrid stroke="var(--rule)" strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="year" tick={{ fontSize: 10, fill: "var(--ink-soft)", fontFamily: "var(--f-mono)" }} axisLine={false} tickLine={false} minTickGap={28} />
+            <YAxis tick={{ fontSize: 10, fill: "var(--ink-soft)", fontFamily: "var(--f-mono)" }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
             <Tooltip contentStyle={chartTooltipStyle} labelFormatter={(y) => `Year ${y}`} formatter={(v, name) => [typeof v === "number" ? formatWithUnit(metric, v, "year") : "—", name]} />
-            <ReferenceArea x1={period.start} x2={period.end} fill="#0EA5E9" fillOpacity={0.07} strokeOpacity={0} />
-            <Line name="All-district mean" type="monotone" dataKey="state" stroke="#64748B" strokeWidth={2} dot={false} connectNulls={false} />
-            {selected ? <Line name={selected} type="monotone" dataKey="district" stroke="#0EA5E9" strokeWidth={2} dot={false} connectNulls={false} /> : null}
+            <ReferenceArea x1={period.start} x2={period.end} fill="var(--accent)" fillOpacity={0.07} strokeOpacity={0} />
+            <Line name="All-district mean" type="monotone" dataKey="state" stroke="var(--ink)" strokeWidth={2} dot={false} connectNulls={false} />
+            {selected ? <Line name={selected} type="monotone" dataKey="district" stroke="var(--accent)" strokeWidth={2} dot={false} connectNulls={false} /> : null}
             {selected ? <Legend iconType="plainline" wrapperStyle={{ fontSize: 11 }} /> : null}
           </LineChart>
         </ResponsiveContainer>
@@ -2113,16 +2113,16 @@ export function TrendsPanel({ view, selected }: { view: AtlasView; selected: str
             const pct = span === 0 ? 100 : 15 + ((d.value - decMin) / span) * 85;
             return (
               <li key={d.label} className="flex items-center gap-2 text-xs">
-                <span className="w-10 shrink-0 tabular-nums text-[#64748B]">{d.label}</span>
-                <div className="h-2 flex-1 rounded-full bg-[#F1F5F9]">
-                  <div className="h-2 rounded-full bg-[#0EA5E9]/70" style={{ width: `${pct}%` }} />
+                <span className="w-10 shrink-0 tabular-nums text-[color:var(--ink-soft)]">{d.label}</span>
+                <div className="h-2 flex-1 rounded-none bg-[color:var(--paper)]">
+                  <div className="h-2 rounded-none bg-[color:var(--accent)]/70" style={{ width: `${pct}%` }} />
                 </div>
-                <span className="w-14 shrink-0 text-right font-semibold tabular-nums text-[#1E293B]">{formatValue(metric, d.value)}</span>
+                <span className="w-14 shrink-0 text-right font-semibold tabular-nums text-[color:var(--ink)]">{formatValue(metric, d.value)}</span>
               </li>
             );
           })}
         </ul>
-        <p className="mt-2 text-[10px] text-[#64748B]">The 1950s bar covers 1951–1959 only ({decades[0]?.years ?? 0} years); the 2020s bar covers 2020–2024.</p>
+        <p className="mt-2 text-[10px] text-[color:var(--ink-soft)]">The 1950s bar covers 1951–1959 only ({decades[0]?.years ?? 0} years); the 2020s bar covers 2020–2024.</p>
       </section>
     </div>
   );
@@ -2130,7 +2130,7 @@ export function TrendsPanel({ view, selected }: { view: AtlasView; selected: str
 
 
 // ==================== src/components/ComparePanel.tsx ====================
-export const COMPARE_COLORS = ["#0EA5E9", "#14B8A6", "#8B5CF6", "#E11D48"] as const;
+export const COMPARE_COLORS = ["#2346C7", "#A9432F", "#4A7556", "#7D4E7A"] as const;   // accent + lens colours
 
 interface CompareRow {
   year: number;
@@ -2174,18 +2174,18 @@ export function ComparePanel({ view, compare, max, onAdd, onRemove }: ComparePan
   return (
     <div className="space-y-4 p-4">
       <div>
-        <h2 className="text-sm font-bold text-[#1E293B]">Compare districts</h2>
-        <p className="text-[11px] text-[#64748B]">
+        <h2 className="text-sm font-bold text-[color:var(--ink)]">Compare districts</h2>
+        <p className="text-[11px] text-[color:var(--ink-soft)]">
           {cfg.label} · {mode === "year" ? `Year ${period.start}` : periodLabel(period)} · up to {max} districts
         </p>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
         {compare.map((d, i) => (
-          <span key={d} className="flex items-center gap-1.5 rounded-full border border-[#E2E8F0] py-0.5 pl-2 pr-1 text-xs font-medium text-[#1E293B]">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: COMPARE_COLORS[i % COMPARE_COLORS.length] }} />
+          <span key={d} className="flex items-center gap-1.5 rounded-none border border-[color:var(--rule)] py-0.5 pl-2 pr-1 text-xs font-medium text-[color:var(--ink)]">
+            <span className="h-2 w-2 rounded-none" style={{ backgroundColor: COMPARE_COLORS[i % COMPARE_COLORS.length] }} />
             {d}
-            <button type="button" onClick={() => onRemove(d)} aria-label={`Remove ${d}`} className="rounded-full p-0.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]">
+            <button type="button" onClick={() => onRemove(d)} aria-label={`Remove ${d}`} className="rounded-none p-0.5 text-[color:var(--ink-soft)] hover:bg-[color:var(--paper)] hover:text-[color:var(--ink)]">
               <X size={11} />
             </button>
           </span>
@@ -2215,11 +2215,11 @@ export function ComparePanel({ view, compare, max, onAdd, onRemove }: ComparePan
           <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={rows} margin={{ top: 4, right: 6, bottom: 0, left: -18 }}>
-                <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="year" tick={{ fontSize: 10, fill: "#64748B" }} axisLine={false} tickLine={false} minTickGap={28} />
-                <YAxis tick={{ fontSize: 10, fill: "#64748B" }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
+                <CartesianGrid stroke="var(--rule)" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="year" tick={{ fontSize: 10, fill: "var(--ink-soft)", fontFamily: "var(--f-mono)" }} axisLine={false} tickLine={false} minTickGap={28} />
+                <YAxis tick={{ fontSize: 10, fill: "var(--ink-soft)", fontFamily: "var(--f-mono)" }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
                 <Tooltip contentStyle={chartTooltipStyle} labelFormatter={(y) => `Year ${y}`} formatter={(v, name) => [typeof v === "number" ? formatWithUnit(metric, v, "year") : "—", name]} />
-                <ReferenceArea x1={period.start} x2={period.end} fill="#0EA5E9" fillOpacity={0.06} strokeOpacity={0} />
+                <ReferenceArea x1={period.start} x2={period.end} fill="var(--accent)" fillOpacity={0.06} strokeOpacity={0} />
                 {compare.map((d, i) => (
                   <Line key={d} name={d} type="monotone" dataKey={d} stroke={COMPARE_COLORS[i % COMPARE_COLORS.length]} strokeWidth={2} dot={false} connectNulls={false} />
                 ))}
@@ -2228,9 +2228,9 @@ export function ComparePanel({ view, compare, max, onAdd, onRemove }: ComparePan
             </ResponsiveContainer>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[#E2E8F0]">
+          <div className="overflow-hidden rounded-none border border-[color:var(--rule)]">
             <table className="w-full text-[11px]">
-              <thead className="bg-[#F8FAFC] text-[#64748B]">
+              <thead className="bg-[color:var(--paper)] text-[color:var(--ink-soft)]">
                 <tr>
                   <th className="px-2 py-1.5 text-left font-medium">District</th>
                   <th className="px-2 py-1.5 text-right font-medium">{mode === "year" ? "Value" : "Period"}</th>
@@ -2239,17 +2239,17 @@ export function ComparePanel({ view, compare, max, onAdd, onRemove }: ComparePan
                   <th className="px-2 py-1.5 text-right font-medium">/decade</th>
                 </tr>
               </thead>
-              <tbody className="tabular-nums text-[#1E293B]">
+              <tbody className="tabular-nums text-[color:var(--ink)]">
                 {table.map((r, i) => (
-                  <tr key={r.name} className="border-t border-[#E2E8F0]">
+                  <tr key={r.name} className="border-t border-[color:var(--rule)]">
                     <td className="px-2 py-1.5 font-medium">
-                      <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: COMPARE_COLORS[i % COMPARE_COLORS.length] }} />
+                      <span className="mr-1.5 inline-block h-2 w-2 rounded-none" style={{ backgroundColor: COMPARE_COLORS[i % COMPARE_COLORS.length] }} />
                       {r.name}
                     </td>
                     <td className="px-2 py-1.5 text-right font-semibold">{formatValue(metric, r.value)}</td>
-                    <td className="px-2 py-1.5 text-right text-[#64748B]">{r.stats ? formatValue(metric, r.stats.min) : "—"}</td>
-                    <td className="px-2 py-1.5 text-right text-[#64748B]">{r.stats ? formatValue(metric, r.stats.max) : "—"}</td>
-                    <td className="px-2 py-1.5 text-right text-[#64748B]">{r.trend === null ? "—" : formatDelta(metric, r.trend)}</td>
+                    <td className="px-2 py-1.5 text-right text-[color:var(--ink-soft)]">{r.stats ? formatValue(metric, r.stats.min) : "—"}</td>
+                    <td className="px-2 py-1.5 text-right text-[color:var(--ink-soft)]">{r.stats ? formatValue(metric, r.stats.max) : "—"}</td>
+                    <td className="px-2 py-1.5 text-right text-[color:var(--ink-soft)]">{r.trend === null ? "—" : formatDelta(metric, r.trend)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2315,8 +2315,8 @@ export function PeriodComparePanel({ view, pair, onPair, selected, onSelect }: P
   return (
     <div className="space-y-4 p-4">
       <div>
-        <h2 className="text-sm font-bold text-[#1E293B]">Year range comparison</h2>
-        <p className="text-[11px] text-[#64748B]">{cfg.label} · period B minus period A</p>
+        <h2 className="text-sm font-bold text-[color:var(--ink)]">Year range comparison</h2>
+        <p className="text-[11px] text-[color:var(--ink-soft)]">{cfg.label} · period B minus period A</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -2335,20 +2335,20 @@ export function PeriodComparePanel({ view, pair, onPair, selected, onSelect }: P
           const w = r.delta === null ? 0 : (Math.abs(r.delta) / maxAbs) * 50;
           return (
             <li key={r.name}>
-              <button type="button" onClick={() => onSelect(r.name)} className={cn("w-full rounded-md px-2 py-1.5 text-left hover:bg-[#F8FAFC]", selected === r.name && "bg-[#0EA5E9]/10")}>
+              <button type="button" onClick={() => onSelect(r.name)} className={cn("w-full rounded-none px-2 py-1.5 text-left hover:bg-[color:var(--paper)]", selected === r.name && "bg-[color:var(--accent)]/10")}>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="truncate font-medium text-[#1E293B]">{r.name}</span>
-                  <span className="shrink-0 tabular-nums text-[#64748B]">
+                  <span className="truncate font-medium text-[color:var(--ink)]">{r.name}</span>
+                  <span className="shrink-0 tabular-nums text-[color:var(--ink-soft)]">
                     {formatValue(metric, r.a)} → {formatValue(metric, r.b)}
-                    <b className="ml-2 inline-block w-12 text-right text-[#1E293B]">{formatDelta(metric, r.delta)}</b>
+                    <b className="ml-2 inline-block w-12 text-right text-[color:var(--ink)]">{formatDelta(metric, r.delta)}</b>
                   </span>
                 </div>
-                <div className="relative mt-1 h-1 rounded-full bg-[#F1F5F9]">
-                  <div className="absolute inset-y-0 left-1/2 w-px bg-[#CBD5E1]" />
+                <div className="relative mt-1 h-1 rounded-none bg-[color:var(--paper)]">
+                  <div className="absolute inset-y-0 left-1/2 w-px bg-[color:var(--ink-faint)]" />
                   {r.delta !== null ? (
                     <div
-                      className="absolute h-1 rounded-full"
-                      style={{ width: `${w}%`, left: r.delta >= 0 ? "50%" : `${50 - w}%`, backgroundColor: r.delta >= 0 ? "#ED8759" : "#8DD3E8" }}
+                      className="absolute h-1 rounded-none"
+                      style={{ width: `${w}%`, left: r.delta >= 0 ? "50%" : `${50 - w}%`, backgroundColor: r.delta >= 0 ? "#B53D2C" : "#2F5D9A" }}
                     />
                   ) : null}
                 </div>
@@ -2357,7 +2357,7 @@ export function PeriodComparePanel({ view, pair, onPair, selected, onSelect }: P
           );
         })}
       </ul>
-      <p className="text-[10px] text-[#64748B]">Sorted by largest increase. Count metrics are average {cfg.unit} per year in each period.</p>
+      <p className="text-[10px] text-[color:var(--ink-soft)]">Sorted by largest increase. Count metrics are average {cfg.unit} per year in each period.</p>
     </div>
   );
 }
@@ -2424,10 +2424,10 @@ export function InsightDrawer(props: InsightDrawerProps) {
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: 40, opacity: 0 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      className="absolute bottom-3 right-3 top-3 z-20 flex w-[380px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xl"
+      className="absolute bottom-3 right-3 top-3 z-20 flex w-[380px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-none border border-[color:var(--rule)] bg-[color:var(--paper-raised)] shadow-none"
       aria-label="District insights"
     >
-      <div className="flex items-center gap-1 border-b border-[#E2E8F0] px-2 py-1.5">
+      <div className="flex items-center gap-1 border-b border-[color:var(--rule)] px-2 py-1.5">
         <div className="flex flex-1 gap-0.5 overflow-x-auto">
           {TABS.map((t) => (
             <button
@@ -2435,15 +2435,15 @@ export function InsightDrawer(props: InsightDrawerProps) {
               type="button"
               onClick={() => onTab(t.id)}
               className={cn(
-                "shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition",
-                tab === t.id ? "bg-[#0EA5E9]/10 text-[#0EA5E9]" : "text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]",
+                "shrink-0 rounded-none px-2.5 py-1 text-xs font-medium transition",
+                tab === t.id ? "bg-[color:var(--accent)]/10 text-[color:var(--accent)]" : "text-[color:var(--ink-soft)] hover:bg-[color:var(--paper)] hover:text-[color:var(--ink)]",
               )}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <button type="button" onClick={onClose} aria-label="Close panel" className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]">
+        <button type="button" onClick={onClose} aria-label="Close panel" className="rounded-none p-1.5 text-[color:var(--ink-soft)] hover:bg-[color:var(--paper)] hover:text-[color:var(--ink)]">
           <X size={15} />
         </button>
       </div>
@@ -2518,28 +2518,67 @@ function useFullscreen(): [boolean, () => void] {
   return [active, toggle];
 }
 
-function initialFilters(data: AtlasData): FilterState {
-  return {
+// ---- address (URL) state, shared with the Atlas: metric, year | range=a-b,
+// district=<lgd>, compare=<lgd,…>, a=<y-y>&b=<y-y> (period pair)
+const q = () => new URLSearchParams(location.search);
+const span = (v: string | null, data: AtlasData): Period | null => {
+  const m = v?.match(/^(\d{4})-(\d{4})$/);
+  if (!m) return null;
+  const a = Math.max(+m[1], data.yearMin), b = Math.min(+m[2], data.yearMax);
+  return a <= b ? { start: a, end: b } : null;
+};
+const lgdToName = (data: AtlasData, lgd: string | null) => data.districts.find((d) => String(d.lgd) === lgd)?.name ?? null;
+const nameToLgd = (data: AtlasData, name: string) => data.districts.find((d) => d.name === name)?.lgd;
+
+function initialFilters(data: AtlasData, fromUrl = false): FilterState {
+  const base: FilterState = {
     metric: "tmax_mean_c",
     mode: "range",
     year: data.yearMax,
     range: { start: data.yearMin, end: data.yearMax },
     search: "",
   };
+  if (!fromUrl) return base;
+  const p = q();
+  const m = p.get("metric");
+  if (m && (METRIC_KEYS as readonly string[]).includes(m)) base.metric = m as MetricKey;
+  const y = Number(p.get("year"));
+  const r = span(p.get("range"), data);
+  if (r) { base.mode = "range"; base.range = r; }
+  else if (y >= data.yearMin && y <= data.yearMax) { base.mode = "year"; base.year = y; }
+  return base;
 }
 
-function defaultPair(data: AtlasData): PeriodPair {
+function defaultPair(data: AtlasData, fromUrl = false): PeriodPair {
   const clamp = (p: Period): Period => ({ start: Math.max(p.start, data.yearMin), end: Math.min(p.end, data.yearMax) });
-  return { a: clamp({ start: 1951, end: 1980 }), b: clamp({ start: 2011, end: 2024 }) };
+  const def = { a: clamp({ start: 1951, end: 1980 }), b: clamp({ start: 2011, end: 2024 }) };
+  if (!fromUrl) return def;
+  const p = q();
+  return { a: span(p.get("a"), data) ?? def.a, b: span(p.get("b"), data) ?? def.b };
 }
 
 function Atlas({ data, geoState }: { data: AtlasData; geoState: LoadState<GeoCollection> }) {
-  const [filters, setFilters] = useState<FilterState>(() => initialFilters(data));
-  const [selected, setSelected] = useState<string | null>(null);
-  const [compare, setCompare] = useState<string[]>([]);
-  const [tab, setTab] = useState<DrawerTab | null>(null);
+  const [filters, setFilters] = useState<FilterState>(() => initialFilters(data, true));
+  const [selected, setSelected] = useState<string | null>(() => lgdToName(data, q().get("district")));
+  const [compare, setCompare] = useState<string[]>(() => (q().get("compare") ?? "").split(",").map((c) => lgdToName(data, c)).filter((c): c is string => !!c).slice(0, MAX_COMPARE));
+  const [tab, setTab] = useState<DrawerTab | null>(() => (q().get("a") ? "periods" : q().get("district") ? "district" : null));
   const [panelOpen, setPanelOpen] = useState<boolean>(() => window.innerWidth >= 1024);
-  const [pair, setPair] = useState<PeriodPair>(() => defaultPair(data));
+  const [pair, setPair] = useState<PeriodPair>(() => defaultPair(data, true));
+
+  // write the view back into the address (replaceState: no history entries)
+  useEffect(() => {
+    const p = q();
+    p.set("metric", filters.metric);
+    if (filters.mode === "year") { p.set("year", String(filters.year)); p.delete("range"); }
+    else { p.set("range", `${filters.range.start}-${filters.range.end}`); p.delete("year"); }
+    const lgd = selected ? nameToLgd(data, selected) : null;
+    if (lgd != null) p.set("district", String(lgd)); else p.delete("district");
+    const cmp = compare.map((c) => nameToLgd(data, c)).filter((c) => c != null);
+    if (cmp.length) p.set("compare", cmp.join(",")); else p.delete("compare");
+    if (tab === "periods") { p.set("a", `${pair.a.start}-${pair.a.end}`); p.set("b", `${pair.b.start}-${pair.b.end}`); }
+    else { p.delete("a"); p.delete("b"); }
+    history.replaceState(history.state, "", `${location.pathname}?${p}`);
+  }, [data, filters.metric, filters.mode, filters.year, filters.range, selected, compare, tab, pair]);
   const [isFullscreen, toggleFullscreen] = useFullscreen();
 
   const period: Period = useMemo(
@@ -2586,7 +2625,7 @@ function Atlas({ data, geoState }: { data: AtlasData; geoState: LoadState<GeoCol
   const coverage = geo && match ? `${match.matched.size}/${data.districts.length} districts joined to boundaries by LGD code` : `${data.districts.length} districts · ${data.yearMin}–${data.yearMax}`;
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-white text-[#1E293B]">
+    <div className="flex h-[80vh] min-h-[600px] w-full flex-col overflow-hidden border border-[var(--ink)] bg-[var(--paper-raised)] text-[var(--ink)]">
       <TopNav
         metric={filters.metric}
         onLayer={setLayerMetric}
@@ -2604,7 +2643,7 @@ function Atlas({ data, geoState }: { data: AtlasData; geoState: LoadState<GeoCol
           initial={false}
           animate={{ width: panelOpen ? 296 : 0 }}
           transition={{ duration: 0.25, ease: "easeInOut" }}
-          className="shrink-0 overflow-hidden border-r border-[#E2E8F0] bg-white"
+          className="shrink-0 overflow-hidden border-r border-[color:var(--rule)] bg-[color:var(--paper-raised)]"
           aria-hidden={!panelOpen}
         >
           <FilterPanel
@@ -2620,7 +2659,7 @@ function Atlas({ data, geoState }: { data: AtlasData; geoState: LoadState<GeoCol
           />
         </motion.aside>
 
-        <main className="relative min-w-0 flex-1 overflow-hidden bg-[#F8FAFC]">
+        <main className="relative min-w-0 flex-1 overflow-hidden bg-[color:var(--paper)]">
           {geo && match ? (
             <ClimateMap
               geo={geo}
@@ -2639,31 +2678,31 @@ function Atlas({ data, geoState }: { data: AtlasData; geoState: LoadState<GeoCol
           {geo && match && (match.unmatchedDistricts.length > 0 || match.unmatchedFeatures.length > 0 || geo.skipped > 0) ? (
             <div
               className={cn(
-                "absolute left-1/2 top-3 z-10 flex max-w-[60%] -translate-x-1/2 items-start gap-2 rounded-lg border bg-white px-3 py-1.5 text-[11px] text-[#64748B] shadow-sm",
-                match.unmatchedDistricts.length > 0 || geo.skipped > 0 ? "border-[#F7BD75]" : "border-[#E2E8F0]",
+                "absolute left-1/2 top-3 z-10 flex max-w-[60%] -translate-x-1/2 items-start gap-2 rounded-none border bg-[color:var(--paper-raised)] px-3 py-1.5 text-[11px] text-[color:var(--ink-soft)] shadow-none",
+                match.unmatchedDistricts.length > 0 || geo.skipped > 0 ? "border-[color:var(--lens-eng)]" : "border-[color:var(--rule)]",
               )}
             >
               {match.unmatchedDistricts.length > 0 || geo.skipped > 0 ? (
-                <AlertTriangle size={13} className="mt-0.5 shrink-0 text-[#ED8759]" />
+                <AlertTriangle size={13} className="mt-0.5 shrink-0 text-[color:var(--lens-clm)]" />
               ) : (
-                <Info size={13} className="mt-0.5 shrink-0 text-[#64748B]" />
+                <Info size={13} className="mt-0.5 shrink-0 text-[color:var(--ink-soft)]" />
               )}
               <span className="space-y-0.5">
                 {geo.skipped > 0 ? (
                   <span className="block">
                     {geo.skipped} boundary feature{geo.skipped === 1 ? "" : "s"} failed geometry validation and {geo.skipped === 1 ? "was" : "were"} not drawn:{" "}
-                    <b className="text-[#1E293B]">{geo.skippedLabels.join(", ")}</b>.
+                    <b className="text-[color:var(--ink)]">{geo.skippedLabels.join(", ")}</b>.
                   </span>
                 ) : null}
                 {match.unmatchedDistricts.length > 0 ? (
                   <span className="block">
                     {match.unmatchedDistricts.length} climate district{match.unmatchedDistricts.length === 1 ? "" : "s"} with no boundary for its LGD code:{" "}
-                    <b className="text-[#1E293B]">{match.unmatchedDistricts.join(", ")}</b>.
+                    <b className="text-[color:var(--ink)]">{match.unmatchedDistricts.join(", ")}</b>.
                   </span>
                 ) : null}
                 {match.unmatchedFeatures.length > 0 ? (
                   <span className="block">
-                    No climate data for <b className="text-[#1E293B]">{match.unmatchedFeatures.join(", ")}</b> — shown in grey.
+                    No climate data for <b className="text-[color:var(--ink)]">{match.unmatchedFeatures.join(", ")}</b> — shown in grey.
                   </span>
                 ) : null}
               </span>
@@ -2701,14 +2740,14 @@ function Home() {
   const { climate, geo } = useAtlasData();
 
   if (climate.status === "loading") {
-    return <div className="flex h-screen items-center justify-center bg-white text-sm text-[#64748B]">Loading climate records…</div>;
+    return <div className="flex h-[60vh] items-center justify-center bg-[color:var(--paper-raised)] text-sm text-[color:var(--ink-soft)]">Loading climate records…</div>;
   }
   if (climate.status === "error") {
     return (
-      <div className="flex h-screen items-center justify-center bg-white px-6 text-center">
+      <div className="flex h-[60vh] items-center justify-center bg-[color:var(--paper-raised)] px-6 text-center">
         <div>
-          <p className="text-sm font-semibold text-[#1E293B]">Climate dataset could not be loaded</p>
-          <p className="mt-1 text-xs text-[#64748B]">{climate.message}</p>
+          <p className="text-sm font-semibold text-[color:var(--ink)]">Climate dataset could not be loaded</p>
+          <p className="mt-1 text-xs text-[color:var(--ink-soft)]">{climate.message}</p>
         </div>
       </div>
     );

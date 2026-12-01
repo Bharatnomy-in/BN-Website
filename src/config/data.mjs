@@ -6,7 +6,7 @@
 // DATA_REF to a newer commit of DATA_REPO and run `npm run data`.
 
 export const DATA_REPO = 'https://github.com/Bharatnomy-in/BN-FRONT';
-export const DATA_REF = '5ced7f6577ce1abaef9bbc6ce8c41c20de32c687';
+export const DATA_REF = 'fe73149161e1e78da818c30b23e78b63491b3fd8';
 
 // Set DATA_LOCAL=/path/to/a/checkout to build from a local copy instead of
 // cloning (offline work). The commit stamp is then read from that checkout.
@@ -189,6 +189,30 @@ export const DATASETS = [
       renewable_share_pct: { ratio: ['capacity_mw_renewable', 'capacity_mw_total'] },
     },
   },
+  {
+    slug: 'household-energy', tab: 'Energy access',
+    caveat: "Census 2011, the last census with district figures. Shares are of all households (rural and urban together) on 2011 boundaries, so Thane includes today's Palghar. Newer surveys (NFHS) differ in method.",
+    folder: 'HOU_household-amenities-hh14_2011_MH_ORGI_DIST',
+    path: `states/${STATE.slug}/energy-policy/HOU_household-amenities-hh14_2011_MH_ORGI_DIST`,
+    defaultMetric: 'lighting_electricity_pct',
+    source: 'Census of India 2011, Houselisting table HH-14 (ORGI)',
+    sourceUrl: 'https://censusindia.gov.in/nada/index.php/catalog',
+    time: 'static', staticYear: 2011, periodLabel: '2011', baseline: null, views: ['year'],
+    rowFilter: { residence: 'Total' },   // the table has Total, Rural and Urban rows per district
+    computed: 'shares as published by the Census', downloads: false,
+  },
+  {
+    slug: 'solar-pv-monthly', tab: 'Solar by month',
+    caveat: "Long-term averages from a model (Global Solar Atlas, 1999 to 2018 climate) for a standard fixed-tilt PV system, not measurements. Good for comparing districts and seasons, not for sizing one plant. Thane includes today's Palghar.",
+    folder: 'ENG_solar-pv-output-monthly_1999-to-2018_MH_BNY_DIST',
+    path: `states/${STATE.slug}/energy-policy/ENG_solar-pv-output-monthly_1999-to-2018_MH_BNY_DIST`,
+    defaultMetric: 'pvout_kwh_kwp_day',
+    source: 'Global Solar Atlas 2.0 (Solargis, World Bank / ESMAP)',
+    sourceUrl: 'https://globalsolaratlas.info/',
+    time: 'month', baseline: null, views: ['year'],
+    yearLabels: { 1: 'January', 2: 'February', 3: 'March', 4: 'April', 5: 'May', 6: 'June', 7: 'July', 8: 'August', 9: 'September', 10: 'October', 11: 'November', 12: 'December' },
+    computed: 'district averages computed by Bharatnomy', downloads: false,
+  },
 ];
 
 // Every Maharashtra dataset in the front repo, as listed on the Datasets page.
@@ -198,21 +222,26 @@ export const DATASETS = [
 //   featured   shown on the hanging line at the top of the Datasets page (in this order)
 //   summary    replaces the README's first paragraph when that describes the all-India table
 export const CATALOG = [
-  { slug: 'temperature', code: 'BN-DATA-CLM-001', folder: 'CLM_temperature-indices_1951-to-2024_MH_BNY_DIST', title: 'Temperature and heat by district', theme: 'Climate', featured: 1 },
-  { slug: 'rainfall', code: 'BN-DATA-CLM-002', folder: 'CLM_rainfall-indices_1951-to-2025_MH_BNY_DIST', title: 'Rainfall and monsoon by district', theme: 'Climate', featured: 2 },
-  { slug: 'air-quality', code: 'BN-DATA-ENV-001', folder: 'ENV_aqi-days-by-category_2015-to-2026_MH_BNY_DIST', title: 'Air quality days by district', theme: 'Environment', featured: 3 },
-  { slug: 'power-stations', code: 'BN-DATA-ENG-001', folder: 'ENG_power-station-generation-co2_2017-18-to-2025-26_MH_BNY_DIST', title: 'Power station generation and CO2', theme: 'Energy', featured: 4 },
+  { slug: 'temperature', dashboard: 'temperature', code: 'BN-DATA-CLM-001', folder: 'CLM_temperature-indices_1951-to-2024_MH_BNY_DIST', title: 'Temperature and heat by district', theme: 'Climate', featured: 1 },
+  { slug: 'rainfall', dashboard: 'rainfall', code: 'BN-DATA-CLM-002', folder: 'CLM_rainfall-indices_1951-to-2025_MH_BNY_DIST', title: 'Rainfall and monsoon by district', theme: 'Climate', featured: 2 },
+  { slug: 'air-quality', dashboard: 'air-quality', code: 'BN-DATA-ENV-001', folder: 'ENV_aqi-days-by-category_2015-to-2026_MH_BNY_DIST', title: 'Air quality days by district', theme: 'Environment', featured: 3 },
+  { slug: 'power-stations', dashboard: 'power-stations', code: 'BN-DATA-ENG-001', folder: 'ENG_power-station-generation-co2_2017-18-to-2025-26_MH_BNY_DIST', title: 'Power station generation and CO2', theme: 'Energy', featured: 4 },
   { slug: 'forest-cover', code: 'BN-DATA-ENV-002', folder: 'ENV_forest-cover_2023_MH_FSI_DIST', title: 'Forest cover by district', theme: 'Environment', featured: 5,
     summary: 'Forest cover in every Maharashtra district by canopy density, from the India State of Forest Report 2023. Forest cover = land of 1 ha or more with tree canopy density of at least 10%.' },
   { slug: 'cyclones', code: 'BN-DATA-CLM-003', folder: 'CLM_cyclone-crossings_1982-to-2025_MH_BNY_DIST', title: 'Cyclones crossing each district', theme: 'Climate' },
   { slug: 'rainfall-variability', code: 'BN-DATA-CLM-004', folder: 'CLM_rainfall-variability_1971-to-2020_MH_BNY_DIST', title: 'Rainfall variability by district', theme: 'Climate' },
   { slug: 'wind-resource', code: 'BN-DATA-CLM-005', folder: 'CLM_wind-resource-100m_2008-to-2017_MH_BNY_DIST', title: 'Wind resource at 100 m by district', theme: 'Energy' },
   { slug: 'active-fires', code: 'BN-DATA-ENV-003', folder: 'ENV_active-fires_2001-to-2025_MH_BNY_DIST', title: 'Satellite fire detections by district', theme: 'Environment' },
-  { slug: 'power-plants', code: 'BN-DATA-ENG-002', folder: 'ENG_power-plants_2021_MH_WRI_DIST', title: 'Power plants with location', theme: 'Energy',
+  { slug: 'power-plants', dashboard: 'power-stations', code: 'BN-DATA-ENG-002', folder: 'ENG_power-plants_2021_MH_WRI_DIST', title: 'Power plants with location', theme: 'Energy',
     summary: "Every power plant in Maharashtra in WRI's Global Power Plant Database (2021 release), of every fuel: capacity, coordinates, owner and commissioning year as WRI published them, plus the district each plant stands in." },
-  { slug: 'solar-resource', code: 'BN-DATA-ENG-003', folder: 'ENG_solar-resource_1999-to-2018_MH_BNY_DIST', title: 'Solar resource by district', theme: 'Energy' },
+  { slug: 'solar-resource', dashboard: 'solar', code: 'BN-DATA-ENG-003', folder: 'ENG_solar-resource_1999-to-2018_MH_BNY_DIST', title: 'Solar resource by district', theme: 'Energy' },
   { slug: 'odf-plus-villages', code: 'BN-DATA-WAT-001', folder: 'WAT_odf-plus-villages_2022-to-2026_MH_MOJS_DIST', title: 'ODF Plus villages by district', theme: 'Water & sanitation' },
   { slug: 'rural-tap-water', code: 'BN-DATA-WAT-002', folder: 'WAT_tap-water-connections-rural_2026-10_MH_MOJS_DIST', title: 'Rural tap water connections by district', theme: 'Water & sanitation' },
+  { slug: 'household-energy', dashboard: 'energy-access', code: 'BN-DATA-ENG-004', folder: 'HOU_household-amenities-hh14_2011_MH_ORGI_DIST', title: 'Household lighting and cooking fuel by district', theme: 'Energy',
+    summary: 'How households in every Maharashtra district lit their homes (electricity, kerosene, solar) and what they cooked with (LPG, firewood, crop residue, dung cakes, kerosene) in Census 2011, with all 135 housing and amenity indicators of table HH-14, for all, rural and urban households.' },
+  { slug: 'solar-pv-monthly', dashboard: 'solar', code: 'BN-DATA-ENG-005', folder: 'ENG_solar-pv-output-monthly_1999-to-2018_MH_BNY_DIST', title: 'Solar PV output by month and district', theme: 'Energy',
+    summary: 'Average daily output of a standard solar PV system in every Maharashtra district for each calendar month, from the Global Solar Atlas (1999 to 2018 climate). Shows how much the monsoon cuts solar output, and where.' },
+  { slug: 'electricity-supply', dashboard: 'electricity-supply', level: 'state', code: 'BN-DATA-ENG-006', folder: 'ENG_electricity-demand-supply_2013-01-to-2026-08_MH_CEA', title: 'Electricity demand and supply, Maharashtra', theme: 'Energy' },
 ];
 // Datasets in the front repo that the site leaves out on purpose.
 export const CATALOG_EXCLUDED = [
@@ -222,3 +251,28 @@ export const CATALOG_EXCLUDED = [
 ];
 // Lens names for the front repo's lens folders.
 export const LENS_FOLDERS = { 'climate-adaptation': 'Climate adaptation & resilience', 'energy-policy': 'Energy policy & markets' };
+
+// State-level tables read straight from the warehouse (BN-DATA), not the front
+// repo, which ships district tables only. Each becomes one Datasets entry
+// (level: 'state') whose files are built here: the parts are filtered to the
+// state and joined on `on`. Dashboards only: no district map.
+export const STATE_TABLES = [
+  {
+    slug: 'electricity-supply',
+    folder: 'ENG_electricity-demand-supply_2013-01-to-2026-08_MH_CEA',
+    repo: 'https://github.com/Bharatnomy-in/BN-DATA',
+    ref: 'ff7d662c4206e81ed483c708cd23a4ab4c946d2c',
+    on: ['month'],
+    title: 'Electricity demand and supply by month, Maharashtra, January 2013 to August 2026',
+    intro: "Maharashtra's electricity system every month: the highest demand of the month (peak, MW) and how much of it was met, and the total energy needed over the month (million units, MU) and how much was supplied. Joined by Bharatnomy from two Central Electricity Authority (CEA) power supply position reports; values are as CEA printed them.",
+    parts: [
+      { dir: 'ENG_peak-demand_2013-01-to-2026-08_STATES_CEA', keep: { year: 'year', month: 'month', financial_year: 'financial_year', peak_demand_mw: 'peak_demand_mw', peak_met_mw: 'peak_met_mw', shortage_mw: 'peak_shortage_mw' } },
+      { dir: 'ENG_energy-supply-position_2013-01-to-2026-08_STATES_CEA', keep: { year: 'year', month: 'month', financial_year: 'financial_year', energy_requirement_mu: 'energy_requirement_mu', energy_supplied_mu: 'energy_supplied_mu', shortage_mu: 'energy_shortage_mu', shortage_pct: 'energy_shortage_pct' } },
+    ],
+    columns: {
+      year: 'Calendar year', month: 'Month, YYYY-MM', financial_year: 'Financial year (April to March)',
+      peak_demand_mw: 'Highest demand in the month, MW', peak_met_mw: 'Peak demand that was met, MW', peak_shortage_mw: 'Peak demand not met, MW (0 = none)',
+      energy_requirement_mu: 'Energy needed in the month, million units (MU = GWh)', energy_supplied_mu: 'Energy supplied, MU', energy_shortage_mu: 'Energy not supplied, MU', energy_shortage_pct: 'Energy not supplied, % of requirement',
+    },
+  },
+];

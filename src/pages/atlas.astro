@@ -296,7 +296,7 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
     <Navbar code="BN-ATLAS" coordsText={coords(s.state_centroid[0], s.state_centroid[1])} coordsLabel="STATE 01 · MAHARASHTRA" />
     <main id="main">
 
-  <div class="atlas" data-atlas data-tab="measure" data-metrics={JSON.stringify(METRICS)} data-datasets={JSON.stringify(DATASETS)}>
+  <div class="atlas" data-atlas data-tab="measure" data-metrics={JSON.stringify(METRICS)} data-datasets={JSON.stringify(DATASETS.map((d) => ({ ...d, dashboard: s.catalog.find((c) => c.slug === d.slug)?.dashboard ?? null })))}>
     <header class="atlas-head bleed bleed-clm">
       <h1 class="display t-mega atlas-title">ATLAS</h1>
       <div class="atlas-intro">
@@ -510,6 +510,21 @@ const baselineOf = (ds) => dsOf(ds)?.baseline ?? null;
 const viewsOf = (ds) => { const v = dsOf(ds)?.views ?? ['year']; return v.includes('decade') ? [...v.slice(0, 2), 'period', ...v.slice(2)] : v; };
 /** How a year is written: a date snapshot's month, a static record's period, or the year. */
 const yearText = (ds, y) => { const d = dsOf(ds); return d?.yearLabels?.[y] ?? (d?.time !== 'year' && d?.periodLabel ? d.periodLabel : String(y)); };
+/** The dataset's dashboard, carrying what the map shows: metric, year or period
+ *  (decade and period views become a range, the change view a period pair),
+ *  district and compare. Same parameter names as the dashboards read. */
+function dashboardURL(s) {
+    const d = dsOf(s.dataset);
+    if (!d?.dashboard) return null;
+    const q = new URLSearchParams({ d: d.dashboard, metric: s.metric });
+    if (s.view === 'change') { q.set('a', s.a.join('-')); q.set('b', s.b.join('-')); }
+    else if (s.view === 'period') q.set('range', s.p.join('-'));
+    else if (s.view === 'decade') { const y0 = Math.floor(s.year / 10) * 10; q.set('range', `${y0}-${y0 + 9}`); }
+    else q.set('year', String(s.year));
+    if (s.district) q.set('district', s.district);
+    if (s.compare?.length) q.set('compare', s.compare.join(','));
+    return u(`/dashboard?${q}`);
+}
 function defaults(ds = 'temperature', lastYear = 2024) {
     const d = dsOf(ds);
     return {
@@ -537,7 +552,7 @@ function fromURL(lastYearOf, districts) {
     if (metricById(s.metric).breaks === 'categorical')
         s.view = 'year';
     const y = Number(q.get('year'));
-    if (y >= 1900 && y <= lastYearOf(ds))
+    if (y >= (dsOf(ds)?.time === 'month' ? 1 : 1900) && y <= lastYearOf(ds))
         s.year = y;   // snapped to a year with data once the record loads
     s.a = period(q.get('a')) ?? s.a;
     s.b = period(q.get('b')) ?? s.b;
@@ -1193,6 +1208,8 @@ function recordLabel(f, ds) {
     const d = dsOf(ds);
     if (f.years.length === 1)
         return yearText(ds, f.years[0]);
+    if (d?.time === 'month')
+        return `${yearText(ds, f.years[0])} to ${yearText(ds, f.years[f.years.length - 1])}`;
     return d?.yearLabels ? f.years.map((y) => yearText(ds, y)).join(' and ') : `${f.years[0]}–${f.years[f.years.length - 1]}`;
 }
 async function renderPanel(el, ctx) {
@@ -1272,6 +1289,7 @@ async function renderPanel(el, ctx) {
       <label class="label" for="dp-add">Compare with (up to 3)</label>
       <select id="dp-add" ${s.compare.length >= 3 ? 'disabled' : ''}><option value="">Add a district…</option>${options}</select>
     </div>
+    ${dashboardURL(s) ? `<p><a class="btn btn--primary" href="${dashboardURL(s)}"><span>Analyse ${esc(d.name)} in the dashboard</span><span class="btn-arrow" aria-hidden="true">→</span></a></p>` : ''}
     <p><button type="button" class="btn" data-dl><span>Download ${esc(d.name)} rows (CSV)</span><span class="btn-arrow" aria-hidden="true">↓</span></button></p>`;
     el.querySelector('[data-clear]').addEventListener('click', ctx.onClear);
     el.querySelector('#dp-add').addEventListener('change', (e) => {
@@ -1482,7 +1500,7 @@ async function boot() {
         const ds = dsm;
         const source = `${ds.source}, ${recordLabel(f, s.dataset)}${ds.computed ? ` · ${ds.computed}` : ''}`;
         $('[data-caveat]').textContent = ds.caveat ?? '';
-        $('[data-source]').innerHTML = `SOURCE: ${source.toUpperCase()} · ${(dotsA ? dsm.mapTitle : m.label).toUpperCase()} · ${period.toUpperCase()} · <a href="${u(`/datasets/${s.dataset}`)}">DATASET</a>`;
+        $('[data-source]').innerHTML = `SOURCE: ${source.toUpperCase()} · ${(dotsA ? dsm.mapTitle : m.label).toUpperCase()} · ${period.toUpperCase()} · <a href="${u(`/datasets/${s.dataset}`)}">DATASET</a>${dashboardURL(s) ? ` · <a href="${dashboardURL(s)}">DASHBOARD</a>` : ''}`;
         ruler.set(s.year, f.state_mean, f.years, s.view === 'change', (y) => yearText(s.dataset, y), s.view === 'period' ? s.p : null);
         syncPeriodPick();
         // views

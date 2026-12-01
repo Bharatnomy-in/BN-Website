@@ -1192,8 +1192,9 @@ const censusSlots: Record<string, string> = {
         <p class="t-lead">Bharatnomy is an independent research firm studying India's economy layer by layer, because they move together.</p>
         <p class="soft">We combine economics, finance, law, and policy into a single research method. Every claim we publish will carry a citation, and every dataset will be open.</p>
         <p class="title-actions">
-          <Fragment set:html={button("Open the Atlas", {href:u("/atlas"), primary:true})} />
           <Fragment set:html={button("Browse the datasets", {href:u("/datasets"), primary:true})} />
+          <Fragment set:html={button("Open the dashboards", {href:u("/dashboard")})} />
+          <Fragment set:html={button("Open the Atlas", {href:u("/atlas")})} />
         </p>
       </div>
     </div>

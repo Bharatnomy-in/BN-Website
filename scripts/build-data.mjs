@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { csvParse } from 'd3-dsv';
 import { zipSync } from 'fflate';
-import { DATA_REPO, DATA_REF, STATE, STATES_MAPPED, BOUNDARIES_PATH, DATASETS, INDIA_BOUNDARIES, CATALOG, CATALOG_EXCLUDED, LENS_FOLDERS } from '../src/config/data.mjs';
+import { DATA_REPO, DATA_REF, STATE, STATES_MAPPED, BOUNDARIES_PATH, DATASETS, INDIA_BOUNDARIES, CATALOG, CATALOG_EXCLUDED, LENS_FOLDERS, STATE_TABLES } from '../src/config/data.mjs';
 import { METRICS } from '../src/config/metrics.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -179,8 +179,11 @@ function loadDataset(repoDir, ds) {
   const absent = metrics.filter((m) => !cols.includes(m.id)).map((m) => m.id);
   if (absent.length) fail(`${ds.slug}: registry columns missing from CSV: ${absent.join(', ')}`);
   let stateRows = rows.filter((r) => r.lgd_state_code === STATE.lgd);
-  // time key: a year column, the year of a date column, or one fixed year
+  // rowFilter: keep only rows whose columns equal these values (e.g. residence: 'Total')
+  if (ds.rowFilter) stateRows = stateRows.filter((r) => Object.entries(ds.rowFilter).every(([k, v]) => r[k] === v));
+  // time key: a year column, the year of a date column, a calendar month (1-12), or one fixed year
   const timeOf = ds.time === 'date' ? (r) => +String(r.date).slice(0, 4)
+    : ds.time === 'month' ? (r) => +r.month_of_year
     : ds.time === 'static' ? () => ds.staticYear
     : (r) => +String(r.year).slice(0, 4);
   for (const r of stateRows) r.__t = timeOf(r);
@@ -261,7 +264,9 @@ function buildCatalog(repoDir) {
   }
   const unlisted = [...found.keys()].filter((f) => !CATALOG.some((c) => c.folder === f) && !CATALOG_EXCLUDED.includes(f));
   if (unlisted.length) fail(`datasets in the repo but not in CATALOG (src/config/data.mjs; or add to CATALOG_EXCLUDED): ${unlisted.join(', ')}`);
+  const flags = (c) => ({ atlas: DATASETS.some((d) => d.slug === c.slug), dashboard: c.dashboard ?? null, level: c.level ?? 'district' });
   return CATALOG.map((c) => {
+    if (c.level === 'state') return { ...stateEntry(c), ...flags(c) };
     const hit = found.get(c.folder);
     if (!hit) fail(`${c.slug}: folder ${c.folder} not found under states/${STATE.slug}/`);
     const outDir = path.join(OUT, c.slug);
@@ -290,8 +295,85 @@ function buildCatalog(repoDir) {
       rows: rows.length, columns: rows.columns.length, column_names: rows.columns,
       districts: new Set(rows.map((r) => r.lgd_district_code).filter(Boolean)).size,
       csv_kb: kb(`${c.folder}.csv`), json_kb: kb(`${c.folder}.json`), zip_kb: kb(`${c.folder}.zip`),
+      ...flags(c),
     };
   });
+}
+
+// ------------------------------------------ 3c. state-level tables (warehouse)
+// STATE_TABLES (src/config/data.mjs): monthly state series read straight from
+// BN-DATA at a pinned commit, filtered to the state and joined into one table.
+//   WAREHOUSE_LOCAL=/path/to/bharatnomy-data  reads a local checkout instead.
+const stateTableMeta = new Map();
+function warehouseDir(t) {
+  if (process.env.WAREHOUSE_LOCAL) return path.resolve(process.env.WAREHOUSE_LOCAL);
+  const dir = path.join(ROOT, '.cache', 'warehouse-tables');
+  if (!fs.existsSync(path.join(dir, '.git'))) {
+    log(`cloning ${t.repo} (state tables only) ...`);
+    git(['clone', '--filter=blob:none', '--no-checkout', t.repo, dir]);
+  }
+  git(['sparse-checkout', 'set', '--no-cone', ...t.parts.map((p) => `/${p.dir}/`)], dir);
+  try { git(['cat-file', '-e', `${t.ref}^{commit}`], dir); } catch { git(['fetch', 'origin', t.ref], dir); }
+  git(['checkout', '--quiet', '--detach', t.ref], dir);
+  return dir;
+}
+const csvCell = (v) => (v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+function buildStateTables() {
+  for (const t of STATE_TABLES) {
+    const dir = warehouseDir(t);
+    const byKey = new Map();
+    const sources = [];
+    for (const part of t.parts) {
+      const folder = path.join(dir, part.dir);
+      const csv = path.join(folder, `${part.dir}.csv`);
+      if (!fs.existsSync(csv)) fail(`${t.slug}: ${part.dir}.csv not found in the warehouse at ${t.ref.slice(0, 7)}`);
+      const rows = csvParse(fs.readFileSync(csv, 'utf8')).filter((r) => r.state_ut === STATE.name);
+      if (!rows.length) fail(`${t.slug}: no ${STATE.name} rows in ${part.dir}`);
+      for (const r of rows) {
+        const key = t.on.map((k) => r[k]).join('|');
+        const row = byKey.get(key) ?? { state_ut: STATE.name, lgd_state_code: STATE.lgd };
+        for (const [from, to] of Object.entries(part.keep)) if (r[from] !== '' && r[from] != null) row[to] = r[from];
+        byKey.set(key, row);
+      }
+      const md = fs.readFileSync(path.join(folder, 'README.md'), 'utf8');
+      sources.push({ dir: part.dir, data: readmeField(md, 'Data'), link: readmeField(md, 'Link'), downloaded: readmeField(md, 'Downloaded') });
+    }
+    const cols = ['state_ut', 'lgd_state_code', ...new Set(t.parts.flatMap((p) => Object.values(p.keep)))];
+    const rows = [...byKey.values()].sort((a, b) => t.on.map((k) => String(a[k]).localeCompare(String(b[k]))).find((x) => x) ?? 0);
+    const outDir = path.join(OUT, t.slug);
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, `${t.folder}.csv`), [cols.join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n') + '\n');
+    const text = new Set(['state_ut', 'lgd_state_code', 'month', 'financial_year']);
+    fs.writeFileSync(path.join(outDir, `${t.folder}.json`), JSON.stringify(rows.map((r) => Object.fromEntries(cols.map((c) => [c, r[c] == null || r[c] === '' ? null : text.has(c) ? r[c] : +r[c]])))));
+    const period = `${rows[0].month} to ${rows.at(-1).month}`;
+    const readme = `# ${t.title}\n\n${t.intro}\n\n## Source\n\n- **Data:** ${sources.map((x) => x.data).join('; ')}\n- **Link:** ${sources.map((x) => x.link).join(' ; ')}\n- **Downloaded:** ${sources.map((x) => x.downloaded).join('; ')}\n- **Period:** ${period}\n- **Warehouse tables:** ${sources.map((x) => `\`${x.dir}\``).join(', ')} (BN-DATA @ ${t.ref.slice(0, 7)}), filtered to ${STATE.name} and joined on ${t.on.join(', ')} by Bharatnomy\n\n## Columns\n\n| Column | Meaning |\n|---|---|\n| \`state_ut\`, \`lgd_state_code\` | ${STATE.name}, ${STATE.lgd} |\n${Object.entries(t.columns).map(([c, m]) => `| \`${c}\` | ${m} |`).join('\n')}\n\n## Notes\n\n- A blank cell means the month is missing from that CEA report series; nothing is filled in.\n- 1 MU (million units) = 1 GWh = 10 lakh kWh.\n`;
+    fs.writeFileSync(path.join(outDir, 'README.md'), readme);
+    stateTableMeta.set(t.slug, { t, rows, cols, period, sources });
+    log(`${t.slug}: ${rows.length} months (${period}) from ${t.parts.length} warehouse tables`);
+  }
+}
+function stateEntry(c) {
+  const meta = stateTableMeta.get(c.slug);
+  if (!meta) fail(`${c.slug}: level 'state' but not in STATE_TABLES`);
+  const outDir = path.join(OUT, c.slug);
+  const names = [`${c.folder}.csv`, `${c.folder}.json`, 'README.md'];
+  const zip = zipSync(Object.fromEntries(names.map((n) => [`${c.folder}/${n}`, [fs.readFileSync(path.join(outDir, n)), { mtime: ZIP_TIME }]])), { level: 9 });
+  fs.writeFileSync(path.join(outDir, `${c.folder}.zip`), zip);
+  const kb = (n) => Math.max(1, Math.round(fs.statSync(path.join(outDir, n)).size / 1024));
+  const s0 = meta.sources[0];
+  return {
+    ...c,
+    lens: LENS_FOLDERS['energy-policy'],
+    path: null,
+    summary: c.summary ?? meta.t.intro,
+    period: meta.period,
+    source: meta.sources.map((x) => (x.data ?? '').replace(/\*/g, '')).join('; '),
+    source_url: (s0.link ?? '').match(/https?:\/\/[^\s);]+/)?.[0] ?? null,
+    downloaded: s0.downloaded,
+    rows: meta.rows.length, columns: meta.cols.length, column_names: meta.cols,
+    districts: 0,
+    csv_kb: kb(`${c.folder}.csv`), json_kb: kb(`${c.folder}.json`), zip_kb: kb(`${c.folder}.zip`),
+  };
 }
 
 // ------------------------------------------------- decade frames (home peak)
@@ -392,6 +474,7 @@ const rain = loaded.find((d) => d.ds.slug === 'rainfall');
 const frames = decadeFrames(temp, 'days_tmax_above_p90');
 fs.writeFileSync(path.join(OUT, 'temperature', 'decades_days_tmax_above_p90.json'), JSON.stringify(frames));
 const { stats, ticker } = buildStats(temp, rain, frames, geo.districts, stamp);
+buildStateTables();
 const catalog = buildCatalog(repo.dir);   // copies the downloads the next step measures
 const datasetsMeta = loaded.map((d) => ({
   ...d.ds,

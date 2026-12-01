@@ -314,6 +314,59 @@ export const METRICS = [
     higherIs: 'highest renewable share', lowerIs: 'lowest renewable share',
     help: "Solar, wind, hydro and biomass capacity as a share of all the district's listed capacity.",
   },
+
+  // ------------------------------------------------- household energy (Census 2011)
+  {
+    id: 'lighting_electricity_pct', dataset: 'household-energy',
+    label: 'Households lit mainly by electricity (%)', short: 'Electric lighting',
+    unit: '%', scale: 'forest', breaks: 'quantile', decimals: 1,
+    higherIs: 'most electrified', lowerIs: 'least electrified',
+    help: 'Share of households whose main source of lighting was electricity, Census 2011. The most widely used measure of household electricity access at district level.',
+  },
+  {
+    id: 'lighting_kerosene_pct', dataset: 'household-energy',
+    label: 'Households lit mainly by kerosene (%)', short: 'Kerosene lighting',
+    unit: '%', scale: 'dry', breaks: 'quantile', decimals: 1,
+    higherIs: 'most kerosene', lowerIs: 'least kerosene',
+    help: 'Share of households whose main source of lighting was a kerosene lamp, Census 2011: roughly, the homes the grid had not yet reached.',
+  },
+  {
+    id: 'lighting_solar_energy_pct', dataset: 'household-energy',
+    label: 'Households lit mainly by solar (%)', short: 'Solar lighting',
+    unit: '%', scale: 'warm', breaks: 'quantile', decimals: 1,
+    higherIs: 'most solar lighting', lowerIs: 'least solar lighting',
+    help: 'Share of households whose main source of lighting was solar energy (solar lanterns or home systems), Census 2011.',
+  },
+  {
+    id: 'cooking_fuel_lpg_png_pct', dataset: 'household-energy',
+    label: 'Households cooking mainly with LPG or piped gas (%)', short: 'LPG / PNG cooking',
+    unit: '%', scale: 'forest', breaks: 'quantile', decimals: 1,
+    higherIs: 'most LPG', lowerIs: 'least LPG',
+    help: 'Share of households whose main cooking fuel was LPG or piped natural gas, Census 2011 (the census counts the two together). The core of "clean cooking fuel".',
+  },
+  {
+    id: 'cooking_fuel_fire_wood_pct', dataset: 'household-energy',
+    label: 'Households cooking mainly with firewood (%)', short: 'Firewood cooking',
+    unit: '%', scale: 'dry', breaks: 'quantile', decimals: 1,
+    higherIs: 'most firewood', lowerIs: 'least firewood',
+    help: 'Share of households whose main cooking fuel was firewood, Census 2011. Firewood smoke indoors is a leading cause of respiratory illness among women and children.',
+  },
+  {
+    id: 'cooking_fuel_kerosene_pct', dataset: 'household-energy',
+    label: 'Households cooking mainly with kerosene (%)', short: 'Kerosene cooking',
+    unit: '%', scale: 'dry', breaks: 'quantile', decimals: 1,
+    higherIs: 'most kerosene', lowerIs: 'least kerosene',
+    help: 'Share of households whose main cooking fuel was kerosene, Census 2011. Mostly an urban fuel then, for households without an LPG connection.',
+  },
+
+  // --------------------------------------------------------- solar PV by month
+  {
+    id: 'pvout_kwh_kwp_day', dataset: 'solar-pv-monthly',
+    label: 'Solar PV output (kWh per kWp per day)', short: 'PV output',
+    unit: 'kWh/kWp/day', scale: 'warm', breaks: 'quantile', decimals: 2,
+    higherIs: 'sunniest', lowerIs: 'least sunny',
+    help: 'Average daily electricity from 1 kW of standard fixed-tilt solar panels in the district in this calendar month, from the Global Solar Atlas (1999 to 2018 climate). Colours are fixed across all twelve months, so the monsoon dip shows.',
+  },
 ];
 
 export const SMALL_DISTRICT_NOTE = SMALL;
