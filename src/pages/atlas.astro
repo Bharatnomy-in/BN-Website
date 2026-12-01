@@ -1390,6 +1390,7 @@ async function downloadDistrict(ds, lgd, name) {
 
 
 async function boot() {
+    const guideOff = new URLSearchParams(location.search).get('guide') === '0';   // read before the address is rewritten
     const root = document.querySelector('[data-atlas]');
     const $ = (sel) => root.querySelector(sel);
     const $$ = (sel) => Array.from(root.querySelectorAll(sel));
@@ -2076,7 +2077,7 @@ async function boot() {
         if (e.key === 'ArrowLeft') $('[data-guide-back]').click();
     });
     // for now the guide opens on every visit (add ?guide=0 to the address to skip it)
-    if (new URLSearchParams(location.search).get('guide') !== '0')
+    if (!guideOff)
         open();
     else { setPanel('l', true); setPanel('r', true); }
 }
@@ -2960,7 +2961,8 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 /* ------------------------------------------- desktop: page-sized map, panels on top */
 @media (min-width: 900px) {
   .atlas {
-    --nav-h: 50px; --edge: 16px; --L: 300px; --R: 340px; --bar: 64px;
+    --nav-h: 50px; --edge: 12px; --L: 256px; --R: 288px; --bar: 54px;
+    --ui: 0.86;   /* everything around the map is drawn at this scale (desktop) */
     --open-l: calc(var(--L) + var(--edge) * 2); --open-r: calc(var(--R) + var(--edge) * 2);
     position: relative; max-width: none; padding: 0;
     height: calc(100dvh - var(--nav-h)); min-height: 560px; overflow: hidden;
@@ -3109,4 +3111,27 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 
 
 /* ===== Inlined from maplibre-gl/dist/maplibre-gl.css (package stylesheet) ===== */
+
+/* ===== Desktop: a smaller, airier frame around the map =====
+   The map keeps its full size; the panels, headers, legend, tools and notes are
+   drawn at --ui scale. Only the contents are scaled (CSS zoom), never the
+   positioned containers, so panel edges and map padding still line up. */
+@media (min-width: 900px) {
+  .atlas-controls > *, .atlas-side > *, .atlas-maphead > *, .atlas-legend > *,
+  .atlas-notes > *, .atlas-toolbar > .tool, .atlas-play { zoom: var(--ui); }
+  .atlas-controls, .atlas-side { padding: 12px 14px; gap: 10px; }
+  .atlas-maphead { gap: 6px; }
+  .atlas-maptitle .display { font-size: 1.35rem; }
+  .atlas-maptitle { padding: 4px 10px; }
+  .atlas-legend { padding: 6px 8px; }
+  .atlas-rulerbar .ruler { height: 44px; margin-top: 4px; }
+  .rl-label, .rl-band-label { font-size: 10px; }
+  .ruler-thumb span { font-size: 0.7rem; }
+  .atlas-tip { font-size: 0.62rem; }
+  .atlas-maplabel { font-size: 9px; padding: 1px 4px; }
+  .guide-card { width: min(320px, calc(100vw - 24px)); padding: var(--s-4); gap: var(--s-2); }
+  .guide-title { font-size: 1.6rem; }
+  .guide-body { font-size: 0.85rem; }
+  .guide-nav .btn { min-height: 32px; padding: 4px 12px; font-size: 0.875rem; }
+}
 </style>
