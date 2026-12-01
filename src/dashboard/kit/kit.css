@@ -272,3 +272,19 @@ body.dashboard-page {
 .dk-card--more .line { line-height: 1.6; }
 .dk-heat .cell { min-height: 20px; }
 .dk-facts--wide { grid-template-columns: repeat(4, 1fr); margin-top: var(--s-7); }
+
+/* ===== dark mode ===== */
+:root { --bar-edge: var(--ink); --rank-bar: var(--ink); --coal: #16181C; }
+html[data-theme="dark"] { --bar-edge: rgba(17, 20, 24, 0.55); --rank-bar: #8EA2D6; --coal: #7A8494; }
+.dk-rank .bar { background: var(--rank-bar); }
+html[data-theme="dark"] .dk-rank .bar.neg { background: #5D6672; }
+/* heat cells carry data colours in both themes, so their numbers keep fixed ink */
+.dk-heat .cell { color: #16181C; }
+.dk-heat .cell.dark { color: #F2F3EF; }
+html[data-theme="dark"] .dk-heat .cell { filter: brightness(0.88); }
+html[data-theme="dark"] .dk-heat .row.head .cell, html[data-theme="dark"] .dk-heat .hd { filter: none; color: var(--ink-soft); }
+html[data-theme="dark"] .dk-map path.d { stroke: rgba(17, 20, 24, 0.8); }
+html[data-theme="dark"] .dk-map path.d.is-sel { stroke: var(--accent); }
+html[data-theme="dark"] .dk-legend i, html[data-theme="dark"] .dk-maplegend b, html[data-theme="dark"] .dk-stackrows .stack { border-color: rgba(240, 242, 243, 0.3); }
+html[data-theme="dark"] .dk-card--more { border-color: var(--ink-faint); }
+html[data-theme="dark"] .dk-chart .zero { stroke: var(--ink-soft); }

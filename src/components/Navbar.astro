@@ -217,9 +217,25 @@ html[data-theme="dark"] .contents {
 
 html[data-theme="dark"] .back {
   --ink: #F2F3EF;
-  --ink-soft: #D5DCE6;
-  --ink-faint: rgba(242, 243, 239, 0.4);
+  --ink-soft: #C9D3E0;
+  --ink-faint: rgba(242, 243, 239, 0.32);
+  /* a deep night blue, not the bright slate of the light theme */
+  background-color: #15213A;
+  background-image:
+    linear-gradient(rgba(157, 178, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(157, 178, 255, 0.06) 1px, transparent 1px);
+  border-top-color: #2A3A5E;
 }
+html[data-theme="dark"] .back .back-mark { color: #DDE4F2; }
+
+/* ===== Dark mode polish (all pages) =====
+   Hard offset shadows are drawn in a soft blue instead of the (now white) ink,
+   and data colours are dimmed a touch so the pale classes don't glare. */
+html[data-theme="dark"] :is(.census-map, .dsx-search, .guide-card, .dk-tip, .split-handle span, .five-stats) { box-shadow: 4px 4px 0 rgba(157, 178, 255, 0.22); }
+html[data-theme="dark"] :is(.btn:hover, .btn.is-hover, .dk-card:hover, .layer-btn:hover, .tag:hover) { box-shadow: 3px 3px 0 rgba(157, 178, 255, 0.35); }
+html[data-theme="dark"] .layer-btn[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--accent); }
+html[data-theme="dark"] :is(svg.sketch, .census-svg .census-fill, .census-svg .census-frame, .dk-map, .dk-maplegend b, .lt-sw, .atlas-map canvas, .legend-swatch, .dk-stripes) { filter: brightness(0.86) saturate(1.05); }
+html[data-theme="dark"] .census-outline .sk-line { stroke: rgba(240, 242, 243, 0.75); }
 
 .strip-actions {
   display: flex;

@@ -374,7 +374,7 @@ export function Bars({ x, stacks, unit = "", decimals = 0, height = 260, label, 
                 const y0 = val >= 0 ? up : down;
                 const y1 = y0 + val;
                 if (val >= 0) up = y1; else down = y1;
-                return <rect key={s.label} x={xb(i)} width={xb.bandwidth()} y={y(Math.max(y0, y1))} height={Math.abs(y(y0) - y(y1))} fill={s.color} stroke="var(--ink)" strokeWidth={0.5} />;
+                return <rect key={s.label} x={xb(i)} width={xb.bandwidth()} y={y(Math.max(y0, y1))} height={Math.abs(y(y0) - y(y1))} fill={s.color} stroke="var(--bar-edge)" strokeWidth={0.5} />;
               })}
             </g>
           );
@@ -492,7 +492,7 @@ export function Scatter({ points, xLabel, yLabel, xFmt = (v) => fmt(v, 1), yFmt 
         </g>
         {b != null ? <line x1={xs(x0)} x2={xs(x1)} y1={ys(my + b * (x0 - mx))} y2={ys(my + b * (x1 - mx))} stroke="var(--accent)" strokeDasharray="5 4" strokeWidth={1.4} /> : null}
         {ps.map((p) => (
-          <circle key={p.key} cx={xs(p.x)} cy={ys(p.y)} r={p.r ?? (p.key === selected ? 6 : 4.5)} fill={p.key === selected ? "var(--accent)" : "var(--paper-raised)"} stroke="var(--ink)" strokeWidth={1}
+          <circle key={p.key} cx={xs(p.x)} cy={ys(p.y)} r={p.r ?? (p.key === selected ? 6 : 4.5)} fill={p.key === selected ? "var(--accent)" : "var(--paper-raised)"} stroke="var(--ink-soft)" strokeWidth={1}
             style={{ cursor: onSelect ? "pointer" : undefined }} onClick={() => onSelect?.(p.key === selected ? null : p.key)}
             onMouseMove={(e) => tip.show(e, <><span className="label">{p.name}</span><span style={{ display: "block" }}>{xLabel}: <b className="num">{xFmt(p.x)}</b></span><span style={{ display: "block" }}>{yLabel}: <b className="num">{yFmt(p.y)}</b></span></>)}
             onMouseLeave={tip.hide} />

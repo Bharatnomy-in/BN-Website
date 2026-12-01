@@ -12,11 +12,11 @@ type Row = { lgd_district_code: string; district: string; station: string; year:
 type Plant = { lgd_district_code: string; district: string; plant: string; capacity_mw: number | string | null; primary_fuel: string; commissioning_year: number | string | null; owner: string | null };
 
 const FUELS = [
-  { id: "Coal", color: "#16181C" }, { id: "Gas", color: "#7D4E7A" }, { id: "Oil", color: "#A9432F" },
+  { id: "Coal", color: "var(--coal)" }, { id: "Gas", color: "#7D4E7A" }, { id: "Oil", color: "#A9432F" },
   { id: "Hydro", color: "#2346C7" }, { id: "Nuclear", color: "#D9A21B" },
 ];
 const RE_FUELS = [
-  { id: "Coal", color: "#16181C" }, { id: "Gas", color: "#7D4E7A" }, { id: "Oil", color: "#A9432F" }, { id: "Nuclear", color: "#D9A21B" },
+  { id: "Coal", color: "var(--coal)" }, { id: "Gas", color: "#7D4E7A" }, { id: "Oil", color: "#A9432F" }, { id: "Nuclear", color: "#D9A21B" },
   { id: "Hydro", color: "#2346C7" }, { id: "Solar", color: "#F0C46E" }, { id: "Wind", color: "#6FB0AC" }, { id: "Biomass", color: "#4A7556" },
 ];
 const fuelOf = (r: Row) => (r.type === "HYDRO" ? "Hydro" : r.type === "NUCLEAR" ? "Nuclear" : r.fuel_1 ? r.fuel_1[0] + r.fuel_1.slice(1).toLowerCase() : "Other");
@@ -144,7 +144,7 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
         </Panel>
         <Panel span={6} title={`Plant load factor by fuel${name ? `, ${name}` : ""}`}>
           <LineChart label="Plant load factor by fuel per year" x={fys} highlight={fy} unit="%" decimals={0} yMin={0} height={260} xFormat={(y) => String(y).slice(2)}
-            series={["Coal", "Gas", "Hydro", "Nuclear"].map((fu, i) => ({ label: fu, values: fys.map((y) => plf(scope(y).filter((r) => fuelOf(r) === fu))), color: ["#16181C", "#7D4E7A", "#2346C7", "#D9A21B"][i] }))} />
+            series={["Coal", "Gas", "Hydro", "Nuclear"].map((fu, i) => ({ label: fu, values: fys.map((y) => plf(scope(y).filter((r) => fuelOf(r) === fu))), color: ["var(--coal)", "#7D4E7A", "var(--accent)", "#D9A21B"][i] }))} />
         </Panel>
         <Panel span={12} title={`Capacity against generation, FY${fy}`}>
           <Scatter label="Station capacity against net generation" xLabel="Capacity, MW" yLabel="Net generation, GWh" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)}

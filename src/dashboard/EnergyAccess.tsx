@@ -15,7 +15,7 @@ const LIGHT = [
   { id: "lighting_kerosene_pct", label: "Kerosene", color: "#A9432F" },
   { id: "lighting_other_oil_pct", label: "Other oil", color: "#7D4E7A" },
   { id: "lighting_any_other_pct", label: "Any other", color: "#B9BFC7" },
-  { id: "lighting_no_lighting_pct", label: "No lighting", color: "#16181C" },
+  { id: "lighting_no_lighting_pct", label: "No lighting", color: "var(--ink)" },
 ];
 const COOK = [
   { id: "cooking_fuel_lpg_png_pct", label: "LPG / PNG", color: "#2346C7" },
