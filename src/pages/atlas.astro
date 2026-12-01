@@ -296,7 +296,7 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
     <Navbar code="BN-ATLAS" coordsText={coords(s.state_centroid[0], s.state_centroid[1])} coordsLabel="STATE 01 · MAHARASHTRA" />
     <main id="main">
 
-  <div class="atlas" data-atlas data-tab="measure" data-metrics={JSON.stringify(METRICS)} data-datasets={JSON.stringify(DATASETS.map((d) => ({ ...d, dashboard: s.catalog.find((c) => c.slug === d.slug)?.dashboard ?? null })))}>
+  <div class="atlas is-hide-l is-hide-r" data-atlas data-tab="measure" data-metrics={JSON.stringify(METRICS)} data-datasets={JSON.stringify(DATASETS.map((d) => ({ ...d, dashboard: s.catalog.find((c) => c.slug === d.slug)?.dashboard ?? null })))}>
     <header class="atlas-head bleed bleed-clm">
       <h1 class="display t-mega atlas-title">ATLAS</h1>
       <div class="atlas-intro">
@@ -382,7 +382,7 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
           <div class="layer-key" data-layer-key hidden></div>
         </fieldset>
       </aside>
-      <button type="button" class="panel-tab panel-tab--l" data-panel-toggle="l" aria-controls="atlas-controls" aria-expanded="true" aria-label="Hide the controls panel" title="Hide the controls panel"><span aria-hidden="true">‹</span></button>
+      <button type="button" class="panel-tab panel-tab--l" data-panel-toggle="l" aria-controls="atlas-controls" aria-expanded="false" aria-label="Show the controls panel" title="Show the controls panel"><span aria-hidden="true">›</span></button>
 
       <!-- ===================================================== the map(s) -->
       <section class="atlas-stage" aria-label="Map">
@@ -512,12 +512,12 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
           </div>
         </aside>
       </div>
-      <button type="button" class="panel-tab panel-tab--r" data-panel-toggle="r" aria-controls="atlas-side" aria-expanded="true" aria-label="Hide the district panel" title="Hide the district panel"><span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-tab panel-tab--r" data-panel-toggle="r" aria-controls="atlas-side" aria-expanded="false" aria-label="Show the district panel" title="Show the district panel"><span aria-hidden="true">‹</span></button>
 
       <div class="atlas-pane atlas-pane-table" data-pane="table"><div class="table-wrap" data-table-m></div></div>
     </div>
 
-    <!-- first-visit guide: skippable, remembered in localStorage -->
+    <!-- guide: opens on every visit for now, skippable, reopened from the toolbar -->
     <div class="guide" data-guide hidden>
       <div class="guide-ring" data-guide-ring></div>
       <section class="guide-card" data-guide-card role="dialog" aria-modal="true" aria-labelledby="guide-h">
@@ -2003,18 +2003,26 @@ async function boot() {
     });
 
     // ---- first-visit guide
-    const GUIDE_KEY = 'bn-atlas-guide';
     const STEPS = [
         { t: 'The Atlas', b: 'District maps of Maharashtra, drawn from our datasets. A short tour of what you can do here. Skip it any time.' },
-        { sel: '.ds-tabs', t: 'Pick a dataset', b: 'Each tab is one dataset: temperature, rainfall, forests, fires, water, power and more.' },
-        { sel: '[data-measure-set]', t: 'Choose a measure', b: 'Most datasets hold several measures. The view below switches between one year, a decade, a period average or the change between two periods.' },
-        { sel: '[data-map]', t: 'Read the map', b: 'Hover a district for its value. Click it to open its panel: the full record, its rank, and up to three districts to compare.' },
+        { sel: '.ds-tabs', panel: 'l', t: 'Pick a dataset', b: 'Each tab is one dataset: temperature, rainfall, forests, fires, water, power and more.' },
+        { sel: '[data-measure-set]', panel: 'l', t: 'Choose a measure', b: 'Most datasets hold several measures. The view below switches between one year, a decade, a period average or the change between two periods.' },
+        { sel: '[data-layer-set]', panel: 'l', t: 'Layer datasets', b: 'Put a second dataset on top as circles, or the power plants as dots, to see two things at once.' },
+        { sel: '[data-map]', t: 'Read the map', b: 'Hover a district for its value. Click it to select it.' },
+        { sel: '.atlas-side', panel: 'r', t: 'The district panel', b: 'A selected district opens here: its full record, its rank, and up to three districts to compare. Search for any district at the top.' },
         { sel: '.atlas-rulerbar', t: 'Move through time', b: 'Drag along the year bar, or press play to watch the years go by.' },
         { sel: '[data-split]', t: 'Compare two maps', b: 'Open a second map beside the first. Drag the divider to resize them; the chain button links or frees their movement.' },
-        { sel: '[data-layer-set]', t: 'Layer datasets', b: 'Put a second dataset on top as circles, or the power plants as dots, to see two things at once.' },
         { sel: '[data-dash-link]', t: 'Go deeper', b: 'The dashboard has the charts, rankings and trends for this dataset, opened at the same measure, year and district.' },
         { sel: '.atlas-toolbar', t: 'Tools', b: 'Sketch view, table, save as PNG, copy a link to this exact view, full screen, and this guide again.' },
     ];
+    // side panels: closed while the guide starts, opened by the steps that point into them
+    const wide = matchMedia('(min-width: 900px)');
+    const panelOpen = (side) => !root.classList.contains(`is-hide-${side}`);
+    const setPanel = (side, open) => {
+        if (!wide.matches || panelOpen(side) === open) return false;
+        root.querySelector(`[data-panel-toggle="${side}"]`).click();
+        return true;
+    };
     const g = $('[data-guide]'), card = $('[data-guide-card]'), ring = $('[data-guide-ring]');
     let gi = 0, steps = STEPS;
     const visible = (el) => !!el && el.offsetParent !== null && el.getBoundingClientRect().width > 0;
@@ -2046,12 +2054,16 @@ async function boot() {
         $('[data-guide-dots]').innerHTML = steps.map((_, i) => `<i class="${i === gi ? 'on' : ''}"></i>`).join('');
         $('[data-guide-back]').disabled = gi === 0;
         $('[data-guide-next-label]').textContent = gi === steps.length - 1 ? 'Start exploring' : 'Next';
-        requestAnimationFrame(place);
+        const moved = st.panel ? setPanel(st.panel, true) : false;
+        if (moved && !reduce) { card.style.visibility = 'hidden'; ring.style.visibility = 'hidden'; setTimeout(() => { place(); card.style.visibility = ''; ring.style.visibility = ''; }, 320); }
+        else requestAnimationFrame(place);
         $('[data-guide-next]').focus();
     };
-    const close = () => { g.hidden = true; localStorage.setItem(GUIDE_KEY, 'done'); removeEventListener('resize', place); $('[data-guide-open]').focus(); };
+    const close = () => { g.hidden = true; setPanel('l', true); setPanel('r', true); removeEventListener('resize', place); $('[data-guide-open]').focus(); };
     const open = () => {
-        steps = STEPS.filter((st) => !st.sel || visible(root.querySelector(st.sel)));
+        setPanel('l', false);
+        setPanel('r', false);
+        steps = STEPS.filter((st) => !st.sel || (st.panel && wide.matches) || visible(root.querySelector(st.sel)));
         gi = 0; g.hidden = false; addEventListener('resize', place); show();
     };
     $('[data-guide-next]').addEventListener('click', () => { if (gi < steps.length - 1) { gi++; show(); } else close(); });
@@ -2063,10 +2075,10 @@ async function boot() {
         if (e.key === 'ArrowRight') $('[data-guide-next]').click();
         if (e.key === 'ArrowLeft') $('[data-guide-back]').click();
     });
-    let seen = null;
-    try { seen = localStorage.getItem(GUIDE_KEY); } catch { /* private mode */ }
-    if (!seen && new URLSearchParams(location.search).get('guide') !== '0')
-        setTimeout(open, 500);
+    // for now the guide opens on every visit (add ?guide=0 to the address to skip it)
+    if (new URLSearchParams(location.search).get('guide') !== '0')
+        open();
+    else { setPanel('l', true); setPanel('r', true); }
 }
 boot().catch((err) => {
     console.error(err);
