@@ -7,6 +7,7 @@ import { geoMercator, geoPath } from "d3-geo";
 import { scaleBand, scaleLinear } from "d3-scale";
 import { max as d3max, min as d3min } from "d3-array";
 import { line as d3line } from "d3-shape";
+import { interpolateRgb } from "d3-interpolate";
 import { classify, STOPS, fmt, signed } from "../../lib/atlas-shared";
 import type { ScaleKind } from "../../lib/atlas-shared";
 
@@ -387,13 +388,15 @@ export function Bars({ x, stacks, unit = "", decimals = 0, height = 260, label, 
 }
 
 /** Ranked horizontal bars; click a row to select it. */
-export function Rank({ rows, format, selected, onSelect, limit, label }: {
+export function Rank({ rows, format, selected, onSelect, limit, label, relative }: {
   rows: { key: string; name: string; value: number | null }[]; format: (v: number | null) => string; selected?: string | null;
-  onSelect?: (k: string | null) => void; limit?: number; label: string;
+  onSelect?: (k: string | null) => void; limit?: number; label: string; relative?: boolean;
 }) {
   const [all, setAll] = useState(false);
   const sorted = rows.filter((r) => r.value != null).sort((a, b) => (b.value as number) - (a.value as number));
-  const maxAbs = Math.max(1e-9, ...sorted.map((r) => Math.abs(r.value as number)));
+  const vals = sorted.map((r) => r.value as number);
+  const base = relative && vals.length ? Math.min(...vals) - (Math.max(...vals) - Math.min(...vals)) * 0.15 : 0;
+  const maxAbs = Math.max(1e-9, ...vals.map((v) => Math.abs(v - base)));
   const shown = limit && !all ? sorted.slice(0, limit) : sorted;
   return (
     <div>
@@ -402,7 +405,7 @@ export function Rank({ rows, format, selected, onSelect, limit, label }: {
           <button key={r.key} type="button" role="listitem" className={r.key === selected ? "is-sel" : ""} onClick={() => onSelect?.(r.key === selected ? null : r.key)}>
             <span className="n">{sorted.indexOf(r) + 1}</span>
             <span className="nm">{r.name}</span>
-            <span><span className={`bar${(r.value as number) < 0 ? " neg" : ""}`} style={{ display: "block", width: `${(Math.abs(r.value as number) / maxAbs) * 100}%` }} /></span>
+            <span><span className={`bar${(r.value as number) < 0 ? " neg" : ""}`} style={{ display: "block", width: `${(Math.abs((r.value as number) - base) / maxAbs) * 100}%` }} /></span>
             <span className="val">{format(r.value)}</span>
           </button>
         ))}
@@ -439,6 +442,112 @@ export function StackRows({ rows, parts, selected, onSelect, label }: {
         })}
       </div>
       <Legend items={parts.map((p) => ({ label: p.label, color: p.color }))} />
+    </div>
+  );
+}
+
+// ------------------------------------------------------------ more charts
+/** Least-squares slope of y on x (per unit of x); null if fewer than 3 points. */
+export function slope(xs: number[], ys: (number | null)[]): number | null {
+  const p = xs.map((x, i) => [x, ys[i]] as const).filter((d): d is readonly [number, number] => d[1] != null);
+  if (p.length < 3) return null;
+  const mx = p.reduce((a, d) => a + d[0], 0) / p.length, my = p.reduce((a, d) => a + d[1], 0) / p.length;
+  const num_ = p.reduce((a, d) => a + (d[0] - mx) * (d[1] - my), 0), den = p.reduce((a, d) => a + (d[0] - mx) ** 2, 0);
+  return den ? num_ / den : null;
+}
+export function corr(xs: (number | null)[], ys: (number | null)[]): number | null {
+  const p = xs.map((x, i) => [x, ys[i]]).filter((d): d is [number, number] => d[0] != null && d[1] != null);
+  if (p.length < 3) return null;
+  const mx = p.reduce((a, d) => a + d[0], 0) / p.length, my = p.reduce((a, d) => a + d[1], 0) / p.length;
+  const sxy = p.reduce((a, d) => a + (d[0] - mx) * (d[1] - my), 0);
+  const sx = Math.sqrt(p.reduce((a, d) => a + (d[0] - mx) ** 2, 0)), sy = Math.sqrt(p.reduce((a, d) => a + (d[1] - my) ** 2, 0));
+  return sx && sy ? sxy / (sx * sy) : null;
+}
+
+/** Scatter plot of districts (or any items), with a least-squares line. */
+export function Scatter({ points, xLabel, yLabel, xFmt = (v) => fmt(v, 1), yFmt = (v) => fmt(v, 1), selected, onSelect, height = 300, label, fit = true }: {
+  points: { key: string; name: string; x: number | null; y: number | null; r?: number }[]; xLabel: string; yLabel: string;
+  xFmt?: (v: number) => string; yFmt?: (v: number) => string; selected?: string | null; onSelect?: (k: string | null) => void; height?: number; label: string; fit?: boolean;
+}) {
+  const tip = useTip();
+  const [wref, W] = useWidth();
+  const m = { t: 12, r: 16, b: 40, l: 56 };
+  const ps = points.filter((p): p is typeof p & { x: number; y: number } => p.x != null && p.y != null);
+  const xs = scaleLinear().domain([d3min(ps, (p) => p.x) ?? 0, d3max(ps, (p) => p.x) ?? 1]).nice().range([m.l, W - m.r]);
+  const ys = scaleLinear().domain([d3min(ps, (p) => p.y) ?? 0, d3max(ps, (p) => p.y) ?? 1]).nice().range([height - m.b, m.t]);
+  const b = fit ? slope(ps.map((p) => p.x), ps.map((p) => p.y)) : null;
+  const mx = ps.reduce((a, p) => a + p.x, 0) / (ps.length || 1), my = ps.reduce((a, p) => a + p.y, 0) / (ps.length || 1);
+  const [x0, x1] = xs.domain();
+  const r = corr(ps.map((p) => p.x), ps.map((p) => p.y));
+  return (
+    <div className="dk-rel" ref={(el) => { (tip.ref as React.MutableRefObject<HTMLDivElement | null>).current = el; (wref as React.MutableRefObject<HTMLDivElement | null>).current = el; }}>
+      <svg className="dk-chart" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={label}>
+        <g className="grid">{ys.ticks(5).map((t) => <line key={t} x1={m.l} x2={W - m.r} y1={ys(t)} y2={ys(t)} />)}</g>
+        <g className="axis">
+          {ys.ticks(5).map((t) => <text key={t} x={m.l - 6} y={ys(t)} dy="0.32em" textAnchor="end">{yFmt(t)}</text>)}
+          {xs.ticks(6).map((t) => <text key={t} x={xs(t)} y={height - m.b + 14} textAnchor="middle">{xFmt(t)}</text>)}
+          <text x={(m.l + W - m.r) / 2} y={height - 6} textAnchor="middle">{xLabel}</text>
+          <text transform={`translate(12 ${(m.t + height - m.b) / 2}) rotate(-90)`} textAnchor="middle">{yLabel}</text>
+          <line x1={m.l} x2={W - m.r} y1={height - m.b} y2={height - m.b} />
+        </g>
+        {b != null ? <line x1={xs(x0)} x2={xs(x1)} y1={ys(my + b * (x0 - mx))} y2={ys(my + b * (x1 - mx))} stroke="var(--accent)" strokeDasharray="5 4" strokeWidth={1.4} /> : null}
+        {ps.map((p) => (
+          <circle key={p.key} cx={xs(p.x)} cy={ys(p.y)} r={p.r ?? (p.key === selected ? 6 : 4.5)} fill={p.key === selected ? "var(--accent)" : "var(--paper-raised)"} stroke="var(--ink)" strokeWidth={1}
+            style={{ cursor: onSelect ? "pointer" : undefined }} onClick={() => onSelect?.(p.key === selected ? null : p.key)}
+            onMouseMove={(e) => tip.show(e, <><span className="label">{p.name}</span><span style={{ display: "block" }}>{xLabel}: <b className="num">{xFmt(p.x)}</b></span><span style={{ display: "block" }}>{yLabel}: <b className="num">{yFmt(p.y)}</b></span></>)}
+            onMouseLeave={tip.hide} />
+        ))}
+        {ps.filter((p) => p.key === selected).map((p) => <text key="l" x={xs(p.x) + 9} y={ys(p.y)} dy="0.32em" style={{ fill: "var(--accent)", fontSize: 11 }}>{p.name}</text>)}
+      </svg>
+      {tip.node}
+      {r != null ? <p className="label soft" style={{ marginTop: 6 }}>Correlation r = {fmt(r, 2)} · {ps.length} points</p> : null}
+    </div>
+  );
+}
+
+/** Rows × columns grid of coloured cells (district × year, year × month …). */
+export function HeatGrid({ rows, cols, kind = "warm", breaks = "quantile", decimals = 0, format, selected, onSelect, onCol, activeCol, label, showValues = true }: {
+  rows: { key: string; name: string; values: (number | null)[] }[]; cols: string[]; kind?: ScaleKind; breaks?: string; decimals?: number;
+  format: (v: number | null) => string; selected?: string | null; onSelect?: (k: string | null) => void; onCol?: (i: number) => void; activeCol?: number; label: string; showValues?: boolean;
+}) {
+  const all = rows.flatMap((r) => r.values).filter((v): v is number => v != null);
+  const c = classify({ kind, breaks, values: all, decimals });
+  const tmpl = `minmax(96px, 150px) repeat(${cols.length}, minmax(${showValues ? 30 : 12}px, 1fr))`;
+  return (
+    <div className="dk-heat" role="table" aria-label={label}>
+      <div className="row head" role="row" style={{ gridTemplateColumns: tmpl }}><span />
+        {cols.map((h, i) => <button key={h} type="button" className="cell label hd" style={{ color: i === activeCol ? "var(--accent)" : undefined }} onClick={() => onCol?.(i)}>{h}</button>)}
+      </div>
+      {rows.map((r) => (
+        <div key={r.key} role="row" className={`row${r.key === selected ? " is-sel" : ""}`} style={{ gridTemplateColumns: tmpl }}>
+          <span role="rowheader" onClick={() => onSelect?.(r.key === selected ? null : r.key)}>{r.name}</span>
+          {r.values.map((v, i) => {
+            const col = v == null ? "transparent" : c.color(v) ?? "transparent";
+            const idx = (STOPS[kind] as readonly string[]).indexOf(col);
+            const dark = kind === "anomaly" || kind === "wetdry" || kind === "wetdry_rev" ? idx === 0 || idx === 4 : idx >= 3;
+            return <span key={i} role="cell" className={`cell${dark ? " dark" : ""}`} style={{ background: col, outline: i === activeCol ? "1px solid var(--ink)" : undefined }} title={`${r.name}, ${cols[i]}: ${format(v)}`}>{showValues ? (v == null ? "" : fmt(v, decimals)) : ""}</span>;
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Warming-stripes style band: one coloured stripe per year on a diverging scale. */
+export function Stripes({ x, values, label, kind = "anomaly", format, height = 70 }: { x: (number | string)[]; values: (number | null)[]; label: string; kind?: ScaleKind; format: (v: number | null) => string; height?: number }) {
+  const tip = useTip();
+  const mx = Math.max(1e-9, ...values.filter((v): v is number => v != null).map(Math.abs));
+  const st = STOPS[kind];
+  const col = scaleLinear<string>().domain([-mx, -mx / 2, 0, mx / 2, mx]).range([...st]).interpolate(interpolateRgb).clamp(true);
+  const c = { color: (v: number) => col(v) };
+  return (
+    <div className="dk-rel" ref={tip.ref}>
+      <div className="dk-stripes" role="img" aria-label={label} style={{ height }}>
+        {values.map((v, i) => <span key={i} style={{ background: v == null ? "transparent" : c.color(v) ?? "transparent" }}
+          onMouseMove={(e) => tip.show(e, <><span className="label">{x[i]}</span><b className="num">{format(v)}</b></>)} onMouseLeave={tip.hide} />)}
+      </div>
+      <div className="dk-stripes-axis label soft"><span>{x[0]}</span><span>{x[x.length - 1]}</span></div>
+      {tip.node}
     </div>
   );
 }

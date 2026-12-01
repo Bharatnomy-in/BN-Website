@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import {
   DashShell, Controls, Control, Select, Segmented, Stats, Stat, Grid, Panel, DistrictMap, Rank, StackRows,
-  Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, signed, num, mean,
+  Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, signed, num, mean, HeatGrid, Scatter,
 } from "./kit";
 import type { DashProps } from "./home";
 import type { Entry, ScaleKind } from "./kit";
@@ -66,6 +66,13 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
     return { key: d.lgd, name: d.name, value: u != null && rr != null ? u - rr : null };
   });
 
+
+  // ---- analytics
+  const CLEAN = ["cooking_fuel_lpg_png_pct", "cooking_fuel_electricity_pct", "cooking_fuel_biogas_pct"];
+  const clean = (r: Row) => CLEAN.reduce((a, id) => a + (num(r[id]) ?? 0), 0);
+  const gridRows = [...LIGHT.slice(0, 3).map((x) => ({ ...x, label: `Lit by ${x.label.toLowerCase()}` })), ...COOK.slice(0, 8).map((x) => ({ ...x, label: `Cook with ${x.label.toLowerCase()}` }))]
+    .map((x) => ({ key: x.id, name: x.label, values: (["Total", "Rural", "Urban"] as Res[]).map((r) => avg(x.id, r)) }));
+
   return (
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-06"
       title="Household energy access"
@@ -118,6 +125,20 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
               </table>
             </div>
           ) : <p className="dk-empty">No district selected.</p>}
+        </Panel>
+
+        <Panel span={6} title={`Electric lighting against LPG cooking, ${res === "Total" ? "all" : res.toLowerCase()} homes`}>
+          <Scatter label="Electric lighting against LPG cooking by district" xLabel="Lit by electricity, %" yLabel="Cook with LPG / PNG, %" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)}
+            points={cur.map((r) => ({ key: r.lgd_district_code, name: r.district, x: num(r.lighting_electricity_pct), y: num(r.cooking_fuel_lpg_png_pct) }))} selected={district} onSelect={setDistrict} />
+        </Panel>
+        <Panel span={6} title="Clean cooking: LPG, electricity or biogas">
+          <Rank label="Districts by clean cooking share" rows={cur.map((r) => ({ key: r.lgd_district_code, name: r.district, value: clean(r) }))} format={f} selected={district} onSelect={setDistrict} limit={12} />
+        </Panel>
+        <Panel span={6} title="Solid fuel: wood, crop residue, dung or coal">
+          <Rank label="Districts by solid fuel share" rows={cur.map((r) => ({ key: r.lgd_district_code, name: r.district, value: solid(r) }))} format={f} selected={district} onSelect={setDistrict} limit={12} />
+        </Panel>
+        <Panel span={6} title="All, rural and urban homes, district averages">
+          <HeatGrid label="Household energy indicators for all, rural and urban homes" rows={gridRows} cols={["All", "Rural", "Urban"]} kind="forest" decimals={0} format={f} />
         </Panel>
       </Grid>
     </DashShell>

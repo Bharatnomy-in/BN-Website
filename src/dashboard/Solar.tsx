@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import {
   DashShell, Controls, Control, Select, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart,
-  Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, fmt, num, mean, MONTHS, MONTHS_LONG, STOPS, signed,
+  Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, fmt, num, mean, MONTHS, MONTHS_LONG, STOPS, signed, Scatter, useDistricts,
 } from "./kit";
 import type { DashProps } from "./home";
 import type { Entry } from "./kit";
@@ -43,6 +43,13 @@ function View({ rows, annual, entry, annualEntry, onBack }: { rows: Monthly[]; a
   const f = (v: number | null | undefined) => (v == null ? "no data" : `${fmt(v, 2)} kWh/kWp/day`);
   const heat = classify({ kind: "warm", breaks: "quantile", values: allVals, decimals: 2 });
 
+
+  // ---- analytics
+  const dlist = useDistricts();
+  const lat = (lgd: string) => (dlist.status === "ready" ? dlist.value.find((d) => d.lgd === lgd)?.cy ?? null : null);
+  const swing = districts.map((d) => { const v = grid[d.lgd].filter((x): x is number => x != null); const mu = mean(v); return { key: d.lgd, name: d.name, value: mu ? ((Math.max(...v) - Math.min(...v)) / mu) * 100 : null }; });
+  const monsoonShare = districts.map((d) => { const v = grid[d.lgd]; const days = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; const tot = v.reduce<number>((a, x, i) => a + (x ?? 0) * days[i], 0); const mon = [5, 6, 7, 8].reduce((a, i) => a + (v[i] ?? 0) * days[i], 0); return { key: d.lgd, name: d.name, value: tot ? (mon / tot) * 100 : null }; });
+
   return (
     <DashShell entry={entry} also={annualEntry ? [annualEntry] : []} onBack={onBack} code="BN-DASH-07"
       title="Solar potential"
@@ -65,7 +72,7 @@ function View({ rows, annual, entry, annualEntry, onBack }: { rows: Monthly[]; a
             scale={{ kind: "warm", breaks: "quantile", decimals: 2, unit: "", domainValues: allVals }} />
         </Panel>
         <Panel span={5} title={`Ranking, ${label}`}>
-          <Rank label={`Districts ranked by PV output, ${label}`} rows={districts.map((d) => ({ key: d.lgd, name: d.name, value: values[d.lgd] }))} format={(v) => (v == null ? "no data" : fmt(v, 2))} selected={district} onSelect={setDistrict} limit={15} />
+          <Rank relative label={`Districts ranked by PV output, ${label}`} rows={districts.map((d) => ({ key: d.lgd, name: d.name, value: values[d.lgd] }))} format={(v) => (v == null ? "no data" : fmt(v, 2))} selected={district} onSelect={setDistrict} limit={15} />
         </Panel>
 
         <Panel span={12} title="The solar year">
@@ -109,6 +116,23 @@ function View({ rows, annual, entry, annualEntry, onBack }: { rows: Monthly[]; a
                 </tbody>
               </table>
             </div>
+          </Panel>
+        ) : null}
+
+        <Panel span={6} title="Seasonal swing: best minus worst month, % of the average">
+          <Rank label="Districts by seasonal swing in PV output" rows={swing} format={(v) => (v == null ? "—" : `${fmt(v, 0)}%`)} selected={district} onSelect={setDistrict} limit={12} />
+        </Panel>
+        <Panel span={6} title="Share of yearly output made in June–September">
+          <Rank label="Districts by monsoon share of yearly PV output" rows={monsoonShare} format={(v) => (v == null ? "—" : `${fmt(v, 1)}%`)} selected={district} onSelect={setDistrict} limit={12} />
+        </Panel>
+        <Panel span={6} title="Latitude against yearly PV output">
+          <Scatter label="District latitude against yearly PV output" xLabel="Latitude, °N" yLabel="PV output, kWh/kWp/day" xFmt={(v) => fmt(v, 1)} yFmt={(v) => fmt(v, 2)}
+            points={districts.map((d) => ({ key: d.lgd, name: d.name, x: lat(d.lgd), y: yearAvg(d.lgd) }))} selected={district} onSelect={setDistrict} />
+        </Panel>
+        {annual.length ? (
+          <Panel span={6} title="Air temperature against yearly PV output">
+            <Scatter label="Air temperature against PV output" xLabel="Air temperature, °C" yLabel="PV output, kWh/kWp/day" xFmt={(v) => fmt(v, 1)} yFmt={(v) => fmt(v, 2)}
+              points={annual.map((r) => ({ key: r.lgd_district_code, name: r.district, x: num(r.air_temperature_c), y: num(r.pvout_kwh_kwp_day) }))} selected={district} onSelect={setDistrict} />
           </Panel>
         ) : null}
       </Grid>

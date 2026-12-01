@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { METRICS } from "../config/metrics.mjs";
 import {
   DashShell, Controls, Control, Select, YearSlider, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
-  Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, fmt, signed, num, mean, STOPS,
+  Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, fmt, signed, num, mean, STOPS, HeatGrid, Scatter, slope,
 } from "./kit";
 import type { DashProps } from "./home";
 import type { ScaleKind } from "./kit";
@@ -51,6 +51,24 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
   const driest = [...yr].sort((a, b) => (num(a.rainfall_jun_sep_departure_pct) ?? 0) - (num(b.rainfall_jun_sep_departure_pct) ?? 0))[0];
   const inDrought = yr.filter((r) => DROUGHT.includes(String(r.monsoon_drought_class))).length;
   const sel = district ? yr.find((r) => r.lgd_district_code === district) : null;
+
+
+  // ---- analytics
+  const decs = [...new Set(years.map((y) => Math.floor(y / 10) * 10))];
+  const decYears = (d: number) => years.filter((y) => y >= d && y < d + 10);
+  const scoped = (y: number) => (byYear.get(y) ?? []).filter((r) => !district || r.lgd_district_code === district);
+  const avgOf = (col: string, ys: number[]) => mean(ys.flatMap((y) => scoped(y).map((r) => num(r[col]))));
+  const SEASONS = [["rainfall_mar_may_mm", "Mar–May", "#D6A86E"], ["rainfall_jun_sep_mm", "Jun–Sep", "#2C7C92"], ["rainfall_oct_dec_mm", "Oct–Dec", "#7FC0B8"]] as const;
+  const EXTREME = [["heavy_rain_days_64_5mm", "Heavy, 64.5 mm+"], ["very_heavy_rain_days_115_6mm", "Very heavy, 115.6 mm+"], ["extremely_heavy_rain_days_204_5mm", "Extremely heavy, 204.5 mm+"]] as const;
+  const monsoonOf = (lgd: string) => years.map((y) => num((byYear.get(y) ?? []).find((r) => r.lgd_district_code === lgd)?.rainfall_jun_sep_mm));
+  const reliab = districts.map((d) => {
+    const s = monsoonOf(d.lgd); const v = s.filter((x): x is number => x != null); const mu = mean(v);
+    const sd = mu == null ? null : Math.sqrt(mean(v.map((x) => (x - mu) ** 2)) ?? 0);
+    const b = slope(years, s);
+    return { key: d.lgd, name: d.name, mean: mu, cv: mu && sd != null ? (sd / mu) * 100 : null, trend: b == null ? null : b * 10 };
+  });
+  const depGrid = districts.map((d) => ({ key: d.lgd, name: d.name, values: decs.map((dec) => mean(decYears(dec).map((y) => num((byYear.get(y) ?? []).find((r) => r.lgd_district_code === d.lgd)?.rainfall_jun_sep_departure_pct)))) }))
+    .sort((a, b) => (a.values[a.values.length - 1] ?? 0) - (b.values[b.values.length - 1] ?? 0));
 
   return (
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-02"
@@ -113,6 +131,25 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
               </table>
             </div>
           ) : <p className="dk-empty">No district selected.</p>}
+        </Panel>
+
+        <Panel span={6} title={`Rain by season, decade averages${district ? `, ${name(district)}` : ""}`}>
+          <Bars label="Seasonal rainfall by decade" x={decs.map((d) => `${d}s`)} unit="mm" height={260}
+            stacks={SEASONS.map(([col, label, color]) => ({ label, color, values: decs.map((d) => avgOf(col, decYears(d))) }))} />
+        </Panel>
+        <Panel span={6} title={`Extreme-rain days per year${district ? `, ${name(district)}` : ", district average"}`}>
+          <LineChart label="Extreme rain days per year" x={years} highlight={year} decimals={1} yMin={0} height={260}
+            series={EXTREME.map(([col, label], i) => ({ label, values: years.map((y) => avgOf(col, [y])), color: ["var(--ink)", "var(--accent)", "var(--lens-clm)"][i] }))} />
+        </Panel>
+        <Panel span={6} title="Monsoon size against reliability, by district">
+          <Scatter label="Average monsoon rainfall against its year-to-year variability" xLabel="Average Jun–Sep rainfall, mm" yLabel="Variability (CV), %" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)}
+            points={reliab.map((r) => ({ key: r.key, name: r.name, x: r.mean, y: r.cv }))} selected={district} onSelect={setDistrict} />
+        </Panel>
+        <Panel span={6} title={`Monsoon rainfall trend per decade, ${years[0]}–${years[years.length - 1]}`}>
+          <Rank label="Monsoon rainfall trend per decade" rows={reliab.map((r) => ({ key: r.key, name: r.name, value: r.trend }))} format={(v) => (v == null ? "no data" : `${signed(v, 1)} mm/dec`)} selected={district} onSelect={setDistrict} limit={12} />
+        </Panel>
+        <Panel span={12} title="Monsoon departure from normal, decade averages by district">
+          <HeatGrid label="Monsoon departure by district and decade" rows={depGrid} cols={decs.map((d) => `${d}s`)} kind="wetdry" breaks="diverging-symmetric" decimals={0} format={(v) => (v == null ? "no data" : `${signed(v, 1)}%`)} selected={district} onSelect={setDistrict} />
         </Panel>
       </Grid>
     </DashShell>

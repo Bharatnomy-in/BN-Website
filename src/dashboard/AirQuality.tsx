@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import {
   DashShell, Controls, Control, Select, YearSlider, Segmented, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
-  Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, parseOneOf, fmt, num, sum,
+  Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, parseOneOf, fmt, num, sum, HeatGrid, Scatter, mean,
 } from "./kit";
 import type { DashProps } from "./home";
 
@@ -50,6 +50,21 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
   const reported = (y: number) => sum(pool(y).map((r) => num(r.city_days_reported)));
   const share100 = (y: number) => { const rep = reported(y); return rep ? (sum(pool(y).map((r) => num(r.city_days_aqi_above_100))) / rep) * 100 : null; };
   const sorted = [...yr].filter((r) => num(r.city_days_aqi_above_100_pct) != null).sort((a, b) => (num(b.city_days_aqi_above_100_pct) ?? 0) - (num(a.city_days_aqi_above_100_pct) ?? 0));
+
+
+  // ---- analytics
+  const cell = (lgd: string, y: number, col: string) => num(rows.find((r) => r.lgd_district_code === lgd && +r.year === y)?.[col]);
+  const lastFull = fullYears[fullYears.length - 1];
+  const aqGrid = districts.map((d) => ({ key: d.lgd, name: d.name, values: years.map((y) => cell(d.lgd, y, "city_days_aqi_above_100_pct")) }))
+    .sort((a, b) => (b.values[years.indexOf(lastFull)] ?? -1) - (a.values[years.indexOf(lastFull)] ?? -1));
+  const change = districts.map((d) => {
+    const ys = fullYears.filter((y) => cell(d.lgd, y, "city_days_aqi_above_100_pct") != null);
+    if (ys.length < 2 || ys[ys.length - 1] !== lastFull) return { key: d.lgd, name: `${d.name}`, value: null };
+    return { key: d.lgd, name: `${d.name} (since ${ys[0]})`, value: (cell(d.lgd, lastFull, "city_days_aqi_above_100_pct") ?? 0) - (cell(d.lgd, ys[0], "city_days_aqi_above_100_pct") ?? 0) };
+  });
+  const weighted = (y: number, col: string) => { const g = pool(y); const rep = sum(g.map((r) => num(r.city_days_reported))); return rep ? sum(g.map((r) => (num(r[col]) ?? 0) * (num(r.city_days_reported) ?? 0))) / rep : null; };
+  const worst = (y: number) => { const v = pool(y).map((r) => num(r.aqi_highest)).filter((x): x is number => x != null); return v.length ? Math.max(...v) : null; };
+  const coverage = districts.map((d) => ({ key: d.lgd, name: d.name, x: mean(fullYears.map((y) => cell(d.lgd, y, "aqi_mean"))), y: mean(fullYears.map((y) => cell(d.lgd, y, "city_days_aqi_above_100_pct"))) }));
 
   return (
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-03"
@@ -109,6 +124,20 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
               </tbody>
             </table>
           </div>
+        </Panel>
+
+        <Panel span={12} title="Share of days with AQI above 100, every district and year">
+          <HeatGrid label="Share of days above AQI 100 by district and year" rows={aqGrid} cols={years.map((y) => (y === 2026 ? "26*" : `'${String(y).slice(2)}`))} kind="warm" decimals={0} format={(v) => (v == null ? "no monitor" : `${fmt(v, 1)}%`)} selected={district} onSelect={setDistrict} activeCol={years.indexOf(year)} onCol={(i) => setYear(years[i])} />
+        </Panel>
+        <Panel span={6} title={`Change in days above 100, to ${lastFull}`}>
+          <Rank label="Change in share of days above AQI 100" rows={change} format={(v) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), 1)} pts`)} selected={district} onSelect={setDistrict} limit={12} />
+        </Panel>
+        <Panel span={6} title={`Average and worst-day AQI${name ? `, ${name}` : ""}`}>
+          <LineChart label="Average and worst AQI per year" x={years} highlight={year} yMin={0} height={260} xFormat={(y) => (y === 2026 ? "2026*" : String(y))}
+            series={[{ label: "Average AQI (day-weighted)", values: years.map((y) => weighted(y, "aqi_mean")), color: "var(--ink)" }, { label: "Worst day", values: years.map(worst), color: "var(--lens-clm)", dash: true }]} />
+        </Panel>
+        <Panel span={12} title={`Average AQI against days above 100, ${fullYears[0]}–${lastFull} means`}>
+          <Scatter label="Average AQI against share of days above 100" xLabel="Average AQI" yLabel="Days above 100, %" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)} points={coverage} selected={district} onSelect={setDistrict} height={280} />
         </Panel>
       </Grid>
     </DashShell>

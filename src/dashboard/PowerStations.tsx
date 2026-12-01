@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import {
   DashShell, Controls, Control, Select, YearSlider, Segmented, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
-  Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, num, sum,
+  Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, num, sum, HeatGrid, Scatter,
 } from "./kit";
 import type { DashProps } from "./home";
 import type { Entry } from "./kit";
@@ -63,6 +63,15 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
 
   const plantRows = plants.filter((p) => !district || p.lgd_district_code === district);
   const capBy = RE_FUELS.map((f) => ({ ...f, mw: sum(plantRows.filter((p) => p.primary_fuel === f.id).map((p) => num(p.capacity_mw))) }));
+
+
+  // ---- analytics
+  const co2Tot = co2(yr) || 1;
+  const topCo2 = [...yr].sort((a, b) => (b.co2_emissions_t ?? 0) - (a.co2_emissions_t ?? 0)).slice(0, 10);
+  const top3Share = (sum(topCo2.slice(0, 3).map((r) => r.co2_emissions_t)) / co2Tot) * 100;
+  const plf = (rs: Row[]) => { const cap = sum(rs.map((r) => r.capacity_mw_2026_03_31)); return cap ? (gen(rs) / (cap * 8.76)) * 100 : null; };
+  const stationTotals = [...new Set(rows.filter((r) => !district || r.lgd_district_code === district).map((r) => r.station))]
+    .map((st) => ({ st, g: sum(rows.filter((r) => r.station === st).map((r) => r.net_generation_gwh)) })).sort((a, b) => b.g - a.g).slice(0, 15);
 
   return (
     <DashShell entry={entry} also={plantEntry ? [plantEntry] : []} onBack={onBack} code="BN-DASH-04"
@@ -129,6 +138,22 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
             <Rank label="Installed capacity by fuel" rows={capBy.map((c) => ({ key: c.id, name: c.id, value: c.mw || null }))} format={(v) => (v == null ? "none" : `${fmt(v)} MW`)} />
           </Panel>
         ) : null}
+
+        <Panel span={6} title={`Top 10 emitters, FY${fy}: share of CO2 (top 3 = ${fmt(top3Share, 0)}%)`}>
+          <Rank label="Stations by share of CO2" rows={topCo2.map((r) => ({ key: r.station, name: r.station, value: ((r.co2_emissions_t ?? 0) / co2Tot) * 100 }))} format={(v) => (v == null ? "—" : `${fmt(v, 1)}%`)} />
+        </Panel>
+        <Panel span={6} title={`Plant load factor by fuel${name ? `, ${name}` : ""}`}>
+          <LineChart label="Plant load factor by fuel per year" x={fys} highlight={fy} unit="%" decimals={0} yMin={0} height={260} xFormat={(y) => String(y).slice(2)}
+            series={["Coal", "Gas", "Hydro", "Nuclear"].map((fu, i) => ({ label: fu, values: fys.map((y) => plf(scope(y).filter((r) => fuelOf(r) === fu))), color: ["#16181C", "#7D4E7A", "#2346C7", "#D9A21B"][i] }))} />
+        </Panel>
+        <Panel span={12} title={`Capacity against generation, FY${fy}`}>
+          <Scatter label="Station capacity against net generation" xLabel="Capacity, MW" yLabel="Net generation, GWh" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)}
+            points={yr.map((r) => ({ key: r.station, name: `${r.station} · ${fuelOf(r)}`, x: r.capacity_mw_2026_03_31, y: r.net_generation_gwh }))} height={300} />
+        </Panel>
+        <Panel span={12} title={`Generation by station and year, GWh (largest ${stationTotals.length})`}>
+          <HeatGrid label="Generation by station and financial year" rows={stationTotals.map(({ st }) => ({ key: st, name: st, values: fys.map((y) => rows.find((r) => r.station === st && r.year === y)?.net_generation_gwh ?? null) }))}
+            cols={fys.map((y) => y.slice(2))} kind="warm" decimals={0} format={(v) => (v == null ? "no data" : `${fmt(v, 0)} GWh`)} activeCol={fys.indexOf(fy)} onCol={(i) => setFy(fys[i])} />
+        </Panel>
       </Grid>
     </DashShell>
   );

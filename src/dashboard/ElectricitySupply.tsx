@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import {
   DashShell, Controls, Control, Select, Segmented, Stats, Stat, Grid, Panel, LineChart, Bars,
-  Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, signed, num, mean, sum, MONTHS,
+  Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, signed, num, mean, sum, MONTHS, HeatGrid,
 } from "./kit";
 import type { DashProps } from "./home";
 import type { Entry } from "./kit";
@@ -38,6 +38,12 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
   const shortMonths = fyRows(fy).filter((r) => (r.peak_shortage_mw ?? 0) > 0).length;
   const first = fullFys[0];
   const recent = fullFys.slice(-3);
+
+
+  // ---- analytics
+  const yoy = (val: (f: string) => number | null) => fys.map((f, i) => { const a = i ? val(fys[i - 1]) : null, b = val(f); return a && b ? ((b - a) / a) * 100 : null; });
+  const loadFactor = (f: string) => { const e = fyEnergy(f), p = fyPeak(f); const start = +f.slice(0, 4); const hrs = (new Date(start + 1, 2, 31).getTime() - new Date(start, 3, 1).getTime()) / 36e5 + 24; return e && p ? ((e * 1000) / hrs / p) * 100 : null; };
+  const peakGrid = [...fys].reverse().map((f) => ({ key: f, name: `FY ${f}`, values: FY_ORDER.map((mo) => fyRows(f).find((r) => +r.month.slice(5) === mo)?.peak_demand_mw ?? null) }));
 
   return (
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-05"
@@ -104,6 +110,18 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
               </tbody>
             </table>
           </div>
+        </Panel>
+
+        <Panel span={6} title="Growth on the previous year">
+          <Bars label="Year-on-year growth of peak demand and energy requirement" x={fys} highlight={fy} onPick={(f) => setFy(String(f))} unit="%" decimals={1} height={250} xFormat={(f) => String(f).slice(2)}
+            stacks={[{ label: "Highest peak", color: "var(--lens-eng)", values: yoy(fyPeak) }]} />
+        </Panel>
+        <Panel span={6} title="Load factor: average demand as a share of the peak (complete years)">
+          <Bars label="Annual load factor" x={fys} highlight={fy} onPick={(f) => setFy(String(f))} unit="%" decimals={1} height={250} xFormat={(f) => String(f).slice(2)}
+            stacks={[{ label: "Load factor", color: "var(--accent)", values: fys.map(loadFactor) }]} />
+        </Panel>
+        <Panel span={12} title="Peak demand by month and financial year, MW">
+          <HeatGrid label="Peak demand by financial year and month" rows={peakGrid} cols={FY_ORDER.map((m) => MONTHS[m - 1])} kind="warm" decimals={0} format={(v) => (v == null ? "no report" : `${fmt(v)} MW`)} selected={`${fy}`} onSelect={(f) => f && setFy(f)} showValues={false} />
         </Panel>
       </Grid>
     </DashShell>
