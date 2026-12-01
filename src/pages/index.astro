@@ -1079,7 +1079,7 @@ const census = (slots: Record<string, string>, o: any = {}) => {
   return `<div class="census" data-census data-layers='${JSON.stringify(built.map((b: any) => b.client)).replace(/'/g, '&#39;')}'>`
     + `<div class="census-map">`
     + `<div class="census-controls"><div class="layer-wrap"><p class="layer-ask label">Switch the map</p><div class="layer-switch" role="group" aria-label="Map layer">${layers.map((L: any, i: number) => `<button type="button" class="layer-btn" data-layer-btn="${L.id}" aria-pressed="${i === 0}"><span class="lt-sw" aria-hidden="true">${L.scale.legend.map((e: any) => `<i style="background:${e.color}"></i>`).join('')}</span><span class="lt-name">${escapeHtml(L.button)}</span><span class="lt-sub">${escapeHtml(({ temperature: 'Unusually hot days', rainfall: 'Monsoon against normal', aqi: 'Days with AQI above 100' } as any)[L.id] ?? '')}</span></button>`).join('')}</div></div><p class="census-decade display" aria-live="off" data-decade></p></div>`
-    + `<svg class="sketch census-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${escapeHtml(first.L.mapAria)}" data-map-svg><defs><pattern id="census-nodata" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#4C535C" stroke-width="0.8" opacity="0.55"/></pattern></defs>`
+    + `<svg class="sketch census-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${escapeHtml(first.L.mapAria)}" data-map-svg><defs><pattern id="census-nodata" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#4C535C" stroke-width="0.8" opacity="0.55"/></pattern></defs>`
     + `<g class="census-fill">${outline.map((d: any) => `<path data-lgd="${d.lgd}" d="${d.plain}"/>`).join('')}</g>`
     + `<g class="census-nodata">${outline.map((d: any) => `<path data-lgd="${d.lgd}" d="${d.plain}" fill="url(#census-nodata)"/>`).join('')}</g>`
     + built.map((b: any, li: number) => `<g class="census-layer" data-layer="${b.L.id}"${hid(li)}>${b.shaded.map((ds: any[], k: number) => `<g class="census-frame" data-frame="${k}">${ds.map((d: any) => (d.hatch.length ? `<path class="sk-hatch" d="${d.hatch.join(' ')}"/>` : '')).join('')}</g>`).join('')}</g>`).join('')
@@ -3550,23 +3550,23 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
   background-size: var(--grid) var(--grid), var(--grid) var(--grid), 8px 8px, 8px 8px;
   border-top: var(--hair); border-bottom: var(--hair);
 }
-.census-wrap { max-width: var(--page-max); height: 100%; margin-inline: auto; padding: calc(var(--s-6) + 50px) var(--gutter) var(--s-5); /* 50px: the sticky navbar */ display: grid; grid-template-rows: auto 1fr; gap: var(--s-3); }
+.census-wrap { max-width: var(--page-max); height: 100%; margin-inline: auto; padding: calc(var(--s-4) + 50px) var(--gutter) var(--s-4); /* 50px: the sticky navbar */ display: grid; grid-template-rows: auto 1fr; gap: var(--s-3); }
 .census {
   display: grid; min-height: 0;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 8.5fr) minmax(0, 3.5fr);
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: "map lines" "strip strip";
-  column-gap: var(--s-7); row-gap: var(--s-3);
+  column-gap: var(--s-6); row-gap: var(--s-3);
 }
 .census-map {
   grid-area: map; position: relative; min-height: 0;
-  display: grid; grid-template-columns: minmax(0, 1fr) 210px; grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: "controls controls" "svg legends" "ruler ruler"; column-gap: var(--s-4);
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "controls" "svg" "ruler"; column-gap: var(--s-4);
 }
 .census-map > .census-controls { grid-area: controls; }
 .census-map > .census-svg { grid-area: svg; }
 .census-map > .census-ruler { grid-area: ruler; }
-.census-map > .census-legends { grid-area: legends; }
+.census-map > .census-legends { grid-area: svg; position: absolute; right: var(--s-3); bottom: 56px; z-index: 2; pointer-events: none; }   /* legend floats over the map's empty corner */
 .census [hidden] { display: none !important; }
 .census-nodata path { opacity: 0; stroke: none; pointer-events: none; }
 .census-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--s-3) var(--s-5); position: relative; z-index: 2; margin-bottom: var(--s-3); }
@@ -3591,7 +3591,7 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
 .layer-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .layer-ask::after { animation: none; } .layer-btn { transition: none; } }
 /* the map sits on a raised plate */
-.census-map { background: var(--paper-raised); border: var(--hair); box-shadow: 4px 4px 0 var(--ink); padding: var(--s-4); }
+.census-map { background: var(--paper-raised); border: var(--hair); box-shadow: 4px 4px 0 var(--ink); padding: var(--s-3) var(--s-4); }
 .census-legends { display: grid; gap: var(--s-2); align-content: end; justify-items: stretch; min-height: 0; }
 .census-src { margin: 4px 0 0; font-size: 0.6rem; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 /* the hint: a hand-written note and arrow pointing at the layer buttons */
@@ -3619,7 +3619,7 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
 .census-ticks li:first-child { justify-content: flex-start; } .census-ticks li:last-child { justify-content: flex-end; }
 .census-legend { max-width: 240px; padding: var(--s-2) var(--s-3); }
 .census-legend .legend-list .mono { font-size: 0.68rem; }
-.census-svg { width: 100%; height: 100%; min-height: 0; max-height: calc(100svh - 360px); }
+.census-svg { width: 100%; height: 100%; min-height: 0; max-height: calc(100svh - 230px); }
 .census-frame { opacity: 0; }
 .census-decade {
   margin: 0; white-space: nowrap;
@@ -3639,7 +3639,7 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
 .census-aside { max-width: 44ch; margin-top: var(--s-3); }
 .census-source { margin-top: 0; }
 .census-strip { grid-area: strip; margin: 0; }
-.census-strip svg { width: 100%; height: 132px; overflow: visible; }
+.census-strip svg { width: 100%; height: 84px; overflow: visible; }
 .census-strip figcaption { margin-top: 2px; font-size: 0.62rem; }
 .strip-band { fill: var(--accent-wash); opacity: 0.55; }
 .strip-pen { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -3700,6 +3700,7 @@ html body .five-more .btn--primary { background: var(--ink); color: var(--paper)
   .census-wrap { padding-top: calc(var(--s-5) + 50px); }
   .census { grid-template-columns: 1fr; grid-template-rows: auto auto auto; grid-template-areas: "map" "strip" "lines"; row-gap: var(--s-2); }
   .census-map { display: flex; flex-direction: column; min-height: auto; }
+  .census-map > .census-legends { position: static; pointer-events: auto; }
   .census-map > * { flex: none; }
   .census-svg { max-height: 20svh; height: 20svh; }
   .census-strip figcaption { display: none; }
