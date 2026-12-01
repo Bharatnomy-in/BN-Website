@@ -149,6 +149,22 @@ const isCurrent = (href: string) => {
 </header>
 
 <style is:global>
+/* ===== Site-wide scale (every page except the Atlas) =====
+   A smaller, airier type and rhythm: 15px base instead of 16, titles and
+   spacing a step tighter. The Atlas keeps its own map-first sizing. */
+html:not(:has([data-atlas])) { font-size: 93.75%; }
+html:not(:has([data-atlas])):root {
+  --t-mega: clamp(3.75rem, 11.5vw, 10.5rem);
+  --t-xl: clamp(2.75rem, 1.8rem + 3.4vw, 5rem);
+  --t-l: clamp(1.75rem, 1.35rem + 1.3vw, 2.7rem);
+  --t-m: clamp(1.2rem, 1.05rem + 0.5vw, 1.6rem);
+  --s-5: 22px; --s-6: 28px; --s-7: 36px; --s-8: 48px; --s-9: 68px; --s-10: 100px; --s-11: 136px;
+  --gutter: clamp(14px, 3.6vw, 36px);
+  --page-max: 1320px;
+}
+/* the strip itself is pinned in px so it looks the same on every page, Atlas included */
+.strip, .strip * { --t-label: 10.8px; }
+
 
 /* -------------------------------------------------------
    Shared 24-hour theme
@@ -228,7 +244,7 @@ html[data-theme="dark"] .back {
 }
 
 .theme-toggle-icon {
-  font-size: 1rem;
+  font-size: 15px;
   line-height: 1;
 }
 
@@ -294,7 +310,7 @@ html[data-theme="dark"] .back {
 .strip-mark {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 1.2rem;
+  font-size: 18px;
   letter-spacing: 0.04em;
   color: var(--ink);
   text-decoration: none;

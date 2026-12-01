@@ -1157,28 +1157,27 @@ const pageDescription = isIndex
             <p class="soft">Each download is a zip with the CSV, the JSON and the README (source, method, columns). Licence: CC BY 4.0. <a href="#how-to-cite">How to cite</a>.</p>
           </div>
           <div class="dsx-search" role="search">
-            <label class="label" for="dsx-q">Search datasets</label>
+            <label class="dsx-search-label" for="dsx-q">What are you looking for?</label>
             <div class="dsx-autocomplete">
+              <svg class="dsx-search-icon" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               <input
                 id="dsx-q"
                 type="search"
-                placeholder="Search datasets..."
+                placeholder="A topic, a source or a column: rainfall, CPCB, co2_emissions…"
                 autocomplete="off"
                 spellcheck="false"
                 role="combobox"
                 aria-autocomplete="list"
                 aria-expanded="false"
                 aria-controls="dsx-suggestions"
-                aria-label="Search datasets"
+                aria-describedby="dsx-try"
                 data-dsx-q
               />
+              <kbd class="dsx-kbd" aria-hidden="true">/</kbd>
               <div id="dsx-suggestions" class="dsx-suggestions" role="listbox" hidden></div>
             </div>
-            <div class="dsx-themes" role="group" aria-label="Filter by theme">
-              <button type="button" class="dsx-theme label" data-dsx-theme="" aria-pressed="true">All</button>
-              {themes.map((t) => <button type="button" class="dsx-theme label" data-dsx-theme={t} aria-pressed="false">{t}</button>)}
-            </div>
-            <p class="label soft dsx-count" aria-live="polite" data-dsx-count>{catalog.length} of {catalog.length} datasets</p>
+            <p class="dsx-try" id="dsx-try"><span class="label soft">Try</span>{['heat wave', 'monsoon', 'air quality', 'power', 'CO2', 'solar', 'tap water', 'forest'].map((w) => <button type="button" class="dsx-try-word" data-dsx-try={w}>{w}</button>)}</p>
+            <p class="label soft dsx-count" aria-live="polite" data-dsx-count>Showing 5 of {catalog.length} datasets</p>
           </div>
           <div class="table-wrap">
             <table class="dense dsx-table" data-sortable>
@@ -1209,6 +1208,7 @@ const pageDescription = isIndex
               </tbody>
             </table>
           </div>
+          <p class="dsx-more"><button type="button" class="btn" data-dsx-all><span data-dsx-all-label>Show all {catalog.length} datasets</span><span class="btn-arrow" aria-hidden="true">↓</span></button></p>
         </section>
 
         <section class="sheet dsx-graph-sec" aria-labelledby="dsx-graph-h">
@@ -1244,22 +1244,6 @@ const pageDescription = isIndex
           <Fragment set:html={citeBlock(featured[0], 'cite-example')} />
         </section>
 
-        <section class="sheet dsx-standard bleed bleed-mac" aria-labelledby="dsx-std-h">
-          <h2 id="dsx-std-h" class="visually-hidden">Data standard</h2>
-          <Fragment set:html={panel("DATA STANDARD", [
-            { label: 'Verification', value: 'Sources named' },
-            { label: 'Scraping', value: 'Public domain only' },
-            { label: 'Formats', value: 'CSV · JSON' },
-            { label: 'Licence', value: 'CC BY 4.0' },
-          ], {class:"dsx-panel", foot:`DATA @ ${s.data.short} · ${stampDate(s.data.date)}`})} />
-          <div class="dsx-std-text">
-            <p><strong>Verification.</strong> Government data is used with source attribution; every other secondary data point requires two independent sources before use.</p>
-            <p><strong>Scraping boundary.</strong> Public-domain datasets only, collected within each source's rate limits.</p>
-            <p><strong>Distribution format.</strong> Open formats, CSV and JSON, with source and collection-date metadata attached to every file.</p>
-          </div>
-          <Fragment set:html={margin("Official Indian datasets are frequently inconsistent with one another, and reporting delays are common. Part of our data work is building around that reality rather than assuming it away.", {class:"dsx-note", label:"A note on official data"})} />
-          <p class="dsx-ask">If a specific dataset should exist and does not, tell us: <a href="mailto:namaste@bharatnomy.com?subject=Dataset%20request">namaste@bharatnomy.com</a>. That is genuinely useful input for what we build first.</p>
-        </section>
       </div>
       </>
     ) : !isRich ? (
@@ -1710,9 +1694,10 @@ if (dsxQ) {
     const rows = Array.from(document.querySelectorAll('[data-dsx-row]'));
     const empty = document.querySelector('[data-dsx-empty]');
     const count = document.querySelector('[data-dsx-count]');
-    const themeBtns = Array.from(document.querySelectorAll('[data-dsx-theme]'));
     const suggestions = document.querySelector('#dsx-suggestions');
-    let theme = '';
+    const allBtn = document.querySelector('[data-dsx-all]');
+    const LIMIT = 5;
+    let expanded = false;
     let matches = [];
     let activeIndex = -1;
 
@@ -1730,17 +1715,21 @@ if (dsxQ) {
         const words = dsxQ.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
         let shown = 0;
 
-        for (const row of rows) {
+        const searching = words.length > 0;
+        let matched = 0;
+        for (const row of document.querySelectorAll('[data-dsx-row]')) {   // current (sorted) order
             const searchable = row.dataset.search || '';
-            const matchesText = words.every((word) => searchable.includes(word));
-            const matchesTheme = !theme || row.dataset.theme === theme;
-            const visible = matchesText && matchesTheme;
+            const hit = words.every((word) => searchable.includes(word));
+            if (hit) matched++;
+            // without a search the table shows the first five, unless expanded
+            const visible = hit && (searching || expanded || matched <= LIMIT);
             row.hidden = !visible;
             if (visible) shown++;
         }
 
         if (empty) empty.hidden = shown > 0;
-        if (count) count.textContent = `${shown} of ${rows.length} datasets`;
+        if (count) count.textContent = searching ? `${shown} of ${rows.length} datasets match` : `Showing ${shown} of ${rows.length} datasets`;
+        if (allBtn) allBtn.parentElement.hidden = searching || rows.length <= LIMIT;
     };
 
     const renderSuggestions = () => {
@@ -1750,7 +1739,6 @@ if (dsxQ) {
         if (!query) return;
 
         matches = rows
-            .filter((row) => !theme || row.dataset.theme === theme)
             .map((row) => ({
                 row,
                 title: titleOf(row),
@@ -1759,8 +1747,9 @@ if (dsxQ) {
             }))
             // Match the beginning of every dataset title for any letter A-Z.
             // Return every matching dataset; do not cap the recommendation list.
-            .filter((item) => item.title.toLowerCase().startsWith(query))
-            .sort((a, b) => a.title.localeCompare(b.title));
+            .filter((item) => item.searchable.includes(query))
+            .sort((a, b) => Number(!a.title.toLowerCase().startsWith(query)) - Number(!b.title.toLowerCase().startsWith(query)) || Number(!a.title.toLowerCase().includes(query)) - Number(!b.title.toLowerCase().includes(query)) || a.title.localeCompare(b.title))
+            .slice(0, 6);
 
         if (!matches.length) {
             const message = document.createElement('div');
@@ -1842,14 +1831,26 @@ if (dsxQ) {
         if (!event.target.closest('.dsx-autocomplete')) closeSuggestions();
     });
 
-    themeBtns.forEach((button) => button.addEventListener('click', () => {
-        theme = button.dataset.dsxTheme || '';
-        themeBtns.forEach((item) => {
-            item.setAttribute('aria-pressed', String(item === button));
-        });
+    allBtn?.addEventListener('click', () => {
+        expanded = !expanded;
+        document.querySelector('[data-dsx-all-label]').textContent = expanded ? 'Show the first five' : `Show all ${rows.length} datasets`;
+        allBtn.querySelector('.btn-arrow').textContent = expanded ? '↑' : '↓';
+        apply();
+    });
+    document.querySelectorAll('[data-dsx-try]').forEach((b) => b.addEventListener('click', () => {
+        dsxQ.value = b.dataset.dsxTry;
         apply();
         renderSuggestions();
+        dsxQ.focus();
     }));
+    // re-apply the five-row limit after the table is sorted
+    const tbody = rows[0]?.parentElement;
+    if (tbody) new MutationObserver(() => apply()).observe(tbody, { childList: true });
+    // "/" jumps to the search box
+    document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName ?? '')) { e.preventDefault(); dsxQ.focus(); }
+    });
+    apply();
 
     const q = new URLSearchParams(location.search).get('q');
     if (q) {
@@ -2375,14 +2376,23 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .dsx-table-sec { padding-block: var(--s-6); row-gap: var(--s-4); }
 .dsx-table-head { grid-column: 1 / 9; display: grid; gap: var(--s-2); }
 .dsx-table-sec .table-wrap { grid-column: 1 / -1; }
-.dsx-search { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-4); }
-.dsx-search label { grid-column: 1 / -1; }
-.dsx-autocomplete { grid-column: 1; }
+.dsx-search { grid-column: 1 / -1; display: grid; gap: var(--s-3); padding: var(--s-5); background: var(--paper-raised); border: var(--hair); box-shadow: 4px 4px 0 var(--ink); }
+.dsx-search-label { font-family: var(--f-display); font-weight: 800; font-size: var(--t-m); line-height: 1; letter-spacing: var(--track-display); }
 .dsx-search input {
-  font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper-raised);
-  border: 1px solid var(--ink); padding: 10px 14px; min-height: 44px; width: 100%;
+  font: inherit; font-size: 1.15rem; color: var(--ink); background: var(--paper);
+  border: 2px solid var(--ink); padding: 14px 52px 14px 50px; min-height: 58px; width: 100%; border-radius: 0;
 }
-.dsx-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dsx-search input::placeholder { color: var(--ink-soft); }
+.dsx-search-icon { position: absolute; left: 16px; top: 18px; color: var(--ink); pointer-events: none; }
+.dsx-kbd { position: absolute; right: 14px; top: 16px; font-family: var(--f-mono); font-size: 0.75rem; border: 1px solid var(--ink-faint); padding: 2px 8px; color: var(--ink-soft); background: var(--paper-raised); }
+.dsx-autocomplete:focus-within .dsx-kbd { display: none; }
+.dsx-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
+.dsx-try-word { font-family: var(--f-mono); font-size: 0.78rem; background: none; border: 1px dashed var(--ink-faint); padding: 3px 9px; cursor: pointer; color: var(--ink); }
+.dsx-try-word:hover, .dsx-try-word:focus-visible { border-style: solid; border-color: var(--accent); color: var(--accent); }
+.dsx-count { margin: 0; }
+.dsx-more { grid-column: 1 / -1; margin: var(--s-3) 0 0; }
+.dsx-more[hidden] { display: none; }
+.dsx-search input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .dsx-autocomplete { position: relative; width: 100%; min-width: 0; }
 .dsx-suggestions {
   position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 100;
@@ -2400,12 +2410,6 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .dsx-suggestion-title { font-size: 0.9rem; }
 .dsx-suggestion-meta { font-family: var(--f-mono); font-size: 0.65rem; color: var(--ink-soft); white-space: nowrap; }
 .dsx-suggestion-empty { padding: 14px; color: var(--ink-soft); font-size: 0.85rem; }
-.dsx-themes { display: inline-flex; flex-wrap: wrap; border: var(--hair); background: var(--paper-raised); }
-.dsx-theme { font: inherit; font-size: 0.66rem; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink); background: transparent; border: 0; padding: 8px 11px; min-height: 44px; cursor: pointer; }
-.dsx-theme + .dsx-theme { border-left: var(--hair); }
-.dsx-theme[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.dsx-theme:hover:not([aria-pressed="true"]) { background: var(--accent-wash); }
-.dsx-theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dsx-count { grid-column: 1 / -1; margin: 0; }
 .dsx-table tr[hidden] { display: none; }
 .dsx-src { max-width: 26ch; }

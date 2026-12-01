@@ -230,7 +230,7 @@ body.dashboard-page {
 .dk-card .fig b { font-family: var(--f-display); font-weight: 800; font-size: 2rem; line-height: 1; }
 .dk-card .fig small { font-family: var(--f-mono); font-size: 11px; color: var(--ink-soft); }
 .dk-card .fig .label { grid-column: 1 / -1; margin-top: 2px; }
-.dk-card .foot { display: flex; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-4); border-top: var(--hair-soft); white-space: nowrap; font-size: 10px; }
+.dk-card .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s-3); padding: var(--s-2) var(--s-4); border-top: var(--hair-soft); font-size: 10px; }
 .dk-index-head h1 { font-size: var(--t-xl); line-height: .9; font-weight: 900; letter-spacing: -.02em; margin-top: var(--s-3); }
 .dk-folio { display: flex; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-3); border-bottom: var(--hair-soft); margin-top: var(--s-6); }
 .dk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-5); padding-block: var(--s-5); }
@@ -271,4 +271,4 @@ body.dashboard-page {
 .dk-card--more { --lens: var(--ink); --lens-ink: var(--paper); text-decoration: none; color: var(--ink); background: transparent; border-style: dashed; }
 .dk-card--more .line { line-height: 1.6; }
 .dk-heat .cell { min-height: 20px; }
-.dk-facts--wide { grid-template-columns: repeat(4, 1fr); margin-top: var(--s-6); }
+.dk-facts--wide { grid-template-columns: repeat(4, 1fr); margin-top: var(--s-7); }
