@@ -3222,18 +3222,17 @@ p, li { text-wrap: pretty; }
   border-top: var(--hair);
   border-bottom: var(--hair);
   overflow: hidden;
-  /* turmeric band (the energy lens colour), ink text: it sets the readings
-     apart from the blue title mark and the blue footer */
-  background: var(--lens-eng);
-  color: var(--ink);
-  border-color: var(--ink);
+  /* gruvbox blue band with gruvbox light text */
+  background: #458588;
+  color: #FBF1C7;
+  border-color: #076678;
   padding: 10px 0 9px;
 }
-html[data-theme="dark"] .ticker { background: #B8860B; color: #16181C; border-color: #16181C; }
+html[data-theme="dark"] .ticker { background: #076678; color: #EBDBB2; border-color: #458588; }
 .ticker-track { display: flex; width: max-content; animation: ticker var(--ticker-dur, 80s) linear infinite; }
 .ticker:hover .ticker-track, .ticker:focus .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
 .ticker-list { display: flex; gap: 0; padding: 0; margin: 0; list-style: none; white-space: nowrap; }
-.ticker-list li { padding: 0 var(--s-5); border-right: 1px solid rgba(22, 24, 28, 0.35); }
+.ticker-list li { padding: 0 var(--s-5); border-right: 1px solid rgba(251, 241, 199, 0.4); }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none; width: auto; }
@@ -3501,10 +3500,20 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
 .title-sheet { row-gap: var(--s-6); padding-bottom: var(--s-9); max-width: 1640px; padding-left: clamp(16px, 2vw, 40px); }
 .title-h1 {
   grid-column: 1 / -1; grid-row: 1;
-  font-size: clamp(3rem, 8.4vw, 9.5rem); line-height: 0.86; font-weight: 900; letter-spacing: -0.02em;
+  font-size: clamp(3.4rem, 9.6vw, 11rem); line-height: 0.86; font-weight: 900; letter-spacing: -0.02em;
   margin-left: -0.05em;
 }
 .title-h1 .ln { display: block; }
+/* the first section keeps the original, larger scale (the rest of the site is a step smaller) */
+html:root .ch-title {
+  --page-max: 1440px; --gutter: clamp(16px, 4vw, 40px);
+  --s-5: 24px; --s-6: 32px; --s-7: 40px; --s-8: 56px; --s-9: 80px; --s-10: 120px; --s-11: 160px;
+  font-size: 17px;
+}
+.ch-title .title-sub .t-lead { font-size: clamp(19.2px, 16.8px + 0.5vw, 23.2px); }
+.ch-title .title-sub .soft { font-size: 17px; }
+.ch-title .title-actions .btn { font-size: 16px; min-height: 44px; padding: 10px 18px; }
+.ch-title .ticker { font-size: 11.52px; }
 .js .title-h1 .ln { animation: ln-rise 760ms var(--ease-out) both; }
 .js .title-h1 .ln:nth-child(2) { animation-delay: 90ms; }
 @keyframes ln-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
