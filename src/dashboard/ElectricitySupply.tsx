@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import {
   DashShell, Controls, Control, Select, Segmented, Stats, Stat, Grid, Panel, LineChart, Bars,
-  Loading, Failed, SourceLine, useJSON, dataUrl, useParam, parseOneOf, fmt, signed, num, mean, sum, MONTHS,
+  Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, signed, num, mean, sum, MONTHS,
 } from "./kit";
 import type { DashProps } from "./home";
 import type { Entry } from "./kit";
@@ -40,25 +40,22 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
   const recent = fullFys.slice(-3);
 
   return (
-    <DashShell entry={entry} onBack={onBack} code="BN-DASH-05" kicker="Energy · Electricity demand & supply"
-      title={<>Can the grid keep up with <em>demand</em>?</>}
-      lead="Maharashtra's electricity system month by month since 2013, from the Central Electricity Authority: the highest demand of each month and how much of it was met, the energy needed over the month against the energy supplied, and when the state fell short."
-      caveat={<>State-level figures as CEA printed them, for the whole Maharashtra system (including Mumbai's licensees). The energy series has gaps where a monthly report is missing; financial-year totals are shown only for complete years.</>}>
+    <DashShell entry={entry} onBack={onBack} code="BN-DASH-05"
+      title="Electricity demand & supply">
       <Controls>
         <Control label="Financial year (detail)"><Select label="Financial year" value={fy} onChange={setFy} options={[...fys].reverse().map((f) => ({ value: f, label: `FY ${f}` }))} /></Control>
         <Control label="Monthly chart span"><Segmented label="Span" value={span} onChange={setSpan} options={[{ value: "all", label: "Since 2013" }, { value: "5y", label: "Last 5 years" }]} /></Control>
       </Controls>
 
       <Stats>
-        <Stat label={`Latest · ${monthLabel(latest.month)}`} value={fmt((latest.peak_demand_mw ?? 0) / 1000, 1)} unit="GW peak" sub={`${fmt(latest.peak_met_mw)} MW met`} />
-        <Stat label="Record peak" value={fmt((record.peak_demand_mw ?? 0) / 1000, 1)} unit="GW" sub={monthLabel(record.month)} />
-        <Stat label={`FY ${fy} · highest peak`} value={fmt((fyPeak(fy) ?? 0) / 1000, 1)} unit="GW" sub={growth == null ? undefined : `${signed(growth, 1)}% on FY ${prevFy}`} />
-        <Stat label={`FY ${fy} · months short at peak`} value={shortMonths} unit="of 12" sub={`energy needed: ${fyEnergy(fy) == null ? "incomplete year" : `${fmt(fyEnergy(fy)! / 1000, 1)} TWh`}`} />
+        <Stat label={`Latest · ${monthLabel(latest.month)}`} value={fmt((latest.peak_demand_mw ?? 0) / 1000, 1)} unit="GW peak" />
+        <Stat label="Record peak" value={fmt((record.peak_demand_mw ?? 0) / 1000, 1)} unit="GW" />
+        <Stat label={`FY ${fy} · highest peak`} value={fmt((fyPeak(fy) ?? 0) / 1000, 1)} unit="GW" />
+        <Stat label={`FY ${fy} · months short at peak`} value={shortMonths} unit="of 12" />
       </Stats>
 
       <Grid>
-        <Panel span={12} title="Peak demand and peak met, every month" code="PEAK" note="The highest demand of each month (MW) and how much of it the grid supplied. Where the lines part, load was shed at the peak."
-          source={<SourceLine entry={entry} extra="CEA PEAK POWER SUPPLY POSITION" />}>
+        <Panel span={12} title="Peak demand and peak met, every month">
           <LineChart label="Monthly peak demand and peak met" x={shown.map((r) => r.month)} xFormat={(m) => String(m).slice(0, 4)} unit="MW" height={280}
             series={[
               { label: "Peak demand", values: shown.map((r) => r.peak_demand_mw), color: "var(--ink)" },
@@ -66,13 +63,11 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
             ]} />
         </Panel>
 
-        <Panel span={6} title="Highest peak each financial year" code="GROWTH" note="The single highest monthly peak in each April–March year, in MW. Click a bar for that year's detail."
-          source={<SourceLine entry={entry} />}>
+        <Panel span={6} title="Highest peak each financial year">
           <Bars label="Highest peak demand per financial year" x={fys} highlight={fy} onPick={(f) => setFy(String(f))} unit="MW" height={250} xFormat={(f) => String(f).slice(2)}
             stacks={[{ label: "Peak demand", color: "var(--lens-eng)", values: fys.map(fyPeak) }]} />
         </Panel>
-        <Panel span={6} title="The seasonal rhythm" code="SEASON" note={`Peak demand in each month of the financial year: the oldest complete year (${first}) against the last three. Summer air-conditioning and the rabi irrigation season both push demand up.`}
-          source={<SourceLine entry={entry} />}>
+        <Panel span={6} title="The seasonal rhythm">
           <LineChart label="Peak demand by month of the financial year" x={FY_ORDER.map((m) => MONTHS[m - 1])} unit="MW" height={250}
             series={[...recent.reverse(), first].filter(Boolean).map((f, i) => ({
               label: `FY ${f}`, color: f === first ? "var(--ink-soft)" : ["var(--accent)", "var(--ink)", "var(--lens-clm)"][i], dash: f === first,
@@ -80,21 +75,19 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
             }))} />
         </Panel>
 
-        <Panel span={6} title="Energy needed against energy supplied" code="ENERGY" note="Monthly energy requirement and energy supplied, million units (MU = GWh). Gaps are months with no report in the series."
-          source={<SourceLine entry={entry} extra="CEA ENERGY SUPPLY POSITION" />}>
+        <Panel span={6} title="Energy needed against energy supplied">
           <LineChart label="Monthly energy requirement and supplied" x={shown.map((r) => r.month)} xFormat={(m) => String(m).slice(0, 4)} unit="MU" height={250}
             series={[
               { label: "Requirement", values: shown.map((r) => r.energy_requirement_mu), color: "var(--ink)" },
               { label: "Supplied", values: shown.map((r) => r.energy_supplied_mu), color: "var(--accent)", dash: true },
             ]} />
         </Panel>
-        <Panel span={6} title="Shortfall at the peak" code="SHORT" note="Peak demand not met each month (MW). Large shortfalls in 2013–14 gave way to a near-balanced grid; check recent summers."
-          source={<SourceLine entry={entry} />}>
+        <Panel span={6} title="Shortfall at the peak">
           <Bars label="Peak shortfall per month" x={shown.map((r) => r.month)} xFormat={(m) => String(m).slice(0, 4)} unit="MW" height={250}
             stacks={[{ label: "Peak not met", color: "var(--lens-clm)", values: shown.map((r) => r.peak_shortage_mw) }]} />
         </Panel>
 
-        <Panel span={12} title={`FY ${fy}, month by month`} code="TABLE">
+        <Panel span={12} title={`FY ${fy}, month by month`}>
           <div className="dk-table-wrap" style={{ maxHeight: "none" }}>
             <table className="dk-table">
               <thead><tr><th>Month</th><th className="r">Peak demand MW</th><th className="r">Peak met MW</th><th className="r">Not met MW</th><th className="r">Energy needed MU</th><th className="r">Supplied MU</th><th className="r">Not supplied</th></tr></thead>

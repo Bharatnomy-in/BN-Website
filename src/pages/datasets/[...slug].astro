@@ -1002,8 +1002,8 @@ const isRich = !!cat && RICH.includes(cat.slug);
 const inAtlas = !!cat && !!cat.atlas;
 const dashHref = (c: CatalogEntry) => (c.dashboard ? u(`/dashboard?d=${c.dashboard}`) : null);
 const goButtons = (c: CatalogEntry, atlasHref?: string) => [
-  c.dashboard ? button('Open dashboard', { href: dashHref(c)!, primary: true }) : '',
-  c.atlas ? button('View on map', { href: atlasHref ?? u(`/atlas?dataset=${c.slug}`) }) : '',
+  c.dashboard ? button('Dashboard', { href: dashHref(c)!, primary: true }) : '',
+  c.atlas ? button('Map', { href: atlasHref ?? u(`/atlas?dataset=${c.slug}`) }) : '',
 ].join('');
 const gr = cat && !isRich ? parseReadme(readme(cat.slug)) : null;
 const zipHref = (c: CatalogEntry) => u(`/data/${c.slug}/${c.folder}.zip`);
@@ -1325,7 +1325,7 @@ const pageDescription = isIndex
               { label:'Columns', value:String(cat!.columns) },
               { label:'Licence', value:'CC BY 4.0' },
             ], {tone:'clm', foot:`DATA @ ${s.data.short}`})} />
-            {(cat!.dashboard || inAtlas) && <div class="lab-go"><p class="label soft">Explore this dataset</p><Fragment set:html={goButtons(cat!)} /></div>}
+            {(cat!.dashboard || inAtlas) && <div class="lab-go"><Fragment set:html={goButtons(cat!)} /></div>}
             <div class="lab-dl">
               <Fragment set:html={button(`Zip · CSV + JSON + README · ${cat!.zip_kb} KB`, {href:zipHref(cat!), download:true, primary:!cat!.dashboard, arrow:"↓"})} />
               <Fragment set:html={button(`CSV · ${cat!.csv_kb} KB`, {href:u(`/data/${cat!.slug}/${cat!.folder}.csv`), download:true, arrow:"↓"})} />
@@ -1408,7 +1408,7 @@ const pageDescription = isIndex
               { label:'Columns', value:String(d.columns) },
               { label:'Licence', value:'CC BY 4.0' },
             ], {tone:'clm', foot:`DATA @ ${s.data.short}`})} />
-            <div class="lab-go"><p class="label soft">Explore this dataset</p><Fragment set:html={goButtons(cat!, atlas)} /></div>
+            <div class="lab-go"><Fragment set:html={goButtons(cat!, atlas)} /></div>
             <div class="lab-dl">
               <Fragment set:html={button(`Zip · CSV + JSON + README · ${cat!.zip_kb} KB`, {href:zipHref(cat!), download:true, primary:!cat!.dashboard, arrow:"↓"})} />
               <Fragment set:html={button(`CSV · ${d.csv_kb} KB`, {href:u(`/data/${d.slug}/${d.folder}.csv`), download:true, arrow:"↓"})} />

@@ -117,17 +117,10 @@ body.dashboard-page {
 .dk-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
 /* dashboard header */
-.dk-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px); gap: var(--s-6); padding-block: var(--s-7) var(--s-6); align-items: end; }
-.dk-head h1 { font-size: var(--t-xl); margin-top: var(--s-3); }
-.dk-head h1 em { font-style: normal; color: var(--accent); }
-.dk-head .dk-lead { margin-top: var(--s-4); max-width: var(--measure); font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); line-height: 1.5; }
-.dk-caveat { border: var(--hair); background: var(--paper-raised); padding: var(--s-4); font-size: var(--t-small); line-height: 1.5; position: relative; }
-.dk-caveat::before { content: "+"; position: absolute; top: 4px; right: 8px; font-family: var(--f-mono); color: var(--ink-soft); }
-.dk-caveat .label { display: block; margin-bottom: var(--s-2); }
-@media (max-width: 899px) { .dk-head { grid-template-columns: 1fr; } }
+.dk-head { padding-block: var(--s-6) var(--s-5); }
+.dk-head h1 { font-size: var(--t-l); }
 
 /* lens band under the header */
-.dk-band { height: 6px; background: var(--lens); margin-bottom: var(--s-6); }
 .dk[data-lens="clm"] { --lens: var(--lens-clm); --tint: var(--tint-clm); }
 .dk[data-lens="eng"] { --lens: var(--lens-eng); --tint: var(--tint-eng); }
 .dk[data-lens="mac"] { --lens: var(--lens-mac); --tint: var(--tint-mac); }
@@ -152,7 +145,6 @@ body.dashboard-page {
 .dk-stat:last-child { border-right: 0; }
 .dk-stat .v { font-family: var(--f-display); font-weight: 800; font-size: clamp(2rem, 1.6rem + 1.4vw, 2.8rem); line-height: 1; margin-top: var(--s-2); }
 .dk-stat .v small { font-family: var(--f-mono); font-size: .8rem; font-weight: 400; margin-left: 4px; color: var(--ink-soft); }
-.dk-stat .sub { margin-top: var(--s-2); font-size: var(--t-small); color: var(--ink-soft); line-height: 1.4; }
 @media (max-width: 640px) { .dk-stat { border-right: 0; border-bottom: var(--hair-soft); } }
 
 /* grid of panels */
@@ -167,9 +159,6 @@ body.dashboard-page {
 .dk-panel-head { display: flex; justify-content: space-between; gap: var(--s-3); align-items: baseline; padding: var(--s-3) var(--s-4); border-bottom: var(--hair-soft); }
 .dk-panel-head h3 { font-size: 1.05rem; }
 .dk-panel-body { padding: var(--s-4); flex: 1; min-width: 0; }
-.dk-panel-note { font-size: var(--t-small); color: var(--ink-soft); margin-bottom: var(--s-3); line-height: 1.45; }
-.dk-source { padding: var(--s-2) var(--s-4); border-top: var(--hair-soft); color: var(--ink-soft); }
-.dk-source a { color: var(--accent); }
 
 /* charts */
 .dk-chart { width: 100%; height: auto; display: block; overflow: visible; }
@@ -226,39 +215,27 @@ body.dashboard-page {
 .dk-state { min-height: 50vh; display: grid; place-items: center; text-align: center; color: var(--ink-soft); }
 
 /* ===== index ===== */
-.dk-index-head { padding-block: var(--s-8) var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: var(--s-6); align-items: end; border-bottom: var(--hair); }
+.dk-index-head { padding-block: var(--s-7) var(--s-5); border-bottom: var(--hair); }
 .dk-index-head h1 { font-size: var(--t-xl); line-height: .9; font-weight: 900; letter-spacing: -.02em; margin-top: var(--s-3); }
-.dk-index-head h1 em { font-style: normal; color: var(--accent); }
-.dk-index-head .dk-lead { margin-top: var(--s-5); max-width: var(--measure); font-size: clamp(1.15rem, 1.05rem + .5vw, 1.4rem); line-height: 1.45; }
-@media (max-width: 899px) { .dk-index-head { grid-template-columns: 1fr; } }
-.dk-folio { display: flex; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-3); border-bottom: var(--hair-soft); margin-top: var(--s-7); }
-.dk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s-5); padding-block: var(--s-5); }
+.dk-folio { padding-block: var(--s-3); border-bottom: var(--hair-soft); margin-top: var(--s-6); }
+.dk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-5); padding-block: var(--s-5); }
+.dk-sheet > section:last-child { padding-bottom: var(--s-9); }
 .dk-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; background: var(--paper-raised); border: var(--hair); position: relative;
-  transform: rotate(var(--tilt, 0deg)); transition: box-shadow 120ms linear, transform 120ms linear; min-height: 280px; }
-.dk-card:hover { box-shadow: 3px 3px 0 var(--ink); transform: rotate(var(--tilt, 0deg)) translate(-1px, -1px); }
+  transition: box-shadow 120ms linear, transform 120ms linear; min-height: 150px; }
+.dk-card:hover { box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
 .dk-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .dk-card .tab { background: var(--lens); color: var(--lens-ink, var(--paper)); padding: 6px var(--s-4); display: flex; justify-content: space-between; gap: var(--s-3); }
 .dk-card .body { padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); flex: 1; }
 .dk-card h3 { font-family: var(--f-display); font-size: 2rem; font-weight: 800; line-height: .95; letter-spacing: var(--track-display); }
-.dk-card p { font-size: var(--t-small); line-height: 1.5; color: var(--ink-soft); }
 .dk-card .facts { display: flex; flex-wrap: wrap; gap: 4px var(--s-3); margin-top: auto; padding-top: var(--s-3); border-top: 1px dashed var(--ink-faint); }
-.dk-card .open { display: flex; justify-content: space-between; align-items: center; padding: var(--s-3) var(--s-4); border-top: var(--hair); font-weight: 500; }
 .dk-card[data-lens="clm"] { --lens: var(--lens-clm); --lens-ink: var(--paper); }
 .dk-card[data-lens="eng"] { --lens: var(--lens-eng); --lens-ink: var(--ink); }
 .dk-card[data-lens="mac"] { --lens: var(--lens-mac); --lens-ink: var(--paper); }
-.dk-badge { display: inline-block; border: 1px solid currentColor; padding: 1px 6px; font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
-.dk-index-foot { padding-block: var(--s-6) var(--s-9); display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; justify-content: space-between; border-top: var(--hair); }
 
 @media (prefers-reduced-motion: reduce) {
   .dk .btn, .dk-card { transition: none; }
 }
 
-/* hairline for the temperature dashboard's inner rules (works in both themes) */
-:root { --rule: color-mix(in srgb, var(--ink) 16%, transparent); }
-/* temperature dashboard (MapLibre app) inside the kit shell: site type throughout */
-.dk-app { font-family: var(--f-text); }
-.dk-app .font-mono, .dk-app [class*="uppercase"] { font-family: var(--f-mono); }
-.dk-app h1, .dk-app h2 { font-family: var(--f-display); letter-spacing: var(--track-display); }
 .dk-stackrows { display: grid; gap: 3px; }
 .dk-stackrows button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(90px, 150px) 1fr; gap: var(--s-2); align-items: center; padding: 2px 4px; cursor: pointer; font-size: var(--t-small); }
 .dk-stackrows button:hover, .dk-stackrows button.is-sel { background: var(--accent-wash); }

@@ -1289,7 +1289,7 @@ async function renderPanel(el, ctx) {
       <label class="label" for="dp-add">Compare with (up to 3)</label>
       <select id="dp-add" ${s.compare.length >= 3 ? 'disabled' : ''}><option value="">Add a district…</option>${options}</select>
     </div>
-    ${dashboardURL(s) ? `<p><a class="btn btn--primary" href="${dashboardURL(s)}"><span>Analyse ${esc(d.name)} in the dashboard</span><span class="btn-arrow" aria-hidden="true">→</span></a></p>` : ''}
+    ${dashboardURL(s) ? `<p><a class="btn btn--primary" href="${dashboardURL(s)}"><span>Dashboard</span><span class="btn-arrow" aria-hidden="true">→</span></a></p>` : ''}
     <p><button type="button" class="btn" data-dl><span>Download ${esc(d.name)} rows (CSV)</span><span class="btn-arrow" aria-hidden="true">↓</span></button></p>`;
     el.querySelector('[data-clear]').addEventListener('click', ctx.onClear);
     el.querySelector('#dp-add').addEventListener('change', (e) => {

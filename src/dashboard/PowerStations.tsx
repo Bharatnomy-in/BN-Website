@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import {
   DashShell, Controls, Control, Select, YearSlider, Segmented, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
-  Loading, Failed, SourceLine, useJSON, dataUrl, useParam, parseOneOf, fmt, num, sum,
+  Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, num, sum,
 } from "./kit";
 import type { DashProps } from "./home";
 import type { Entry } from "./kit";
@@ -65,10 +65,8 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
   const capBy = RE_FUELS.map((f) => ({ ...f, mw: sum(plantRows.filter((p) => p.primary_fuel === f.id).map((p) => num(p.capacity_mw))) }));
 
   return (
-    <DashShell entry={entry} also={plantEntry ? [plantEntry] : []} onBack={onBack} code="BN-DASH-04" kicker="Energy · Power stations & CO2"
-      title={<>Who makes Maharashtra's <em>power</em>, and at what carbon cost?</>}
-      lead="Every grid-connected coal, gas, hydro and nuclear station in Maharashtra, from the Central Electricity Authority's CO2 Baseline Database: what each generated in each financial year, the CO2 it emitted, and how much CO2 each unit of electricity carries."
-      caveat={<>CEA's database covers conventional stations only: solar and wind farms are not in it, so the generation mix leaves out renewables (see installed capacity below, from WRI's 2021 plant list). Emissions are CEA's estimates from fuel use.</>}>
+    <DashShell entry={entry} also={plantEntry ? [plantEntry] : []} onBack={onBack} code="BN-DASH-04"
+      title="Power stations & CO2">
       <Controls>
         <Control label="Financial year"><YearSlider label="Financial year" value={fys.indexOf(fy)} years={idx} onChange={(i) => setFy(fys[i])} format={(i) => `FY${fys[i]}`} /></Control>
         <Control label="Measure"><Segmented label="Measure" value={mid} onChange={setM} options={MEAS.map((x) => ({ value: x.id, label: x.label }))} /></Control>
@@ -76,21 +74,19 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
       </Controls>
 
       <Stats>
-        <Stat label={`FY${fy} · ${name ?? "Maharashtra"} · generated`} value={fmt(gen(yr) / 1000, 1)} unit="TWh" sub={`${yr.length} stations reporting`} />
-        <Stat label="CO2 emitted" value={fmt(co2(yr) / 1e6, 1)} unit="Mt" sub="million tonnes of CO2" />
-        <Stat label="Carbon intensity" value={gen(yr) ? fmt(co2(yr) / (gen(yr) * 1000), 3) : "—"} unit="t/MWh" sub="tonnes of CO2 per MWh generated" />
-        <Stat label="Coal's share" value={gen(yr) ? fmt((coalGen / gen(yr)) * 100, 0) : "—"} unit="% of generation" sub="of the conventional stations listed" />
+        <Stat label={`FY${fy} · ${name ?? "Maharashtra"} · generated`} value={fmt(gen(yr) / 1000, 1)} unit="TWh" />
+        <Stat label="CO2 emitted" value={fmt(co2(yr) / 1e6, 1)} unit="Mt" />
+        <Stat label="Carbon intensity" value={gen(yr) ? fmt(co2(yr) / (gen(yr) * 1000), 3) : "—"} unit="t/MWh" />
+        <Stat label="Coal's share" value={gen(yr) ? fmt((coalGen / gen(yr)) * 100, 0) : "—"} unit="% of generation" />
       </Stats>
 
       <Grid>
-        <Panel span={7} title={`Generation by fuel, every year${name ? `, ${name}` : ""}`} code="MIX" note="Net generation (GWh) of the listed stations, stacked by fuel. Click a bar to show that year."
-          source={<SourceLine entry={entry} />}>
+        <Panel span={7} title={`Generation by fuel, every year${name ? `, ${name}` : ""}`}>
           <Bars label="Net generation by fuel per financial year" x={fys} highlight={fy} onPick={(y) => setFy(String(y))} height={260} unit="GWh"
             xFormat={(y) => String(y).slice(2)}
             stacks={FUELS.map((f) => ({ label: f.id, color: f.color, values: fys.map((y) => gen(scope(y).filter((r) => fuelOf(r) === f.id))) }))} />
         </Panel>
-        <Panel span={5} title="CO2 and carbon intensity" code="CO2" note="Total CO2 (Mt, left line) and tonnes of CO2 per MWh (t/MWh × 100, dashed) of the listed stations."
-          source={<SourceLine entry={entry} />}>
+        <Panel span={5} title="CO2 and carbon intensity">
           <LineChart label="CO2 emissions and intensity per financial year" x={fys} highlight={fy} decimals={1} height={260} yMin={0} xFormat={(y) => String(y).slice(2)}
             series={[
               { label: "CO2, Mt", values: fys.map((y) => co2(scope(y)) / 1e6), color: "var(--ink)" },
@@ -98,17 +94,16 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
             ]} />
         </Panel>
 
-        <Panel span={6} title={`${m.label} by district, FY${fy}`} code="MAP" note="Summed over each district's stations. Hatched: no listed station." source={<SourceLine entry={entry} extra={`FY${fy}`} />}>
+        <Panel span={6} title={`${m.label} by district, FY${fy}`}>
           <DistrictMap values={byDistrict} label={`${m.label} by district, FY${fy}`} selected={district} onSelect={setDistrict} format={fv}
             scale={{ kind: "warm", breaks: "quantile", decimals: m.d, unit: m.unit }} />
         </Panel>
-        <Panel span={6} title={`${m.label} by ${group}, FY${fy}`} code="SPLIT"
+        <Panel span={6} title={`${m.label} by ${group}, FY${fy}`}
           right={<Segmented label="Group by" value={group} onChange={setGroup} options={[{ value: "fuel", label: "Fuel" }, { value: "sector", label: "Sector" }, { value: "owner", label: "Owner" }]} />}>
           <Rank label={`${m.label} by ${group}`} rows={groups} format={fv} limit={12} />
         </Panel>
 
-        <Panel span={12} title={`Stations, FY${fy}${name ? ` · ${name}` : ""}`} code="TABLE"
-          note="Plant load factor = generation ÷ (capacity × 8,760 hours); capacity is as of 31 March 2026, so it can understate PLF in years before a unit was added.">
+        <Panel span={12} title={`Stations, FY${fy}${name ? ` · ${name}` : ""}`}>
           <div className="dk-table-wrap">
             <table className="dk-table">
               <thead><tr><th>Station</th><th>District</th><th>Owner</th><th>Sector</th><th>Fuel</th><th className="r">Capacity MW</th><th className="r">Generation GWh</th><th className="r">PLF</th><th className="r">CO2 kt</th><th className="r">t/MWh</th></tr></thead>
@@ -130,9 +125,7 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
         </Panel>
 
         {plantEntry ? (
-          <Panel span={12} title={`Installed capacity by fuel, including renewables${name ? `, ${name}` : ""}`} code="CAPACITY"
-            note="From WRI's Global Power Plant Database (2021 release), which also lists solar, wind and biomass plants. Frozen at 2021, so newer solar and wind are missing."
-            source={<SourceLine entry={plantEntry} />}>
+          <Panel span={12} title={`Installed capacity by fuel, including renewables${name ? `, ${name}` : ""}`}>
             <Rank label="Installed capacity by fuel" rows={capBy.map((c) => ({ key: c.id, name: c.id, value: c.mw || null }))} format={(v) => (v == null ? "none" : `${fmt(v)} MW`)} />
           </Panel>
         ) : null}

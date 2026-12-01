@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { METRICS } from "../config/metrics.mjs";
 import {
   DashShell, Controls, Control, Select, YearSlider, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
-  Loading, Failed, SourceLine, useJSON, dataUrl, useParam, parseIntIn, fmt, signed, num, mean, STOPS,
+  Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, fmt, signed, num, mean, STOPS,
 } from "./kit";
 import type { DashProps } from "./home";
 import type { ScaleKind } from "./kit";
@@ -53,10 +53,8 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
   const sel = district ? yr.find((r) => r.lgd_district_code === district) : null;
 
   return (
-    <DashShell entry={entry} onBack={onBack} code="BN-DASH-02" kicker="Climate · Rainfall & monsoon"
-      title={<>Is the <em>monsoon</em> changing?</>}
-      lead="Seventy-five years of district rainfall from IMD's 0.25° gridded record: how far each monsoon fell from normal, which districts went into drought, and whether heavy-rain days and dry spells are becoming more common."
-      caveat={<>District averages of IMD's gridded rainfall on 2011 boundaries. Departures and categories compare each year with the 1971–2020 district average (IMD's normal). Thane includes today's Palghar.</>}
+    <DashShell entry={entry} onBack={onBack} code="BN-DASH-02"
+      title="Rainfall & monsoon"
       atlasQuery={{ metric: m.id, year, district: district ?? undefined }}>
       <Controls>
         <Control label="Measure"><Select label="Measure" value={metricId} onChange={setMetric} options={ALL.map((x) => ({ value: x.id, label: x.short }))} /></Control>
@@ -65,25 +63,22 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
       </Controls>
 
       <Stats>
-        <Stat label={`Monsoon ${year} · state average`} value={signed(mean(dep), 1)} unit="% vs normal" sub="June–September rain, average of 35 district departures" />
-        <Stat label="Deficient or worse" value={catCount("deficient") + catCount("large deficient")} unit="districts" sub={`${catCount("excess") + catCount("large excess")} had excess rain`} />
-        <Stat label="In drought (SPI)" value={inDrought} unit="districts" sub="moderate, severe or extreme monsoon drought" />
-        <Stat label="Driest district" value={driest ? driest.district : "—"} sub={driest ? `${signed(num(driest.rainfall_jun_sep_departure_pct), 1)}% vs normal` : undefined} />
+        <Stat label={`Monsoon ${year} · state average`} value={signed(mean(dep), 1)} unit="% vs normal" />
+        <Stat label="Deficient or worse" value={catCount("deficient") + catCount("large deficient")} unit="districts" />
+        <Stat label="In drought (SPI)" value={inDrought} unit="districts" />
+        <Stat label="Driest district" value={driest ? driest.district : "—"} />
       </Stats>
 
       <Grid>
-        <Panel span={7} title={`${m.short}, ${year}`} code="MAP" note={m.help}
-          source={<SourceLine entry={entry} extra={`${year}`} />}>
+        <Panel span={7} title={`${m.short}, ${year}`}>
           <DistrictMap values={values} label={`${m.label} by district, ${year}`} selected={district} onSelect={setDistrict} format={(v) => f(v)}
             scale={{ kind: kindOf(m), breaks: m.breaks, decimals: m.decimals, unit: m.unit, domainValues: m.breaks === "quantile" ? allValues : undefined }} />
         </Panel>
-        <Panel span={5} title={`Ranking, ${year}`} code="RANK" note={`Highest first. Select a district to follow it below.`}>
+        <Panel span={5} title={`Ranking, ${year}`}>
           <Rank label={`Districts ranked by ${m.short}`} rows={yr.map((r) => ({ key: r.lgd_district_code, name: r.district, value: num(r[m.id]) }))} format={(v) => f(v)} selected={district} onSelect={setDistrict} limit={15} />
         </Panel>
 
-        <Panel span={12} title={`${m.short}, ${years[0]}–${years[years.length - 1]}`} code="TREND"
-          note={district ? `${name(district)} against the 35-district average. Shaded band: the 1971–2020 normal period.` : "35-district average, with its 10-year rolling mean. Select a district to add its line."}
-          source={<SourceLine entry={entry} extra="SHADED = 1971–2020 NORMAL" />}>
+        <Panel span={12} title={`${m.short}, ${years[0]}–${years[years.length - 1]}`}>
           <LineChart label={`${m.label} over time`} x={years} highlight={year} band={[1971, 2020]} zero={m.breaks === "diverging-symmetric"} unit={m.unit === "%" ? "%" : m.unit} decimals={m.decimals}
             series={[
               ...(distSeries ? [{ label: name(district), values: distSeries, color: "var(--accent)" }] : []),
@@ -92,19 +87,16 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
             ]} />
         </Panel>
 
-        <Panel span={6} title="Monsoon category, every year" code="CAT" note="How many of the 35 districts had a deficient, normal or excess monsoon (IMD's categories, against the 1971–2020 normal). Click a bar to show that year."
-          source={<SourceLine entry={entry} />}>
+        <Panel span={6} title="Monsoon category, every year">
           <Bars label="Districts by monsoon category per year" x={years} highlight={year} onPick={(y) => setYear(+y)} height={240}
             stacks={CATS.map((c, i) => ({ label: c, color: STOPS.category[i], values: years.map((y) => (byYear.get(y) ?? []).filter((r) => r.monsoon_category === c).length) }))} />
         </Panel>
-        <Panel span={6} title="Districts in monsoon drought" code="SPI" note="Districts whose June–September Standardized Precipitation Index (SPI) fell to moderate (−1), severe (−1.5) or extreme (−2) drought."
-          source={<SourceLine entry={entry} />}>
+        <Panel span={6} title="Districts in monsoon drought">
           <Bars label="Districts in drought per year" x={years} highlight={year} onPick={(y) => setYear(+y)} height={240}
             stacks={DROUGHT.map((c, i) => ({ label: c, color: STOPS.dry[i + 2], values: years.map((y) => (byYear.get(y) ?? []).filter((r) => r.monsoon_drought_class === c).length) }))} />
         </Panel>
 
-        <Panel span={12} title={sel ? `${sel.district}, ${year}` : `District profile, ${year}`} code="PROFILE"
-          note={sel ? "Every rainfall measure for the year, against the 35-district average." : "Select a district on the map or in the ranking to see all its measures for the year."}>
+        <Panel span={12} title={sel ? `${sel.district}, ${year}` : `District profile, ${year}`}>
           {sel ? (
             <div className="dk-table-wrap" style={{ maxHeight: "none" }}>
               <table className="dk-table">

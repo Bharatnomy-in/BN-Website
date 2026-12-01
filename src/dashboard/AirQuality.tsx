@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import {
   DashShell, Controls, Control, Select, YearSlider, Segmented, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
-  Loading, Failed, SourceLine, useJSON, dataUrl, useParam, parseIntIn, parseOneOf, fmt, num, sum,
+  Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, parseOneOf, fmt, num, sum,
 } from "./kit";
 import type { DashProps } from "./home";
 
@@ -52,10 +52,8 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
   const sorted = [...yr].filter((r) => num(r.city_days_aqi_above_100_pct) != null).sort((a, b) => (num(b.city_days_aqi_above_100_pct) ?? 0) - (num(a.city_days_aqi_above_100_pct) ?? 0));
 
   return (
-    <DashShell entry={entry} onBack={onBack} code="BN-DASH-03" kicker="Environment · Air quality"
-      title={<>How often is the air <em>unsafe</em>?</>}
-      lead="Daily air quality index (AQI) readings from CPCB's national bulletin, pooled by district: how many days fell in each category from good to severe, which districts breathe the worst air, and whether it is getting better."
-      caveat={<>Only districts with a CPCB-monitored city appear (25 of 36); the reading describes that city, not the whole district. Monitors were added over the years, so early years cover fewer places. {years[years.length - 1]} is a part year.</>}>
+    <DashShell entry={entry} onBack={onBack} code="BN-DASH-03"
+      title="Air quality">
       <Controls>
         <Control label="Measure"><Select label="Measure" value={mid} onChange={setM} options={MEASURES.map((x) => ({ value: x.id, label: x.short }))} /></Control>
         <Control label="Year"><YearSlider value={year} years={years} onChange={setYear} format={(y) => (y === 2026 ? "2026 (part)" : String(y))} /></Control>
@@ -63,30 +61,28 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
       </Controls>
 
       <Stats>
-        <Stat label={`${year} · districts monitored`} value={yr.length} unit={`of 36`} sub={`${sum(yr.map((r) => num(r.city_days_reported))).toLocaleString("en-IN")} city-days reported`} />
-        <Stat label={`${name ?? "All districts"} · AQI above 100`} value={fmt(share100(year), 1)} unit="% of days" sub="moderate, poor, very poor or severe" />
-        <Stat label="Worst air" value={sorted[0]?.district ?? "—"} sub={sorted[0] ? `${fmt(num(sorted[0].city_days_aqi_above_100_pct), 1)}% of days above 100 (${sorted[0].cities})` : undefined} />
-        <Stat label="Cleanest air" value={sorted[sorted.length - 1]?.district ?? "—"} sub={sorted.length ? `${fmt(num(sorted[sorted.length - 1].city_days_aqi_above_100_pct), 1)}% of days above 100` : undefined} />
+        <Stat label={`${year} · districts monitored`} value={yr.length} unit={`of 36`} />
+        <Stat label={`${name ?? "All districts"} · AQI above 100`} value={fmt(share100(year), 1)} unit="% of days" />
+        <Stat label="Worst air" value={sorted[0]?.district ?? "—"} />
+        <Stat label="Cleanest air" value={sorted[sorted.length - 1]?.district ?? "—"} />
       </Stats>
 
       <Grid>
-        <Panel span={7} title={`${m.short}, ${year}`} code="MAP" note={m.help} source={<SourceLine entry={entry} extra={`${year}`} />}>
+        <Panel span={7} title={`${m.short}, ${year}`}>
           <DistrictMap values={values} label={`${m.short} by district, ${year}`} selected={district} onSelect={setDistrict} format={f}
             scale={{ kind: "warm", breaks: "quantile", decimals: m.decimals, unit: m.unit }} />
         </Panel>
-        <Panel span={5} title={`Ranking, ${year}`} code="RANK" note="Worst first. Hatched districts on the map have no monitor.">
+        <Panel span={5} title={`Ranking, ${year}`}>
           <Rank label={`Districts ranked by ${m.short}`} rows={yr.map((r) => ({ key: r.lgd_district_code, name: r.district, value: num(r[m.id]) }))} format={f} selected={district} onSelect={setDistrict} limit={15} />
         </Panel>
 
-        <Panel span={7} title={`Days by AQI category, ${name ?? "all monitored districts"}`} code="CATEGORY"
-          note="Every reported city-day sorted into CPCB's six AQI categories. Click a bar to show that year."
-          right={<Segmented label="Bar shape" value={shape} onChange={setShape} options={[{ value: "share", label: "Share" }, { value: "days", label: "Days" }]} />}
-          source={<SourceLine entry={entry} />}>
+        <Panel span={7} title={`Days by AQI category, ${name ?? "all monitored districts"}`}
+          right={<Segmented label="Bar shape" value={shape} onChange={setShape} options={[{ value: "share", label: "Share" }, { value: "days", label: "Days" }]} />}>
           <Bars label="City-days by AQI category per year" x={years} highlight={year} onPick={(y) => setYear(+y)} height={260} unit={shape === "share" ? "%" : "days"} decimals={shape === "share" ? 1 : 0}
             xFormat={(y) => (y === 2026 ? "2026*" : String(y))}
             stacks={CATS.map((c) => ({ label: c.label, color: c.color, values: years.map((y) => { const d = catDays(y, c.id); const rep = reported(y); return shape === "share" ? (rep ? (d / rep) * 100 : null) : d; }) }))} />
         </Panel>
-        <Panel span={5} title="Share of days above AQI 100" code="TREND" note={name ? `${name} against all monitored districts pooled.` : "All monitored districts pooled. Select a district to compare."} source={<SourceLine entry={entry} />}>
+        <Panel span={5} title="Share of days above AQI 100">
           <LineChart label="Share of days with AQI above 100 per year" x={years} highlight={year} unit="%" decimals={1} yMin={0} height={260}
             xFormat={(y) => (y === 2026 ? "2026*" : String(y))}
             series={[
@@ -95,7 +91,7 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
             ]} />
         </Panel>
 
-        <Panel span={12} title={`Every monitored district, ${year}`} code="TABLE" note="Cities pooled into their district. Shares are of the days each city reported.">
+        <Panel span={12} title={`Every monitored district, ${year}`}>
           <div className="dk-table-wrap">
             <table className="dk-table">
               <thead><tr><th>District</th><th>Cities</th><th className="r">Days reported</th>{CATS.map((c) => <th key={c.id} className="r">{c.label.split(" (")[0]}</th>)}<th className="r">Above 100</th><th className="r">Avg AQI</th><th className="r">Worst</th></tr></thead>

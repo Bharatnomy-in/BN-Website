@@ -91,8 +91,8 @@ export const parseOneOf = <T extends string>(xs: readonly T[]) => (s: string) =>
 const LENS_KEY: Record<string, string> = { Climate: "clm", Energy: "eng", Environment: "mac", "Water & sanitation": "eqt" };
 export const lensOf = (theme: string) => LENS_KEY[theme] ?? "eqt";
 
-export function DashShell({ entry, also = [], code, kicker, title, lead, caveat, onBack, children, atlasQuery }: {
-  entry: Entry; also?: Entry[]; code: string; kicker: string; title: ReactNode; lead: ReactNode; caveat?: ReactNode;
+export function DashShell({ entry, also = [], code, title, onBack, children, atlasQuery }: {
+  entry: Entry; also?: Entry[]; code: string; title: string;
   onBack: () => void; children: ReactNode; atlasQuery?: Record<string, string | number | undefined>;
 }) {
   const mapEntry = [entry, ...also].find((e) => e.atlas);
@@ -101,31 +101,19 @@ export function DashShell({ entry, also = [], code, kicker, title, lead, caveat,
       <div className="dk-sheet">
         <nav className="dk-context" aria-label="Where you are">
           <p className="dk-crumbs label">
-            <a href={u("/datasets")}>Datasets</a><span aria-hidden="true">/</span>
-            <a href={datasetUrl(entry.slug)}>{entry.title}</a><span aria-hidden="true">/</span>
-            <span>Dashboard</span>
-            <span aria-hidden="true">·</span>
-            <button type="button" onClick={onBack}>All dashboards</button>
+            <button type="button" onClick={onBack}>Dashboards</button><span aria-hidden="true">/</span>
+            <span>{code}</span>
           </p>
           <div className="dk-actions">
+            <a className="btn btn--small" href={datasetUrl(entry.slug)}><span>Dataset</span><span className="btn-arrow" aria-hidden="true">→</span></a>
             {mapEntry ? (
               <a className="btn btn--small" href={atlasUrl(mapEntry.slug, mapEntry.slug === entry.slug ? atlasQuery : {})}>
-                <span>View on map</span><span className="btn-arrow" aria-hidden="true">→</span>
+                <span>Map</span><span className="btn-arrow" aria-hidden="true">→</span>
               </a>
             ) : null}
-            <a className="btn btn--small" href={csvUrl(entry)} download><span>Download CSV</span><span className="btn-arrow" aria-hidden="true">↓</span></a>
-            <a className="btn btn--small" href={datasetUrl(entry.slug)}><span>Dataset page</span><span className="btn-arrow" aria-hidden="true">→</span></a>
           </div>
         </nav>
-        <header className="dk-head">
-          <div>
-            <p className="label soft">{code} · {kicker}</p>
-            <h1>{title}</h1>
-            <p className="dk-lead">{lead}</p>
-          </div>
-          {caveat ? <aside className="dk-caveat"><span className="label">Read this first</span>{caveat}</aside> : null}
-        </header>
-        <div className="dk-band" aria-hidden="true" />
+        <header className="dk-head"><h1>{title}</h1></header>
         {children}
       </div>
     </div>
@@ -167,37 +155,32 @@ export function YearSlider({ value, years, onChange, label = "Year", format = St
 }
 
 export function Stats({ children }: { children: ReactNode }) { return <div className="dk-stats">{children}</div>; }
-export function Stat({ label, value, unit, sub }: { label: string; value: ReactNode; unit?: string; sub?: ReactNode }) {
+export function Stat({ label, value, unit }: { label: string; value: ReactNode; unit?: string }) {
   return (
     <div className="dk-stat">
       <p className="label soft">{label}</p>
       <p className="v num">{value}{unit ? <small>{unit}</small> : null}</p>
-      {sub ? <p className="sub">{sub}</p> : null}
     </div>
   );
 }
 
 export function Grid({ children }: { children: ReactNode }) { return <div className="dk-grid">{children}</div>; }
-export function Panel({ code, title, note, source, span = 6, right, children }: {
-  code?: string; title: string; note?: ReactNode; source?: ReactNode; span?: 4 | 5 | 6 | 7 | 8 | 12; right?: ReactNode; children: ReactNode;
+export function Panel({ title, span = 6, right, children }: {
+  title: string; span?: 4 | 5 | 6 | 7 | 8 | 12; right?: ReactNode; children: ReactNode;
 }) {
   return (
     <figure className="dk-panel" data-span={span}>
       <div className="dk-panel-head">
         <h3>{title}</h3>
-        {right ?? (code ? <span className="label soft">{code}</span> : null)}
+        {right}
       </div>
-      <div className="dk-panel-body">
-        {note ? <p className="dk-panel-note">{note}</p> : null}
-        {children}
-      </div>
-      {source ? <figcaption className="dk-source label">{source}</figcaption> : null}
+      <div className="dk-panel-body">{children}</div>
     </figure>
   );
 }
 export function Loading({ what }: { what: string }) { return <div className="dk-state"><p className="label">Loading {what}…</p></div>; }
 export function Failed({ message }: { message: string }) {
-  return <div className="dk-state"><div><p className="label">The data could not load</p><p className="soft">{message}</p><p><a href={u("/datasets")}>The files are still on the Datasets page.</a></p></div></div>;
+  return <div className="dk-state"><div><p className="label">Could not load data</p><p className="soft">{message}</p></div></div>;
 }
 
 // ------------------------------------------------------------------ tooltip
@@ -427,11 +410,6 @@ export function Rank({ rows, format, selected, onSelect, limit, label }: {
       {limit && sorted.length > limit ? <p style={{ marginTop: 8 }}><button type="button" className="btn btn--small" onClick={() => setAll((a) => !a)}>{all ? `Top ${limit} only` : `All ${sorted.length}`}</button></p> : null}
     </div>
   );
-}
-
-const short = (t: string) => (t.length <= 110 ? t : `${t.slice(0, t.lastIndexOf(",", 110) > 40 ? t.lastIndexOf(",", 110) : 110)}…`);
-export function SourceLine({ entry, extra }: { entry: Entry; extra?: string }) {
-  return <>SOURCE: {short(entry.source).toUpperCase()}{extra ? ` · ${extra}` : ""} · <a href={datasetUrl(entry.slug)}>DATASET</a>{entry.atlas ? <> · <a href={atlasUrl(entry.slug)}>ATLAS</a></> : null}</>;
 }
 
 // ------------------------------------------------------------------- numbers

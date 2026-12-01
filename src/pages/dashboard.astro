@@ -2,8 +2,6 @@
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import Home from '../dashboard/home';
-import '../styles/climate-dashboard.css';
-import 'maplibre-gl/dist/maplibre-gl.css';
 import fs from 'node:fs';
 import path from 'node:path';
 import '@fontsource/big-shoulders-display/700';
@@ -18,7 +16,7 @@ const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.s
 const statsPath = path.join(process.cwd(), 'public', 'data', 'stats.json');
 const pageStats = JSON.parse(fs.readFileSync(statsPath, 'utf8'));
 const pageTitle = 'Dashboards';
-const pageDescription = 'Dashboards for Bharatnomy datasets: temperature, rainfall, air quality, power stations, electricity supply, household energy access and solar potential in Maharashtra.';
+const pageDescription = 'Bharatnomy dashboards.';
 const catalog = pageStats.catalog;
 ---
 <!doctype html>
@@ -38,7 +36,7 @@ const catalog = pageStats.catalog;
     <Navbar code="BN-DASH" />
     <main id="main">
       <Home client:only="react" catalog={catalog} />
-      <noscript><p style="padding: 40px var(--gutter)">The dashboards need JavaScript. Every dataset behind them can be read and downloaded on the <a href={u('/datasets')}>Datasets page</a>.</p></noscript>
+      <noscript><p style="padding: 40px var(--gutter)"><a href={u('/datasets')}>Datasets</a></p></noscript>
     </main>
     <Footer stats={pageStats} />
   </body>

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import {
   DashShell, Controls, Control, Select, Segmented, Stats, Stat, Grid, Panel, DistrictMap, Rank, StackRows,
-  Loading, Failed, SourceLine, useJSON, dataUrl, useParam, parseOneOf, fmt, signed, num, mean,
+  Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, signed, num, mean,
 } from "./kit";
 import type { DashProps } from "./home";
 import type { Entry, ScaleKind } from "./kit";
@@ -67,10 +67,8 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
   });
 
   return (
-    <DashShell entry={entry} onBack={onBack} code="BN-DASH-06" kicker="Energy · Household energy access"
-      title={<>Who had <em>clean energy</em> at home?</>}
-      lead="How households in each Maharashtra district lit their homes and what they cooked with, from the Census 2011 houselisting tables: the grid's reach, the kerosene lamp, and the divide between LPG kitchens and firewood smoke, for all, rural and urban homes."
-      caveat={<>Census 2011 is the last count with district figures for every household. Much has changed since (Saubhagya electrification, Ujjwala LPG), so read this as the baseline. Averages here are of district shares, not weighted by households.</>}
+    <DashShell entry={entry} onBack={onBack} code="BN-DASH-06"
+      title="Household energy access"
       atlasQuery={{ metric: res === "Total" && ["lighting_electricity_pct", "lighting_kerosene_pct", "lighting_solar_energy_pct", "cooking_fuel_lpg_png_pct", "cooking_fuel_fire_wood_pct", "cooking_fuel_kerosene_pct"].includes(ind) ? ind : undefined, district: district ?? undefined }}>
       <Controls>
         <Control label="Indicator"><Select label="Indicator" value={ind} onChange={setInd} options={IND.map((x) => ({ value: x.id, label: x.label, group: x.group }))} /></Control>
@@ -79,35 +77,34 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
       </Controls>
 
       <Stats>
-        <Stat label={`${res === "Total" ? "All" : res} homes · lit by electricity`} value={fmt(avg("lighting_electricity_pct"), 1)} unit="%" sub={`district average; kerosene ${fmt(avg("lighting_kerosene_pct"), 1)}%`} />
-        <Stat label="Cook with LPG / PNG" value={fmt(avg("cooking_fuel_lpg_png_pct"), 1)} unit="%" sub={`firewood ${fmt(avg("cooking_fuel_fire_wood_pct"), 1)}%`} />
-        <Stat label="Solid fuel ahead of LPG" value={moreSolid} unit={`of ${cur.length} districts`} sub="more homes cooking on wood, crop residue, dung or coal than on gas" />
-        <Stat label="Rural–urban gap, LPG" value={fmt((avg("cooking_fuel_lpg_png_pct", "Urban") ?? 0) - (avg("cooking_fuel_lpg_png_pct", "Rural") ?? 0), 0)} unit="points" sub={`urban ${fmt(avg("cooking_fuel_lpg_png_pct", "Urban"), 0)}% against rural ${fmt(avg("cooking_fuel_lpg_png_pct", "Rural"), 0)}%`} />
+        <Stat label={`${res === "Total" ? "All" : res} homes · lit by electricity`} value={fmt(avg("lighting_electricity_pct"), 1)} unit="%" />
+        <Stat label="Cook with LPG / PNG" value={fmt(avg("cooking_fuel_lpg_png_pct"), 1)} unit="%" />
+        <Stat label="Solid fuel ahead of LPG" value={moreSolid} unit={`of ${cur.length} districts`} />
+        <Stat label="Rural–urban gap, LPG" value={fmt((avg("cooking_fuel_lpg_png_pct", "Urban") ?? 0) - (avg("cooking_fuel_lpg_png_pct", "Rural") ?? 0), 0)} unit="points" />
       </Stats>
 
       <Grid>
-        <Panel span={7} title={`${m.label} (${m.group.toLowerCase()}), ${res === "Total" ? "all" : res.toLowerCase()} homes`} code="MAP"
-          note="Share of households, Census 2011, on 2011 district boundaries." source={<SourceLine entry={entry} extra="2011" />}>
+        <Panel span={7} title={`${m.label} (${m.group.toLowerCase()}), ${res === "Total" ? "all" : res.toLowerCase()} homes`}>
           <DistrictMap values={values} label={`Households: ${m.label}, by district`} selected={district} onSelect={setDistrict} format={f}
             scale={{ kind: (m.good ? "forest" : "dry") as ScaleKind, breaks: "quantile", decimals: 1, unit: "%" }} />
         </Panel>
-        <Panel span={5} title="Ranking" code="RANK" note="Highest share first.">
+        <Panel span={5} title="Ranking">
           <Rank label={`Districts ranked by ${m.label}`} rows={cur.map((r) => ({ key: r.lgd_district_code, name: r.district, value: num(r[m.id]) }))} format={f} selected={district} onSelect={setDistrict} limit={15} />
         </Panel>
 
-        <Panel span={6} title="How homes were lit" code="LIGHT" note="Main source of lighting, every district, most electrified first." source={<SourceLine entry={entry} />}>
+        <Panel span={6} title="How homes were lit">
           <StackRows label="Lighting mix by district" parts={LIGHT} selected={district} onSelect={setDistrict}
             rows={byLight.map((r) => ({ key: r.lgd_district_code, name: r.district, values: Object.fromEntries(LIGHT.map((p) => [p.id, num(r[p.id])])) }))} />
         </Panel>
-        <Panel span={6} title="What homes cooked with" code="COOK" note="Main cooking fuel, every district, most LPG first. Browns are solid fuels." source={<SourceLine entry={entry} />}>
+        <Panel span={6} title="What homes cooked with">
           <StackRows label="Cooking fuel mix by district" parts={COOK} selected={district} onSelect={setDistrict}
             rows={byCook.map((r) => ({ key: r.lgd_district_code, name: r.district, values: Object.fromEntries(COOK.map((p) => [p.id, num(r[p.id])])) }))} />
         </Panel>
 
-        <Panel span={6} title={`Urban minus rural: ${m.label}`} code="GAP" note="Percentage points. A long bar means town and village homes lived very differently.">
+        <Panel span={6} title={`Urban minus rural: ${m.label}`}>
           <Rank label={`Urban–rural gap in ${m.label}`} rows={gap} format={(v) => (v == null ? "no data" : `${signed(v, 1)} pts`)} selected={district} onSelect={setDistrict} limit={12} />
         </Panel>
-        <Panel span={6} title={sel ? `${sel.district}: all, rural and urban` : "District profile"} code="PROFILE" note={sel ? undefined : "Select a district to compare its rural and urban homes."}>
+        <Panel span={6} title={sel ? `${sel.district}: all, rural and urban` : "District profile"}>
           {sel ? (
             <div className="dk-table-wrap" style={{ maxHeight: "none" }}>
               <table className="dk-table">
