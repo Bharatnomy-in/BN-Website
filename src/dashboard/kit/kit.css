@@ -271,3 +271,4 @@ body.dashboard-page {
 .dk-card--more { --lens: var(--ink); --lens-ink: var(--paper); text-decoration: none; color: var(--ink); background: transparent; border-style: dashed; }
 .dk-card--more .line { line-height: 1.6; }
 .dk-heat .cell { min-height: 20px; }
+.dk-facts--wide { grid-template-columns: repeat(4, 1fr); margin-top: var(--s-6); }

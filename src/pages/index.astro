@@ -1140,8 +1140,8 @@ const censusSlots: Record<string, string> = {
     `<p class="census-line" data-sc-cue="${atA(nA - 1)} 1 0.03 0.005">By ${F.aqi.lastYear}, <strong>${F.aqi.monitoredLast}</strong>. That year, the average monitored district had AQI above 100 on <strong>${F.aqi.lastAvg}%</strong> of its days.</p>`,
   ].join(''),
   common: [`<p class="census-close" data-sc-cue="0.9 1 0.03 0.005">Every line of shading is a number you can download.</p>`].join(''),
-  'src-temperature': `SOURCE: IMD GRIDDED TEMPERATURE, ${s.temp_first_year}–${s.temp_last_year} · <a href="${u('/datasets/temperature')}">DATASET</a> · <a href="${u('/atlas?dataset=temperature&metric=days_tmax_above_p90&view=decade')}">ATLAS</a>`,
-  'src-rainfall': `SOURCE: IMD GRIDDED RAINFALL, ${s.rain_first_year}–${s.rain_last_year} · <a href="${u('/datasets/rainfall')}">DATASET</a> · <a href="${u('/atlas?dataset=rainfall&metric=rainfall_jun_sep_departure_pct&view=decade')}">ATLAS</a>`,
+  'src-temperature': `SOURCE: IMD GRIDDED TEMPERATURE, ${s.temp_first_year}–${s.temp_last_year} · <a href="${u('/datasets/temperature')}">DATASET</a> · <a href="${u('/dashboard?d=temperature&metric=days_tmax_above_p90')}">DASHBOARD</a>`,
+  'src-rainfall': `SOURCE: IMD GRIDDED RAINFALL, ${s.rain_first_year}–${s.rain_last_year} · <a href="${u('/datasets/rainfall')}">DATASET</a> · <a href="${u('/dashboard?d=rainfall&metric=rainfall_jun_sep_departure_pct')}">DASHBOARD</a>`,
   'src-aqi': `SOURCE: CPCB DAILY AQI BULLETINS, ${F.aqi.firstYear}–${F.aqi.lastYear}, POOLED BY DISTRICT (MUMBAI IN BOTH MUMBAI DISTRICTS, PALGHAR IN THANE) · <a href="${DATA_REPO}/tree/${AQI_REF}/${AQI_PATH}">DATA</a>`,
 };
 
@@ -1193,8 +1193,7 @@ const censusSlots: Record<string, string> = {
         <p class="soft">We combine economics, finance, law, and policy into a single research method. Every claim we publish will carry a citation, and every dataset will be open.</p>
         <p class="title-actions">
           <Fragment set:html={button("Browse the datasets", {href:u("/datasets"), primary:true})} />
-          <Fragment set:html={button("Open the dashboards", {href:u("/dashboard")})} />
-          <Fragment set:html={button("Open the Atlas", {href:u("/atlas")})} />
+          <Fragment set:html={button("Open the dashboards", {href:u("/dashboard"), primary:true})} />
         </p>
       </div>
     </div>
@@ -3444,6 +3443,9 @@ body.home ::selection { background: var(--accent-wash); color: inherit; }
 body.home :focus-visible { border-radius: 0; outline-offset: 2px; }
 body.home .btn { color: var(--ink); }
 body.home .btn--primary { color: var(--paper); }
+/* hero actions are ink, not the site's blue action colour */
+html body .title-actions .btn--primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+html body .title-actions .btn--primary:hover { background: var(--ink); border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
 
 .ch { position: relative; }
 /* colour pass: chapters sit on lens-tinted paper, grid still showing */

@@ -367,6 +367,20 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
           </div>
           <p class="soft small" data-classes-note hidden>Diverging measures are always symmetric around zero.</p>
         </fieldset>
+
+        <fieldset class="ctl" data-layer-set>
+          <legend class="label">Layer on top</legend>
+          <select class="layer-pick" data-layer aria-label="Dataset to layer on top of the map">
+            <option value="">None</option>
+            <option value="plants">Power plants (dots)</option>
+            {DATASETS.filter((d) => !d.points).map((d) => (
+              <optgroup label={d.tab}>
+                {METRICS.filter((m) => m.dataset === d.slug && m.breaks !== 'categorical').map((m) => <option value={`${d.slug}.${m.id}`}>{m.short}</option>)}
+              </optgroup>
+            ))}
+          </select>
+          <div class="layer-key" data-layer-key hidden></div>
+        </fieldset>
       </aside>
       <button type="button" class="panel-tab panel-tab--l" data-panel-toggle="l" aria-controls="atlas-controls" aria-expanded="true" aria-label="Hide the controls panel" title="Hide the controls panel"><span aria-hidden="true">‹</span></button>
 
@@ -400,6 +414,10 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
                 <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="2.5" x2="10" y2="17.5" stroke="currentColor" stroke-width="1.5"/></svg>
                 <span data-split-label>Compare with another map</span>
               </button>
+              <a class="atlas-compare atlas-dash" data-dash-link href="#" hidden title="Open this dataset's dashboard, with the same measure, year and district">
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 14V10M9 14V6.5M12.5 14v-5M16 14V8" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span>Dashboard</span>
+              </a>
             </div>
             <div class="atlas-mapwrap">
               <div class="atlas-map" data-map tabindex="-1"></div>
@@ -409,6 +427,8 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
               <figure class="legend atlas-legend" data-legend></figure>
             </div>
           </div>
+          <!-- drag to resize the two maps (compare view) -->
+          <div class="split-handle" data-split-handle role="separator" aria-orientation="vertical" aria-label="Drag to resize the two maps; double-click to reset" tabindex="0" hidden><span aria-hidden="true"></span></div>
           <!-- second map, shown when comparing -->
           <div class="atlas-mapcol atlas-mapcol--b" data-cmp-col hidden>
             <div class="atlas-maphead atlas-maphead--b">
@@ -421,6 +441,10 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
                 </select>
                 <select id="cmp-metric" data-cmp-metric aria-label="Measure on the second map" hidden></select>
                 <span class="label atlas-period" data-map-period-b></span>
+                <button type="button" class="cmp-lock" data-sync-toggle aria-pressed="true" title="Maps move together. Click to move them separately.">
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7 13l6-6M5.5 9.5 3.8 11.2a2.5 2.5 0 0 0 3.5 3.5L9 13M11 7l1.7-1.7a2.5 2.5 0 0 1 3.5 3.5L14.5 10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                  <span class="visually-hidden">Link the two maps</span>
+                </button>
                 <button type="button" class="cmp-close" data-split-close aria-label="Close the second map" title="Close the second map">×</button>
               </div>
               <p class="visually-hidden" data-cmp-note hidden>Map B shows the same year as map A, or its nearest year with data. Both maps pan and zoom together.</p>
@@ -454,6 +478,16 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
         <button type="button" class="tool" data-png aria-label="Save map as PNG" title="Save map as PNG">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9 M6 8.5l4 4 4-4 M4 16h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
+        <button type="button" class="tool" data-share aria-label="Copy a link to this view" title="Copy a link to this view">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M8 12l4-4M6.5 9.5 4.8 11.2a2.5 2.5 0 0 0 3.5 3.5L10 13M10 7l1.7-1.7a2.5 2.5 0 0 1 3.5 3.5L13.5 10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <button type="button" class="tool" data-fullscreen aria-pressed="false" aria-label="Full screen" title="Full screen">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <button type="button" class="tool" data-guide-open aria-label="How to use the Atlas" title="How to use the Atlas">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.8 8a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.5V12.5M10 14.6v.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <span class="tool-toast label" data-toast hidden></span>
       </div>
 
       <!-- ======================================= year ruler: slim bar along the bottom -->
@@ -481,6 +515,24 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
       <button type="button" class="panel-tab panel-tab--r" data-panel-toggle="r" aria-controls="atlas-side" aria-expanded="true" aria-label="Hide the district panel" title="Hide the district panel"><span aria-hidden="true">›</span></button>
 
       <div class="atlas-pane atlas-pane-table" data-pane="table"><div class="table-wrap" data-table-m></div></div>
+    </div>
+
+    <!-- first-visit guide: skippable, remembered in localStorage -->
+    <div class="guide" data-guide hidden>
+      <div class="guide-ring" data-guide-ring></div>
+      <section class="guide-card" data-guide-card role="dialog" aria-modal="true" aria-labelledby="guide-h">
+        <p class="label guide-step" data-guide-step></p>
+        <h2 class="display guide-title" id="guide-h" data-guide-title></h2>
+        <p class="guide-body" data-guide-body></p>
+        <div class="guide-dots" data-guide-dots aria-hidden="true"></div>
+        <div class="guide-actions">
+          <button type="button" class="guide-skip label" data-guide-skip>Skip the guide</button>
+          <span class="guide-nav">
+            <button type="button" class="btn" data-guide-back><span>Back</span></button>
+            <button type="button" class="btn btn--primary" data-guide-next><span data-guide-next-label>Next</span><span class="btn-arrow" aria-hidden="true">→</span></button>
+          </span>
+        </div>
+      </section>
     </div>
 
     <nav class="atlas-tabs" aria-label="Atlas sections" role="tablist">
@@ -565,6 +617,9 @@ function fromURL(lastYearOf, districts) {
         s.classes = 'equal';
     s.sketch = q.get('sketch') === '1';
     s.table = q.get('table') === '1';
+    // layer on top: layer=plants or layer=<dataset>.<metric>
+    const lay = q.get('layer');
+    s.layer = lay === 'plants' || (lay && metricById(lay.split('.')[1])?.dataset === lay.split('.')[0]) ? lay : null;
     // second map: cmp=<dataset>.<metric>
     const [cd, cm] = (q.get('cmp') ?? '').split('.');
     if (datasets.some((d) => d.slug === cd))
@@ -596,6 +651,8 @@ function toURL(s) {
         q.set('table', '1');
     if (s.cmp)
         q.set('cmp', `${s.cmp.dataset}.${s.cmp.metric}`);
+    if (s.layer)
+        q.set('layer', s.layer);
     history.replaceState(null, '', `${location.pathname}?${q}`);
 }
 
@@ -812,6 +869,13 @@ function createMap(el, districts, state, opts) {
                     'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, ['+', 2, ['*', 0.2, ['sqrt', ['get', 'mw']]]], 9, ['+', 3.5, ['*', 0.3, ['sqrt', ['get', 'mw']]]]],
                     'circle-stroke-color': INK, 'circle-stroke-width': 0.8, 'circle-opacity': 0.9,
                 } });
+            // layered dataset: one circle per district centroid, area proportional to the value
+            map.addSource('overlay', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+            map.addLayer({ id: 'overlay', type: 'circle', source: 'overlay', layout: { visibility: 'none', 'circle-sort-key': ['-', 0, ['get', 'r']] }, paint: {
+                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, ['get', 'r'], 9, ['*', 1.8, ['get', 'r']]],
+                    'circle-color': ['case', ['get', 'neg'], 'rgba(0,0,0,0)', ACCENT], 'circle-opacity': 0.4,
+                    'circle-stroke-color': ['case', ['get', 'neg'], INK, ACCENT], 'circle-stroke-width': 1.4,
+                } }, 'selected');
             map.setMinZoom(Math.max(0, map.getZoom() - 1));
             // keep the whole state in view when the box changes size, until the reader moves the map
             let touched = false;
@@ -902,6 +966,11 @@ function createMap(el, districts, state, opts) {
                     if (fc)
                         map.getSource('plants').setData(fc);
                     map.setLayoutProperty('plants', 'visibility', on ? 'visible' : 'none');
+                },
+                setOverlay(fc) {
+                    if (fc)
+                        map.getSource('overlay').setData(fc);
+                    map.setLayoutProperty('overlay', 'visibility', fc ? 'visible' : 'none');
                 },
                 resize() { map.resize(); },
                 refit,
@@ -1345,8 +1414,9 @@ async function boot() {
     // second map (side-by-side compare): created the first time it is needed
     let atlasB = null, atlasBReady = null, sB = null, shownB = null, scaleB = null, cmpRow = null;
     let syncing = false;
+    let linked = true;   // the two maps pan and zoom together unless unlinked
     const link = (from, to) => from.map.on('move', () => {
-        if (syncing || !to)
+        if (syncing || !to || !linked)
             return;
         syncing = true;
         to.map.jumpTo({ center: from.map.getCenter(), zoom: from.map.getZoom() });
@@ -1379,6 +1449,8 @@ async function boot() {
             const mB = metricById(s.cmp.metric);
             text += ` · ${mB.short.toUpperCase()} ${fmtVal(shownB[lgd] ?? null, mB, sB, scaleB?.unit ?? mB.unit).toUpperCase()}`;
         }
+        if (overlay)
+            text += ` · ○ ${overlay.m.short.toUpperCase()} ${fmtVal(overlay.vals[lgd] ?? null, overlay.m, { ...s, view: 'year' }, overlay.m.unit).toUpperCase()}`;
         tipEl.textContent = text;
         tipEl.hidden = false;
         tipEl.style.transform = `translate(${Math.round(x + 14)}px, ${Math.round(y - 30)}px)`;
@@ -1409,6 +1481,56 @@ async function boot() {
                 $(sel).insertAdjacentHTML('beforeend', plantKey(plants));
         }
     }
+    /** Layer on top: another dataset's measure as circles at district centres, or the power plants. */
+    let overlay = null;
+    async function showLayer(ticket) {
+        const key = $('[data-layer-key]');
+        overlay = null;
+        if (!s.layer) {
+            atlas.setOverlay(null);
+            key.hidden = true;
+            return;
+        }
+        if (s.layer === 'plants') {
+            if (!plants) {
+                try { plants = await loadPlants(); }
+                catch (err) { console.error(err); return; }
+                if (ticket !== pending)
+                    return;
+            }
+            atlas.setOverlay(null);
+            atlas.setPlants(plants, true);
+            key.hidden = false;
+            key.innerHTML = `<p class="label soft">Dot area = capacity · colour = fuel · ${plants.features.length} plants (WRI 2021)</p>`;
+            if (!dsOf(s.dataset)?.points)
+                $('[data-legend]').insertAdjacentHTML('beforeend', plantKey(plants));
+            return;
+        }
+        const [ds, id] = s.layer.split('.');
+        const lm = metricById(id);
+        const lf = await loadMetric(ds, id);
+        if (ticket !== pending)
+            return;
+        const yi = lf.years.length === 1 ? 0 : lf.years.reduce((b, y, i) => (Math.abs(y - s.year) < Math.abs(lf.years[b] - s.year) ? i : b), lf.years.length - 1);
+        const vals = Object.fromEntries(Object.entries(lf.values).map(([k, v]) => [k, v[yi]]));
+        const nums = Object.values(vals).filter((v) => typeof v === 'number');
+        const mx = Math.max(...nums.map(Math.abs)) || 1;
+        const R = 13, rOf = (v) => 2 + R * Math.sqrt(Math.abs(v) / mx);
+        atlas.setOverlay({ type: 'FeatureCollection', features: Object.entries(vals).filter(([k, v]) => typeof v === 'number' && centroids[k]).map(([k, v]) => ({
+                type: 'Feature', geometry: { type: 'Point', coordinates: centroids[k] }, properties: { r: rOf(v), neg: v < 0, lgd: k },
+            })) });
+        const when = yearText(ds, lf.years[yi]);
+        overlay = { m: lm, vals, when };
+        const ys = { ...s, view: 'year' };
+        const refs = [mx, mx / 4].map((v) => ({ v, r: rOf(v) }));
+        const top = Object.entries(vals).filter(([, v]) => typeof v === 'number').sort((a, b) => b[1] - a[1])[0];
+        key.hidden = false;
+        key.innerHTML = `<p class="label">${esc(lm.short)} · ${esc(when)}</p>
+          <svg viewBox="0 0 120 ${2 * refs[0].r + 6}" width="120" height="${2 * refs[0].r + 6}" aria-hidden="true">${refs.map((c) => `<circle cx="${refs[0].r + 2}" cy="${2 * refs[0].r + 4 - c.r}" r="${c.r}" fill="rgba(35,70,199,.25)" stroke="${ACCENT}" stroke-width="1.2"/>`).join('')}
+          ${refs.map((c) => `<text x="${2 * refs[0].r + 10}" y="${2 * refs[0].r + 8 - 2 * c.r}" font-size="9" font-family="Geist Mono, monospace" fill="currentColor">${esc(fmtVal(c.v, lm, ys, lm.unit))}</text>`).join('')}</svg>
+          <p class="soft small">Circle area shows ${esc(lm.label.toLowerCase())}${nums.some((v) => v < 0) ? '; hollow circles are negative' : ''}. Largest: ${esc(names[top?.[0]] ?? '')}.</p>
+          ${ds !== s.dataset ? `<p class="small"><a href="${u(`/datasets/${ds}`)}">About this dataset</a></p>` : ''}`;
+    }
     /** The plants in one district, largest first, for its panel. */
     function plantList(lgd) {
         if (!plants || !dsOf(s.dataset)?.points)
@@ -1422,6 +1544,9 @@ async function boot() {
     }
     /* ---------------------------------------------------------- controls ---- */
     function syncControls() {
+        const lp = $('[data-layer]');
+        lp.value = s.layer ?? '';
+        lp.querySelectorAll('optgroup').forEach((g) => { g.querySelectorAll('option').forEach((o) => { o.disabled = o.value.split('.')[0] === s.dataset && o.value.split('.')[1] === s.metric; }); });
         $$('[data-ds]').forEach((b) => { const on = b.dataset.ds === s.dataset; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
         $$('[data-metric-item]').forEach((li) => { li.hidden = li.dataset.dataset !== s.dataset; });
         $$('input[name="metric"]').forEach((i) => { i.checked = i.value === s.metric; });
@@ -1565,6 +1690,12 @@ async function boot() {
         }
         $('[data-source-b]').hidden = !s.cmp;
         await showPlants(ticket);
+        await showLayer(ticket);
+        const dl = $('[data-dash-link]');
+        const durl = dashboardURL(s);
+        dl.hidden = !durl;
+        if (durl)
+            dl.href = durl;
         if (ticket !== pending)
             return;
         if (opts.panel !== false)
@@ -1639,6 +1770,10 @@ async function boot() {
             s.classes = t.value;
             commit({ animate: true });
         }
+        if (t.matches('[data-layer]')) {
+            s.layer = t.value || null;
+            commit({});
+        }
         if (t.dataset.period) {
             const [p, k] = t.dataset.period.split('.');
             const v = Math.max(firstYear(s.dataset), Math.min(lastYear(s.dataset), Math.round(+t.value || 0)));
@@ -1652,6 +1787,40 @@ async function boot() {
     });
     // side-by-side compare: pick a dataset (and measure) for the second map
     const otherDataset = () => (s.dataset === 'rainfall' ? 'temperature' : 'rainfall');
+    // ---- split view: drag the divider to resize the maps; lock or unlock their movement
+    {
+        const handle = $('[data-split-handle]');
+        const mapsEl = $('.atlas-maps');
+        const resizeMaps = () => { atlas?.map.resize(); atlasB?.map.resize(); };
+        let dragging = false;
+        const setMid = (clientX) => {
+            const r = mapsEl.getBoundingClientRect();
+            const x = Math.min(r.width * 0.7, Math.max(r.width * 0.3, clientX - r.left));
+            root.style.setProperty('--mid', `${x}px`);
+            resizeMaps();
+        };
+        handle.addEventListener('pointerdown', (e) => { dragging = true; handle.setPointerCapture(e.pointerId); root.classList.add('is-dragging'); });
+        handle.addEventListener('pointermove', (e) => { if (dragging) setMid(e.clientX); });
+        const stop = () => { if (!dragging) return; dragging = false; root.classList.remove('is-dragging'); resizeMaps(); };
+        handle.addEventListener('pointerup', stop);
+        handle.addEventListener('pointercancel', stop);
+        handle.addEventListener('dblclick', () => { root.style.removeProperty('--mid'); setTimeout(resizeMaps, 280); });
+        handle.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            const r = mapsEl.getBoundingClientRect();
+            const cur = parseFloat(getComputedStyle(root).getPropertyValue('--mid')) || r.width / 2;
+            setMid(r.left + cur + (e.key === 'ArrowLeft' ? -40 : 40));
+        });
+        const lock = $('[data-sync-toggle]');
+        lock.addEventListener('click', () => {
+            linked = !linked;
+            lock.setAttribute('aria-pressed', String(linked));
+            lock.title = linked ? 'Maps move together. Click to move them separately.' : 'Maps move separately. Click to link them again.';
+            if (linked && atlasB) atlasB.map.jumpTo({ center: atlas.map.getCenter(), zoom: atlas.map.getZoom() });
+        });
+        new MutationObserver(() => { handle.hidden = !root.classList.contains('is-split'); if (handle.hidden) root.style.removeProperty('--mid'); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
     const setCmp = (ds, metric) => {
         s.cmp = ds ? { dataset: ds, metric: metric ?? dsOf(ds).defaultMetric } : null;
         if (s.cmp) { s.sketch = false; s.table = false; }
@@ -1816,6 +1985,88 @@ async function boot() {
     root.classList.add('is-ready');
     syncControls();
     await update({});
+
+    // ---- tools: share this view, full screen
+    const toast = (msg) => { const t = $('[data-toast]'); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, 2200); };
+    $('[data-share]').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(location.href); toast('Link copied'); }
+        catch { toast('Copy the address bar to share'); }
+    });
+    $('[data-fullscreen]').addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else root.requestFullscreen?.().catch(() => toast('Full screen is not available'));
+    });
+    document.addEventListener('fullscreenchange', () => {
+        $('[data-fullscreen]').setAttribute('aria-pressed', String(!!document.fullscreenElement));
+        root.classList.toggle('is-full', !!document.fullscreenElement);
+        setTimeout(() => { atlas?.map.resize(); atlasB?.map.resize(); }, 60);
+    });
+
+    // ---- first-visit guide
+    const GUIDE_KEY = 'bn-atlas-guide';
+    const STEPS = [
+        { t: 'The Atlas', b: 'District maps of Maharashtra, drawn from our datasets. A short tour of what you can do here. Skip it any time.' },
+        { sel: '.ds-tabs', t: 'Pick a dataset', b: 'Each tab is one dataset: temperature, rainfall, forests, fires, water, power and more.' },
+        { sel: '[data-measure-set]', t: 'Choose a measure', b: 'Most datasets hold several measures. The view below switches between one year, a decade, a period average or the change between two periods.' },
+        { sel: '[data-map]', t: 'Read the map', b: 'Hover a district for its value. Click it to open its panel: the full record, its rank, and up to three districts to compare.' },
+        { sel: '.atlas-rulerbar', t: 'Move through time', b: 'Drag along the year bar, or press play to watch the years go by.' },
+        { sel: '[data-split]', t: 'Compare two maps', b: 'Open a second map beside the first. Drag the divider to resize them; the chain button links or frees their movement.' },
+        { sel: '[data-layer-set]', t: 'Layer datasets', b: 'Put a second dataset on top as circles, or the power plants as dots, to see two things at once.' },
+        { sel: '[data-dash-link]', t: 'Go deeper', b: 'The dashboard has the charts, rankings and trends for this dataset, opened at the same measure, year and district.' },
+        { sel: '.atlas-toolbar', t: 'Tools', b: 'Sketch view, table, save as PNG, copy a link to this exact view, full screen, and this guide again.' },
+    ];
+    const g = $('[data-guide]'), card = $('[data-guide-card]'), ring = $('[data-guide-ring]');
+    let gi = 0, steps = STEPS;
+    const visible = (el) => !!el && el.offsetParent !== null && el.getBoundingClientRect().width > 0;
+    const place = () => {
+        const st = steps[gi];
+        const el = st.sel ? root.querySelector(st.sel) : null;
+        const pad = 6;
+        if (el) {
+            const r = el.getBoundingClientRect();
+            Object.assign(ring.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px` });
+            ring.classList.remove('is-center');
+            const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight;
+            let x = r.right + 18, y = r.top;
+            if (x + cw > vw - 12) x = r.left - cw - 18;
+            if (x < 12) { x = Math.min(Math.max(12, r.left), vw - cw - 12); y = r.bottom + 18 > vh - ch - 12 ? r.top - ch - 18 : r.bottom + 18; }
+            card.style.left = `${Math.round(x)}px`;
+            card.style.top = `${Math.round(Math.min(Math.max(12, y), vh - ch - 12))}px`;
+        } else {
+            ring.classList.add('is-center');
+            card.style.left = `${Math.round((innerWidth - card.offsetWidth) / 2)}px`;
+            card.style.top = `${Math.round((innerHeight - card.offsetHeight) / 2)}px`;
+        }
+    };
+    const show = () => {
+        const st = steps[gi];
+        $('[data-guide-step]').textContent = `BN-ATLAS · GUIDE · ${String(gi + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
+        $('[data-guide-title]').textContent = st.t;
+        $('[data-guide-body]').textContent = st.b;
+        $('[data-guide-dots]').innerHTML = steps.map((_, i) => `<i class="${i === gi ? 'on' : ''}"></i>`).join('');
+        $('[data-guide-back]').disabled = gi === 0;
+        $('[data-guide-next-label]').textContent = gi === steps.length - 1 ? 'Start exploring' : 'Next';
+        requestAnimationFrame(place);
+        $('[data-guide-next]').focus();
+    };
+    const close = () => { g.hidden = true; localStorage.setItem(GUIDE_KEY, 'done'); removeEventListener('resize', place); $('[data-guide-open]').focus(); };
+    const open = () => {
+        steps = STEPS.filter((st) => !st.sel || visible(root.querySelector(st.sel)));
+        gi = 0; g.hidden = false; addEventListener('resize', place); show();
+    };
+    $('[data-guide-next]').addEventListener('click', () => { if (gi < steps.length - 1) { gi++; show(); } else close(); });
+    $('[data-guide-back]').addEventListener('click', () => { if (gi > 0) { gi--; show(); } });
+    $('[data-guide-skip]').addEventListener('click', close);
+    $('[data-guide-open]').addEventListener('click', open);
+    g.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowRight') $('[data-guide-next]').click();
+        if (e.key === 'ArrowLeft') $('[data-guide-back]').click();
+    });
+    let seen = null;
+    try { seen = localStorage.getItem(GUIDE_KEY); } catch { /* private mode */ }
+    if (!seen && new URLSearchParams(location.search).get('guide') !== '0')
+        setTimeout(open, 500);
 }
 boot().catch((err) => {
     console.error(err);
@@ -2515,6 +2766,34 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .atlas.is-split .atlas-legend .mono { font-size: 0.62rem; }
 .atlas.is-split .atlas-legend .legend-title { font-size: 0.6rem; }
 .atlas-mapcol--b .atlas-period { color: var(--lens-eqt); border-color: var(--lens-eqt); }
+.split-handle { display: none; }
+/* first-visit guide */
+.guide { position: fixed; inset: 0; z-index: 200; }
+.guide[hidden] { display: none; }
+.guide-ring { position: fixed; border: 2px solid var(--accent); box-shadow: 0 0 0 100vmax rgba(22, 24, 28, 0.5); pointer-events: none; transition: left 220ms var(--ease-out, ease), top 220ms var(--ease-out, ease), width 220ms var(--ease-out, ease), height 220ms var(--ease-out, ease); }
+.guide-ring.is-center { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; border: 0; }
+.guide-card { position: fixed; width: min(360px, calc(100vw - 24px)); background: var(--paper-raised); border: var(--hair); box-shadow: 3px 3px 0 var(--ink); padding: var(--s-5); display: grid; gap: var(--s-3); color: var(--ink);
+  background-image: linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px); background-size: 20px 20px; }
+.guide-step { color: var(--ink-soft); }
+.guide-title { font-size: 2rem; line-height: 0.95; }
+.guide-body { font-size: var(--t-small); line-height: 1.5; }
+.guide-dots { display: flex; gap: 5px; }
+.guide-dots i { width: 7px; height: 7px; border: 1px solid var(--ink); }
+.guide-dots i.on { background: var(--accent); border-color: var(--accent); }
+.guide-actions { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-top: var(--s-2); }
+.guide-nav { display: flex; gap: var(--s-2); }
+.guide-nav .btn { min-height: 38px; padding: 6px 14px; }
+.guide-skip { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+.guide-skip:hover { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .guide-ring { transition: none; } }
+.tool-toast { position: absolute; right: calc(100% + 8px); bottom: 0; white-space: nowrap; background: var(--ink); color: var(--paper); padding: 6px 10px; }
+.atlas-toolbar { position: relative; }
+.layer-pick { width: 100%; min-height: 40px; border: var(--hair); border-radius: 0; background: var(--paper-raised); padding: 6px 8px; font: inherit; font-size: var(--t-small); }
+.layer-key { margin-top: var(--s-2); display: grid; gap: 4px; color: var(--ink); }
+.layer-key .small { font-size: 0.8rem; line-height: 1.4; }
+.atlas-dash { text-decoration: none; color: inherit; }
+.cmp-lock { display: inline-grid; place-items: center; width: 30px; height: 30px; border: var(--hair); background: var(--paper-raised); cursor: pointer; color: var(--ink-soft); }
+.cmp-lock[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .ctl-compare select[hidden], .ctl-compare [hidden] { display: none; }
 [data-toggle]:disabled { opacity: 0.45; cursor: not-allowed; }
 .atlas-map, .atlas-sketch, .atlas-tablewrap { position: absolute; inset: 0; }
@@ -2760,6 +3039,14 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
   .atlas.is-split .atlas-maps { display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: var(--mid) minmax(0, 1fr); gap: 0; height: 100%; transition: grid-template-columns 260ms var(--ease-out, ease); }
   .atlas.is-split .atlas-mapcol { position: relative; display: block; min-height: 0; min-width: 0; }
   .atlas.is-split .atlas-mapcol--b { border-left: 2px solid var(--ink); }
+  .atlas.is-dragging .atlas-maps { transition: none; }
+  .atlas.is-dragging { cursor: col-resize; user-select: none; }
+  .atlas-maps { position: relative; }
+  .split-handle { position: absolute; top: 0; bottom: 0; left: var(--mid); width: 18px; margin-left: -9px; z-index: 6; cursor: col-resize; display: grid; place-items: center; touch-action: none; }
+  .split-handle[hidden] { display: none; }
+  .split-handle span { width: 14px; height: 56px; border: var(--hair); background: var(--paper-raised); box-shadow: 2px 2px 0 var(--ink);
+    background-image: linear-gradient(90deg, transparent 4px, var(--ink) 4px, var(--ink) 5px, transparent 5px, transparent 8px, var(--ink) 8px, var(--ink) 9px, transparent 9px); }
+  .split-handle:hover span, .split-handle:focus-visible span, .atlas.is-dragging .split-handle span { background-color: var(--accent-wash); }
   .atlas.is-split .atlas-mapwrap { position: absolute; inset: 0; height: auto; display: block; border: 0; background: transparent; }
   .atlas.is-split .atlas-map { position: absolute; inset: 0; aspect-ratio: auto; }
   .atlas.is-split .atlas-mapcol--a .atlas-map .maplibregl-ctrl-top-right { display: none; }   /* map B's buttons drive both */

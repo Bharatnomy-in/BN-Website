@@ -91,6 +91,7 @@ export default function Home({ catalog }: { catalog: Entry[] }) {
   };
 
   const def = DASHBOARDS.find((d) => d.id === id);
+  useEffect(() => { document.body.classList.toggle("dash-open", !!def); }, [def]);
   if (def) {
     const Dash = lazyOf(def);
     const entries = catalog.filter((c) => c.dashboard === def.id).sort((a, b) => (a.slug === def.primary ? -1 : b.slug === def.primary ? 1 : 0));
@@ -157,16 +158,9 @@ function Index({ catalog, open }: { catalog: Entry[]; open: (id: string) => void
   return (
     <div className="dk">
       <div className="dk-sheet">
-        <header className="dk-index-head">
-          <div>
-            <p className="label soft">BN-DASH · Maharashtra</p>
-            <h1>Dashboards</h1>
-            <p className="dk-sub">Maps, trends and rankings built on Bharatnomy's district datasets.</p>
-          </div>
-          <dl className="dk-facts">
-            {facts.map(([v, l]) => <div key={l}><dt className="label soft">{l}</dt><dd className="num">{v}</dd></div>)}
-          </dl>
-        </header>
+        <dl className="dk-facts dk-facts--wide">
+          {facts.map(([v, l]) => <div key={l}><dt className="label soft">{l}</dt><dd className="num">{v}</dd></div>)}
+        </dl>
         <div className="dk-folio label"><span>All dashboards</span><span className="soft">{groups.map((g) => `${g} ${DASHBOARDS.filter((d) => d.theme === g).length}`).join(" · ")}</span></div>
         <div className="dk-cards">
           {DASHBOARDS.map((d) => <Card key={d.id} d={d} catalog={catalog} open={open} />)}
