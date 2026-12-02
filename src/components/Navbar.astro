@@ -1,5 +1,7 @@
 
 ---
+import '../styles/buttons.css';
+
 interface Props {
   code?: string;
   coordsText?: string;
@@ -232,7 +234,7 @@ html[data-theme="dark"] .back .back-mark { color: #DDE4F2; }
    Hard offset shadows are drawn in a soft blue instead of the (now white) ink,
    and data colours are dimmed a touch so the pale classes don't glare. */
 html[data-theme="dark"] :is(.census-map, .dsx-search, .guide-card, .dk-tip, .split-handle span, .five-stats) { box-shadow: 4px 4px 0 rgba(157, 178, 255, 0.22); }
-html[data-theme="dark"] :is(.btn:hover, .btn.is-hover, .dk-card:hover, .layer-btn:hover, .tag:hover) { box-shadow: 3px 3px 0 rgba(157, 178, 255, 0.35); }
+html[data-theme="dark"] :is(.dk-card:hover, .layer-btn:hover, .tag:hover) { box-shadow: 3px 3px 0 rgba(157, 178, 255, 0.35); }
 html[data-theme="dark"] .layer-btn[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--accent); }
 html[data-theme="dark"] :is(svg.sketch, .census-svg .census-fill, .census-svg .census-frame, .dk-map, .dk-maplegend b, .lt-sw, .atlas-map canvas, .legend-swatch, .dk-stripes) { filter: brightness(0.86) saturate(1.05); }
 html[data-theme="dark"] .census-outline .sk-line { stroke: rgba(240, 242, 243, 0.75); }
@@ -344,8 +346,6 @@ html[data-theme="dark"] .census-outline .sk-line { stroke: rgba(240, 242, 243, 0
    "html body" outranks each page's own copy of these rules. */
 :root { --brand: #3F5F8F; --brand-deep: #2E4970; --brand-ink: #F7F8F4; }
 html[data-theme="dark"] { --brand: #7C97C4; --brand-deep: #9BB2D8; --brand-ink: #111418; }
-html body .btn--primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
-html body .btn--primary:hover, html body .btn--primary.is-hover { background: var(--brand-deep); border-color: var(--brand-deep); box-shadow: 2px 2px 0 var(--ink); }
 
 .strip-nav ul {
   display: flex;

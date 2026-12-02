@@ -439,7 +439,10 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
                 <select id="cmp-ds" data-cmp-ds>
                   {DATASETS.map((d) => <option value={d.slug}>{d.tab}</option>)}
                 </select>
-                <select id="cmp-metric" data-cmp-metric aria-label="Measure on the second map" hidden></select>
+                <span class="cmp-metric" data-cmp-metric-wrap hidden>
+                  <span class="cmp-metric-face" data-cmp-metric-face aria-hidden="true"></span>
+                  <select id="cmp-metric" data-cmp-metric aria-label="Measure on the second map"></select>
+                </span>
                 <span class="label atlas-period" data-map-period-b></span>
                 <button type="button" class="cmp-lock" data-sync-toggle aria-pressed="true" title="Maps move together. Click to move them separately.">
                   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7 13l6-6M5.5 9.5 3.8 11.2a2.5 2.5 0 0 0 3.5 3.5L9 13M11 7l1.7-1.7a2.5 2.5 0 0 1 3.5 3.5L14.5 10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -1171,8 +1174,10 @@ function renderTable(el, rows, m, s, unit, colors, baselineLabel, onPick) {
     el.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => onPick(b.dataset.pick)));
 }
 /* -------------------------------------------------------- PNG export ---- */
-async function savePNG(canvas, sketchSvg, title, subtitle, legend, legendTitle, source) {
-    const W = 1600, H = 1100, out = document.createElement('canvas');
+/** Each panel: { canvas | svg, title, subtitle, legend (a scale), legendTitle }. One panel, or two side by side. */
+async function savePNG(panels, source) {
+    const split = panels.length > 1;
+    const W = 1600, H = split ? 1180 : 1100, out = document.createElement('canvas');
     out.width = W;
     out.height = H;
     const g = out.getContext('2d');
@@ -1180,75 +1185,113 @@ async function savePNG(canvas, sketchSvg, title, subtitle, legend, legendTitle, 
     g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(22,24,28,0.05)';
     g.lineWidth = 1;
-    for (let x = 0; x < W; x += 40) {
-        g.beginPath();
-        g.moveTo(x + 0.5, 0);
-        g.lineTo(x + 0.5, H);
-        g.stroke();
-    }
-    for (let y = 0; y < H; y += 40) {
-        g.beginPath();
-        g.moveTo(0, y + 0.5);
-        g.lineTo(W, y + 0.5);
-        g.stroke();
-    }
-    let img = canvas;
-    if (sketchSvg) {
-        const xml = new XMLSerializer().serializeToString(sketchSvg).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
+    for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); }
+    for (let y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
+    // crop a map canvas to what is drawn on it (the open area around the state is empty)
+    const trim = (c) => {
+        if (!c) return c;
+        const t = document.createElement('canvas');
+        t.width = c.width; t.height = c.height;
+        const tg = t.getContext('2d');
+        tg.drawImage(c, 0, 0);
+        const { data } = tg.getImageData(0, 0, t.width, t.height);
+        let x0 = t.width, y0 = t.height, x1 = -1, y1 = -1;
+        for (let y = 0; y < t.height; y += 2)
+            for (let x = 0; x < t.width; x += 2)
+                if (data[(y * t.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 < 0) return c;
+        const pad = 12, w = Math.min(t.width, x1 + pad) - Math.max(0, x0 - pad), h = Math.min(t.height, y1 + pad) - Math.max(0, y0 - pad);
+        const o = document.createElement('canvas');
+        o.width = w; o.height = h;
+        o.getContext('2d').drawImage(t, Math.max(0, x0 - pad), Math.max(0, y0 - pad), w, h, 0, 0, w, h);
+        return o;
+    };
+    const toImage = async (p) => {
+        if (!p.svg) return trim(p.canvas);
+        const xml = new XMLSerializer().serializeToString(p.svg).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
             .replace(/class="sk-line"/g, 'fill="none" stroke="#16181C" stroke-width="0.9"').replace(/class="sk-hatch"/g, 'fill="none" stroke="#16181C" stroke-width="0.55" opacity="0.4"');
         const im = new Image();
         im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
         await im.decode();
-        img = im;
-    }
-    if (img) {
-        const iw = img.width, ih = img.height;
-        const box = { x: 60, y: 170, w: 1100, h: 780 };
-        const k = Math.min(box.w / iw, box.h / ih);
+        return im;
+    };
+    const fit = (img, box) => {
+        if (!img) return;
+        const iw = img.width, ih = img.height, k = Math.min(box.w / iw, box.h / ih);
         g.drawImage(img, box.x + (box.w - iw * k) / 2, box.y + (box.h - ih * k) / 2, iw * k, ih * k);
-    }
-    g.fillStyle = '#16181C';
-    g.font = '800 64px "Big Shoulders Display", Archivo, sans-serif';
-    g.fillText(title, 60, 100);
-    g.font = '500 20px "Geist Mono", monospace';
-    g.fillStyle = '#4C535C';
-    g.fillText(subtitle.toUpperCase(), 60, 140);
-    // legend
-    let y = 220;
-    g.fillStyle = '#16181C';
-    g.font = '500 16px "Geist Mono", monospace';
-    g.fillText(legendTitle.toUpperCase(), 1200, y);
-    y += 20;
-    for (const e of legend.legend) {
-        g.fillStyle = e.color;
-        g.fillRect(1200, y, 36, 20);
-        g.strokeStyle = '#16181C';
-        g.strokeRect(1200.5, y + 0.5, 36, 20);
-        g.fillStyle = '#16181C';
-        g.font = '400 16px "Geist Mono", monospace';
-        g.fillText(e.label, 1250, y + 15);
-        y += 30;
-    }
-    g.fillStyle = '#4C535C';
-    g.font = '400 14px "Geist Mono", monospace';
-    const words = source.toUpperCase().split(' ');
-    let line = '', ly = 1010;
-    for (const w of words) {
-        if (g.measureText(line + w).width > 1480) {
-            g.fillText(line, 60, ly);
-            ly += 22;
-            line = '';
+    };
+    const wrap = (text, x, y, maxW, lh, font) => {
+        g.font = font;
+        let line = '';
+        for (const w of text.split(' ')) {
+            if (line && g.measureText(line + w).width > maxW) { g.fillText(line, x, y); y += lh; line = ''; }
+            line += w + ' ';
         }
-        line += w + ' ';
+        g.fillText(line, x, y);
+        return y + lh;
+    };
+    const legendRows = (p) => (p.legend?.legend ?? []);
+    if (!split) {
+        const p = panels[0];
+        fit(await toImage(p), { x: 60, y: 170, w: 1100, h: 780 });
+        g.fillStyle = '#16181C';
+        g.font = '800 64px "Big Shoulders Display", Archivo, sans-serif';
+        g.fillText(p.title, 60, 100);
+        g.font = '500 20px "Geist Mono", monospace';
+        g.fillStyle = '#4C535C';
+        g.fillText(p.subtitle.toUpperCase(), 60, 140);
+        let y = 220;
+        g.fillStyle = '#16181C';
+        g.font = '500 16px "Geist Mono", monospace';
+        g.fillText(p.legendTitle.toUpperCase(), 1200, y);
+        y += 20;
+        for (const e of legendRows(p)) {
+            g.fillStyle = e.color; g.fillRect(1200, y, 36, 20);
+            g.strokeStyle = '#16181C'; g.strokeRect(1200.5, y + 0.5, 36, 20);
+            g.fillStyle = '#16181C'; g.font = '400 16px "Geist Mono", monospace';
+            g.fillText(e.label, 1250, y + 15);
+            y += 30;
+        }
+    } else {
+        // two maps side by side, each with its own title and a legend under it
+        const colW = 730, gap = 20;
+        const imgs = await Promise.all(panels.map(toImage));
+        panels.forEach((p, i) => {
+            const x = 60 + i * (colW + gap);
+            if (i) { g.strokeStyle = '#16181C'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - gap / 2, 40); g.lineTo(x - gap / 2, 1040); g.stroke(); g.lineWidth = 1; }
+            g.fillStyle = '#16181C';
+            g.font = '800 22px "Geist Mono", monospace';
+            g.fillText(i ? 'B' : 'A', x, 64);
+            const ty = wrap(p.title, x + 34, 68, colW - 34, 44, '800 40px "Big Shoulders Display", Archivo, sans-serif');
+            g.fillStyle = '#4C535C';
+            g.font = '500 16px "Geist Mono", monospace';
+            g.fillText(p.subtitle.toUpperCase(), x, ty + 2);
+            fit(imgs[i], { x, y: 170, w: colW, h: 600 });
+            let y = 800;
+            g.fillStyle = '#16181C';
+            g.font = '500 14px "Geist Mono", monospace';
+            g.fillText(p.legendTitle.toUpperCase(), x, y);
+            y += 14;
+            const rows = legendRows(p), perCol = Math.ceil(rows.length / 2);
+            rows.forEach((e, j) => {
+                const lx = x + (j >= perCol ? colW / 2 : 0), ly = y + (j % perCol) * 26;
+                g.fillStyle = e.color; g.fillRect(lx, ly, 30, 18);
+                g.strokeStyle = '#16181C'; g.strokeRect(lx + 0.5, ly + 0.5, 30, 18);
+                g.fillStyle = '#16181C'; g.font = '400 14px "Geist Mono", monospace';
+                g.fillText(e.label, lx + 40, ly + 14);
+            });
+        });
     }
-    g.fillText(line, 60, ly);
+    g.fillStyle = '#4C535C';
+    wrap(source.toUpperCase(), 60, H - 90, 1300, 22, '400 14px "Geist Mono", monospace');
     g.fillStyle = '#16181C';
     g.font = '800 22px "Big Shoulders Display", sans-serif';
     g.fillText('BHARATNOMY', W - 190, H - 30);
     const blob = await new Promise((r) => out.toBlob((b) => r(b), 'image/png'));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `bharatnomy-atlas-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
+    const name = panels.map((p) => p.title).join(' vs ');
+    a.download = `bharatnomy-atlas-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120)}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -1574,11 +1617,12 @@ async function boot() {
         const split = !!s.cmp;
         $('[data-cmp-ds]').value = s.cmp?.dataset ?? '';
         const cm = $('[data-cmp-metric]');
-        cm.hidden = !split;
+        $('[data-cmp-metric-wrap]').hidden = !split;
         $('[data-cmp-note]').hidden = !split;
         if (split) {
             cm.innerHTML = metricsOf(s.cmp.dataset).map((x) => `<option value="${x.id}">${esc(x.label)}</option>`).join('');
             cm.value = s.cmp.metric;
+            $('[data-cmp-metric-face]').textContent = cm.selectedOptions[0]?.text ?? '';
         }
         $('[data-split]').setAttribute('aria-pressed', String(split));
         $('[data-split]').hidden = split;   // map B has its own close button
@@ -1911,7 +1955,14 @@ async function boot() {
     }));
     $('[data-png]').addEventListener('click', () => {
         const m = metricById(s.metric);
-        savePNG(s.sketch ? null : atlas.map.getCanvas(), s.sketch ? $('[data-sketch] svg') : null, $('[data-map-title]').textContent ?? m.label, `Maharashtra · ${$('[data-map-period]').textContent}`, scale, `${s.view === 'change' ? 'Change' : m.short}${scale.unit ? ' · ' + scale.unit : ''}`, $('[data-source]').textContent ?? '');
+        const panels = [{ canvas: s.sketch ? null : atlas.map.getCanvas(), svg: s.sketch ? $('[data-sketch] svg') : null, title: $('[data-map-title]').textContent || m.label, subtitle: `Maharashtra · ${$('[data-map-period]').textContent}`, legend: scale, legendTitle: `${s.view === 'change' ? 'Change' : m.short}${scale.unit ? ' · ' + scale.unit : ''}` }];
+        let source = $('[data-source]').textContent ?? '';
+        if (s.cmp && atlasB && scaleB) {   // compare view: save both maps side by side
+            const mB = metricById(s.cmp.metric), dotsB = !!dsOf(s.cmp.dataset)?.points;
+            panels.push({ canvas: atlasB.map.getCanvas(), title: $('[data-map-title-b]').textContent || mB.label, subtitle: `Maharashtra · ${$('[data-map-period-b]').textContent}`, legend: dotsB ? null : scaleB, legendTitle: dotsB ? '' : `${sB.view === 'change' ? 'Change' : mB.short}${scaleB.unit ? ' · ' + scaleB.unit : ''}` });
+            source += ' · ' + ($('[data-source-b]').textContent ?? '');
+        }
+        savePNG(panels, source);
     });
     // search (native datalist: keyboard friendly)
     const search = $('#district-search');
@@ -1988,7 +2039,7 @@ async function boot() {
     await update({});
 
     // ---- tools: share this view, full screen
-    const toast = (msg) => { const t = $('[data-toast]'); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, 2200); };
+    const toast = (msg) => { root.querySelector('.atlas-hint')?.setAttribute('hidden', ''); const t = $('[data-toast]'); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, 2200); };
     $('[data-share]').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(location.href); toast('Link copied'); }
         catch { toast('Copy the address bar to share'); }
@@ -2002,6 +2053,56 @@ async function boot() {
         root.classList.toggle('is-full', !!document.fullscreenElement);
         setTimeout(() => { atlas?.map.resize(); atlasB?.map.resize(); }, 60);
     });
+
+    // ---- hover hints: a small label beside every map tool (replaces the slow native tooltip)
+    const hint = document.createElement('div');
+    hint.className = 'atlas-hint label';
+    hint.setAttribute('aria-hidden', 'true');
+    hint.hidden = true;
+    root.append(hint);   // inside the atlas, so it also shows in full screen
+    const HINTED = '.tool, .maplibregl-ctrl button, .panel-tab, .atlas-play, .cmp-lock, .cmp-close, [data-split], [data-period-btn], [data-dash-link]';
+    let hinted = null;
+    const hintText = (el) => {
+        if (el.title) { el.dataset.hint = el.title; el.removeAttribute('title'); }   // keep the browser's own tooltip away
+        return el.dataset.hint || el.getAttribute('aria-label') || '';
+    };
+    const showHint = (el) => {
+        const text = hintText(el);
+        if (!text || el.disabled) return hideHint();
+        hinted = el;
+        hint.textContent = text;
+        hint.hidden = false;
+        const r = el.getBoundingClientRect(), hw = hint.offsetWidth, hh = hint.offsetHeight, gap = 8;
+        let x, y;
+        if (el.matches('.tool, .maplibregl-ctrl button, .panel-tab')) {   // vertical stacks: beside the button
+            x = r.left + r.width / 2 > innerWidth / 2 ? r.left - hw - gap : r.right + gap;
+            y = r.top + (r.height - hh) / 2;
+        } else {   // buttons in a row: under it, or above near the bottom
+            x = r.left + (r.width - hw) / 2;
+            y = r.bottom + gap + hh > innerHeight - 8 ? r.top - hh - gap : r.bottom + gap;
+        }
+        hint.style.left = `${Math.round(Math.min(Math.max(8, x), innerWidth - hw - 8))}px`;
+        hint.style.top = `${Math.round(Math.min(Math.max(8, y), innerHeight - hh - 8))}px`;
+    };
+    const hideHint = () => { hinted = null; hint.hidden = true; };
+    root.addEventListener('pointerover', (e) => {
+        if (e.pointerType === 'touch') return;
+        const el = e.target.closest(HINTED);
+        if (el && el !== hinted) showHint(el);
+    });
+    root.addEventListener('pointerout', (e) => {
+        const el = e.target.closest(HINTED);
+        if (el && !el.contains(e.relatedTarget)) hideHint();
+    });
+    // on focus only when moving with the keyboard (not when a dialog hands focus back)
+    let byKey = false;
+    addEventListener('keydown', (e) => { if (e.key === 'Tab') byKey = true; }, true);
+    addEventListener('pointerdown', () => { byKey = false; }, true);
+    root.addEventListener('focusin', (e) => { const el = e.target.closest(HINTED); if (el && byKey) showHint(el); });
+    root.addEventListener('focusout', hideHint);
+    // a click can change the label (play/pause, link/unlink, show/hide panel): refresh it
+    root.addEventListener('click', (e) => { const el = e.target.closest(HINTED); if (el && el === hinted) setTimeout(() => { if ($('[data-toast]').hidden) showHint(el); }, 0); });
+    addEventListener('scroll', hideHint, { passive: true });
 
     // ---- first-visit guide
     const STEPS = [
@@ -2607,23 +2708,7 @@ p, li { text-wrap: pretty; }
 .card-body { font-size: var(--t-small); line-height: 28px; }
 .card-body p + p { margin-top: 0; }
 
-/* ------------------------------------------------------------------ Button */
-.btn {
-  display: inline-flex; align-items: center; gap: var(--s-3);
-  min-height: 44px;
-  padding: 10px 18px;
-  font-family: var(--f-text); font-weight: 500; font-size: 1rem; line-height: 1.2;
-  color: var(--ink); background: var(--paper-raised);
-  border: var(--hair); border-radius: 0;
-  text-decoration: none; cursor: pointer;
-  transition: box-shadow 120ms linear, transform 120ms linear;
-}
-.btn-arrow { font-family: var(--f-mono); }
-.btn:hover, .btn.is-hover { box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px); text-decoration: none; }
-.btn:focus-visible, .btn.is-focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-.btn--primary { background: var(--ink); color: var(--paper); }
-.btn--primary:hover, .btn--primary.is-hover { box-shadow: 2px 2px 0 var(--accent); }
-.btn[disabled], .btn.is-disabled { color: var(--ink-soft); border-style: dashed; cursor: not-allowed; box-shadow: none; transform: none; }
+/* Button: shared, see src/styles/buttons.css */
 
 /* ------------------------------------------------------------- SketchMap */
 .sketch { width: 100%; height: auto; overflow: visible; }
@@ -2755,8 +2840,6 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .periods { display: grid; gap: var(--s-2); margin-top: var(--s-2); font-size: var(--t-small); }
 .period { display: grid; grid-template-columns: 56px 1fr auto 1fr; gap: var(--s-2); align-items: center; }
 .small { font-size: 0.82rem; }
-.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.btn[aria-pressed="true"]::after { content: "on"; font-family: var(--f-mono); font-size: 0.7rem; margin-left: auto; }
 
 /* --------------------------------------------------------------- stage */
 .atlas-stage { display: grid; gap: var(--s-3); min-width: 0; }
@@ -2782,6 +2865,13 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .split-handle { display: none; }
 /* first-visit guide */
 .guide { position: fixed; inset: 0; z-index: 200; }
+/* full screen: the atlas root is the full-screen element; without its own background the browser shows black */
+.atlas:fullscreen { background: var(--paper); height: 100dvh; max-width: none; }
+@media (max-width: 899px) { .atlas:fullscreen { overflow-y: auto; } }
+.atlas::backdrop { background: var(--paper); }
+/* hover hints on the map tools */
+.atlas-hint { position: fixed; z-index: 150; pointer-events: none; width: max-content; max-width: min(260px, calc(100vw - 16px)); white-space: normal; overflow-wrap: break-word; padding: 5px 9px; font-size: 0.68rem; line-height: 1.3; color: var(--paper); background: var(--ink); box-shadow: 2px 2px 0 var(--accent, var(--ink)); }
+.atlas-hint[hidden] { display: none; }
 .guide[hidden] { display: none; }
 .guide-ring { position: fixed; border: 2px solid var(--accent); box-shadow: 0 0 0 100vmax rgba(22, 24, 28, 0.5); pointer-events: none; transition: left 220ms var(--ease-out, ease), top 220ms var(--ease-out, ease), width 220ms var(--ease-out, ease), height 220ms var(--ease-out, ease); }
 .guide-ring.is-center { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; border: 0; }
@@ -2804,7 +2894,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .layer-pick { width: 100%; min-height: 40px; border: var(--hair); border-radius: 0; background: var(--paper-raised); padding: 6px 8px; font: inherit; font-size: var(--t-small); }
 .layer-key { margin-top: var(--s-2); display: grid; gap: 4px; color: var(--ink); }
 .layer-key .small { font-size: 0.8rem; line-height: 1.4; }
-.atlas-dash { text-decoration: none; color: inherit; }
+.atlas-dash { text-decoration: none; }
 .cmp-lock { display: inline-grid; place-items: center; width: 30px; height: 30px; border: var(--hair); background: var(--paper-raised); cursor: pointer; color: var(--ink-soft); }
 .cmp-lock[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .ctl-compare select[hidden], .ctl-compare [hidden] { display: none; }
@@ -2895,17 +2985,10 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .map-badge { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; font-family: var(--f-mono); font-size: 0.72rem; font-weight: 500; background: var(--accent); color: var(--accent-ink); align-self: center; }
 .map-badge--b { background: var(--lens-eqt); }
 .atlas.is-split .atlas-maptitle .map-badge { display: inline-grid; }
-.atlas-compare {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 12px;
-  font: 600 var(--t-small)/1.2 var(--f-text); color: var(--ink); cursor: pointer;
-  background: var(--paper-raised); border: 1.5px solid var(--ink);
-}
-.atlas-compare:hover { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+/* .atlas-compare and .tool: shared, see src/styles/buttons.css */
 .atlas-compare[hidden] { display: none; }
 .period-pick { position: relative; }
 .period-pick[hidden] { display: none; }
-.period-btn.is-on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
-.period-btn.is-on:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .period-pop {
   position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: 300px;
   display: grid; gap: 10px; padding: 12px 14px; background: var(--paper-raised); border: 1.5px solid var(--ink);
@@ -2921,26 +3004,29 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .period-range > span { padding-bottom: 7px; }
 .period-hint { margin: 0; font-size: 0.78rem; }
 .period-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.period-apply { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
-.period-apply:hover { background: var(--brand-deep); border-color: var(--brand-deep); }
+.period-apply { --c: var(--brand); --line: var(--brand); --fg: var(--brand-ink); --sw: var(--ink); --sw-ink: var(--paper); }
 .period-single { font: 500 0.8rem/1.2 var(--f-text); background: none; border: 0; padding: 4px 0; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
 .period-single[hidden] { display: none; }
-.cmp-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.cmp-pick select { font: 600 var(--t-small)/1.2 var(--f-text); color: var(--ink); background: var(--paper); border: var(--hair); padding: 5px 6px; max-width: 100%; }
+/* map B header: badge · dataset · year · link · close on one row, the measure on its own full-width row */
+.cmp-pick, .atlas.is-split .atlas-maptitle.cmp-pick { display: grid; grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto auto; align-items: center; gap: 6px 8px; }
+.cmp-pick select { font: 600 var(--t-small)/1.2 var(--f-text); color: var(--ink); background: var(--paper); border: var(--hair); padding: 5px 6px; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .cmp-pick select[hidden] { display: none; }
-#cmp-metric { max-width: 26ch; }
-.cmp-close { margin-left: auto; width: 30px; height: 30px; display: grid; place-items: center; font-size: 1.2rem; line-height: 1; background: none; border: var(--hair); color: var(--ink); cursor: pointer; }
+/* the measure: its full name wraps on a face; the real select sits invisibly on top and opens on click */
+.cmp-metric { grid-column: 1 / -1; grid-row: 2; position: relative; display: block; min-width: 0; border: var(--hair); background: var(--paper); }
+.cmp-metric[hidden] { display: none; }
+.cmp-metric-face { display: block; padding: 5px 26px 5px 7px; font: 600 var(--t-small)/1.25 var(--f-text); color: var(--ink); overflow-wrap: anywhere; }
+.cmp-metric::after { content: ''; position: absolute; right: 9px; top: 50%; width: 6px; height: 6px; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.cmp-metric:hover { background: var(--accent-wash); }
+.cmp-metric:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cmp-pick .cmp-metric select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.cmp-pick .atlas-period { justify-self: start; white-space: nowrap; }
+.cmp-close { width: 30px; height: 30px; display: grid; place-items: center; font-size: 1.2rem; line-height: 1; background: none; border: var(--hair); color: var(--ink); cursor: pointer; }
 .cmp-close:hover { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .cmp-note { margin: 0; flex-basis: 100%; }
 .cmp-note[hidden] { display: none; }
 
 .atlas-toolbar { display: flex; gap: 0; }
-.tool { width: 38px; height: 38px; display: grid; place-items: center; padding: 0; color: var(--ink); background: var(--paper-raised); border: var(--hair); cursor: pointer; }
-.tool + .tool { border-left: 0; }
-.tool:hover { background: var(--accent-wash); }
-.tool[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
-.tool:disabled { color: var(--ink-faint); cursor: not-allowed; background: var(--paper-raised); }
-.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tool + .tool { margin-left: -1px; }
 
 .info > summary, .atlas-notes > summary { list-style: none; cursor: pointer; }
 .info > summary::-webkit-details-marker, .atlas-notes > summary::-webkit-details-marker { display: none; }
@@ -2998,7 +3084,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 
   /* small icon tools under the zoom buttons */
   .atlas-toolbar { position: absolute; z-index: 6; top: calc(var(--edge) + 76px); right: var(--open-r); flex-direction: column; transition: right 260ms var(--ease-out, ease); }
-  .atlas-toolbar .tool + .tool { border-left: var(--hair); border-top: 0; }
+  .atlas-toolbar .tool + .tool { margin-left: 0; margin-top: -1px; }
 
   /* Read with care: a small chip, opens upward */
   .atlas-notes {

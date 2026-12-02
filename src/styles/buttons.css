@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Buttons: the "marked tag" (one copy for the whole site; loaded by Navbar)
+
+   Every button is a small specimen tag: cut corners on the left, a legend
+   swatch where the hole would be, and a perforated stub for the arrow.
+   On hover the swatch floods the tag (a district filling on the map) and
+   survey corner marks close in around it.
+
+   Markup stays as it was:
+     <a class="btn"><span>Label</span><span class="btn-arrow">→</span></a>
+
+   Layers, all inside the button:
+     ::before  the tag: fill, outline, cut corners, perforation (clip-path)
+     ::after   the swatch, which grows into the flood
+     border-image  the corner marks, drawn outside the box (no layout change)
+
+   Colour is set with variables, so a context only swaps variables:
+     --c fill · --line outline · --fg text · --sw swatch · --sw-ink text on the flood
+   Swatch meanings: ink for most buttons, ochre for downloads, ink on the
+   brand-blue main actions.
+   ========================================================================== */
+
+:root {
+  --tag-ochre: #E09A2E;
+  --tag-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M1 9V1H9M21 1H29V9M29 21V29H21M9 29H1V21' fill='none' stroke='%2316181C' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] {
+  --tag-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M1 9V1H9M21 1H29V9M29 21V29H21M9 29H1V21' fill='none' stroke='%23F2F3EF' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+@keyframes tag-marks-in { from { border-image-outset: 10px; } to { border-image-outset: 4px; } }
+
+/* ---------------------------------------------------------------- the tag */
+.btn {
+  --c: var(--paper-raised); --line: var(--ink); --fg: var(--ink);
+  --sw: var(--ink); --sw-ink: var(--paper); --perf: var(--ink-faint);
+  --cut: 11px; --stub: 0px;
+  --tag: polygon(var(--cut) 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; gap: var(--s-3);
+  min-height: 44px; padding: 10px 18px;
+  font-family: var(--f-text); font-weight: 500; font-size: 1rem; line-height: 1.2;
+  color: var(--fg); background: none;
+  border: 0 solid transparent; border-radius: 0; box-shadow: none;
+  text-decoration: none; cursor: pointer;
+  transition: transform 120ms linear;
+}
+.btn:hover { text-decoration: none; }
+.btn:has(> .btn-arrow) { --stub: 40px; }
+
+/* the tag body: fill, 1px outline (diagonals on the cut corners), perforation */
+:is(.btn, .atlas-compare)::before {
+  content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  clip-path: var(--tag);
+  background:
+    linear-gradient(to bottom right, transparent 50%, var(--line) 50%, var(--line) calc(50% + 1.2px), transparent calc(50% + 1.2px)) 0 0 / var(--cut) var(--cut) no-repeat,
+    linear-gradient(to top right, transparent 50%, var(--line) 50%, var(--line) calc(50% + 1.2px), transparent calc(50% + 1.2px)) 0 100% / var(--cut) var(--cut) no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 100% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--perf) 0 3px, transparent 3px 6px) calc(100% - var(--stub)) 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--c), var(--c));
+}
+.btn:not(:has(> .btn-arrow))::before { background-size: var(--cut) var(--cut), var(--cut) var(--cut), 100% 1px, 100% 1px, 1px 100%, 1px 100%, 0 0, auto; }
+
+/* the swatch where the hole would be; on hover it floods the body (not the stub) */
+.btn::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--sw);
+  clip-path: polygon(15px calc(50% - 6px), 27px calc(50% - 6px), 27px calc(50% + 6px), 15px calc(50% + 6px), 15px calc(50% + 6px), 15px calc(50% - 6px));
+  transition: clip-path 420ms cubic-bezier(.16, 1, .3, 1);
+}
+.btn > span:first-child { margin-left: 20px; transition: color 240ms; }
+.btn:has(> .btn-arrow) > span:first-child { margin-right: var(--stub); }
+.btn-arrow {
+  position: absolute; top: 0; right: 0; bottom: 0; width: var(--stub);
+  display: grid; place-items: center;
+  font-family: var(--f-mono);
+  transition: transform 300ms cubic-bezier(.16, 1, .3, 1);
+}
+
+/* hover and keyboard focus: flood, marks close in, arrow nudges */
+.btn:hover::after, .btn:focus-visible::after, .btn.is-on::after {
+  clip-path: polygon(calc(var(--cut) + 1.5px) 1px, calc(100% - var(--stub) - 1px) 1px, calc(100% - var(--stub) - 1px) calc(100% - 1px), calc(var(--cut) + 1.5px) calc(100% - 1px), 1px calc(100% - var(--cut) - 1.5px), 1px calc(var(--cut) + 1.5px));
+}
+.btn:hover > span:first-child, .btn:focus-visible > span:first-child, .btn.is-on > span:first-child { color: var(--sw-ink); }
+:is(.btn, .atlas-compare):hover, :is(.btn, .atlas-compare):focus-visible {
+  z-index: 1;
+  border-image: var(--tag-marks) 9 / 9px / 4px;
+  animation: tag-marks-in 300ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.btn:hover .btn-arrow { transform: translateX(3px); }
+:is(.btn, .atlas-compare):active { transform: translateY(1px); }
+:is(.btn, .atlas-compare):focus-visible { outline: none; }
+
+.btn[disabled], .btn.is-disabled { --line: var(--ink-faint); --fg: var(--ink-soft); --sw: var(--ink-faint); cursor: not-allowed; }
+.btn[disabled]:hover, .btn.is-disabled:hover { border-image: none; animation: none; transform: none; }
+.btn[disabled]:hover::after, .btn.is-disabled:hover::after { clip-path: polygon(15px calc(50% - 6px), 27px calc(50% - 6px), 27px calc(50% + 6px), 15px calc(50% + 6px), 15px calc(50% + 6px), 15px calc(50% - 6px)); }
+.btn[disabled] > span:first-child, .btn.is-disabled > span:first-child { color: var(--fg); }
+
+/* main action: brand blue, ink swatch */
+.btn--primary { --c: var(--brand); --line: var(--brand); --fg: var(--brand-ink); --sw: var(--ink); --sw-ink: var(--paper); --perf: color-mix(in srgb, var(--brand-ink) 45%, transparent); }
+/* downloads: ochre swatch */
+.btn[download], .btn[data-dl], .btn--dl { --sw: var(--tag-ochre); --sw-ink: #16181C; }
+/* compact size (dashboard cards) */
+.btn--small { --cut: 9px; min-height: 36px; padding: 6px 12px; font-size: var(--t-small); }
+.btn--small:has(> .btn-arrow) { --stub: 34px; }
+
+/* ------------------------------------------- Atlas pill buttons and map tools */
+/* the pill buttons (Pick a period, Compare, Dashboard): the same tag, with their icon where the swatch would be;
+   the flood grows out of the icon */
+.atlas-compare {
+  --c: var(--paper-raised); --line: var(--ink); --fg: var(--ink); --sw: var(--brand); --sw-ink: var(--brand-ink); --perf: transparent;
+  --cut: 9px; --stub: 0px;
+  --tag: polygon(var(--cut) 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 13px 6px 15px;
+  font: 600 var(--t-small)/1.2 var(--f-text); color: var(--fg); cursor: pointer; text-decoration: none;
+  background: none; border: 0 solid transparent; transition: color 240ms, transform 120ms linear;
+}
+.atlas-compare > * { position: relative; }
+.atlas-compare::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--sw);
+  clip-path: polygon(24px 50%, 24px 50%, 24px 50%, 24px 50%, 24px 50%, 24px 50%);
+  transition: clip-path 420ms cubic-bezier(.16, 1, .3, 1);
+}
+.atlas-compare:hover::after, .atlas-compare:focus-visible::after, .atlas-compare.is-on::after {
+  clip-path: polygon(calc(var(--cut) + 1.5px) 1px, calc(100% - 1px) 1px, calc(100% - 1px) calc(100% - 1px), calc(var(--cut) + 1.5px) calc(100% - 1px), 1px calc(100% - var(--cut) - 1.5px), 1px calc(var(--cut) + 1.5px));
+}
+.atlas-compare:hover, .atlas-compare:focus-visible, .atlas-compare.is-on { color: var(--sw-ink); }
+.atlas-compare.is-on:hover { --sw: var(--ink); --sw-ink: var(--paper); }
+
+/* the small map tools: a square with a brand swatch in its corner; switched on, the swatch fills it */
+.tool {
+  position: relative; isolation: isolate; width: 38px; height: 38px; display: grid; place-items: center; padding: 0;
+  color: var(--ink); background: var(--paper-raised); border: 0 solid transparent; box-shadow: inset 0 0 0 1px var(--ink); cursor: pointer;
+  transition: color 240ms;
+}
+.tool::after {
+  content: ''; position: absolute; inset: 1px; z-index: -1; pointer-events: none; background: var(--brand);
+  clip-path: inset(0 0 calc(100% - 7px) calc(100% - 7px));
+  transition: clip-path 380ms cubic-bezier(.16, 1, .3, 1);
+}
+.tool[aria-pressed="true"] { color: var(--brand-ink); }
+.tool[aria-pressed="true"]::after { clip-path: inset(0); }
+.tool:hover:not(:disabled), .tool:focus-visible {
+  z-index: 1;
+  border-image: var(--tag-marks) 9 / 8px / 3px;
+  animation: tag-marks-in 300ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.tool:focus-visible { outline: none; }
+.tool:disabled { color: var(--ink-faint); cursor: not-allowed; }
+.tool:disabled::after { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-compare, .atlas-compare::after, .tool, .tool::after { transition: none; }
+  .atlas-compare:hover, .tool:hover { animation: none; }
+  .btn, .btn::after, .btn-arrow, .btn > span:first-child { transition: none; }
+  .btn:hover, .btn:focus-visible { animation: none; }
+}
