@@ -15,8 +15,8 @@ const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.startsWith('/') ? p : `/${p}`));
 const statsPath = path.join(process.cwd(), 'public', 'data', 'stats.json');
 const pageStats = JSON.parse(fs.readFileSync(statsPath, 'utf8'));
-const pageTitle = 'Dashboards';
-const pageDescription = 'Bharatnomy dashboards.';
+const pageTitle = 'Maharashtra dashboards';
+const pageDescription = 'Dashboards for Maharashtra: maps, trends and rankings for every district, built on Bharatnomy datasets.';
 const catalog = pageStats.catalog;
 ---
 <!doctype html>

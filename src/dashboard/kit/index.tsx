@@ -97,12 +97,14 @@ export function DashShell({ entry, also = [], code, title, onBack, children, atl
   onBack: () => void; children: ReactNode; atlasQuery?: Record<string, string | number | undefined>;
 }) {
   const mapEntry = [entry, ...also].find((e) => e.atlas);
+  useEffect(() => { const was = document.title; document.title = `${title} · Maharashtra · Bharatnomy`; return () => { document.title = was; }; }, [title]);
   return (
     <div className="dk" data-lens={lensOf(entry.theme)}>
       <div className="dk-sheet">
         <nav className="dk-context" aria-label="Where you are">
           <p className="dk-crumbs label">
             <button type="button" onClick={onBack}>Dashboards</button><span aria-hidden="true">/</span>
+            <span>Maharashtra</span><span aria-hidden="true">/</span>
             <span>{code}</span>
           </p>
           <div className="dk-actions">

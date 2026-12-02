@@ -1044,6 +1044,21 @@ const layerFacts = (L: any[]) => {
 // The hint: a hand-drawn arrow at the layer buttons, shown on the first scroll steps of the act
 const mapHint = () => `<div class="map-hint" data-map-hint aria-hidden="true"><span class="map-hint-text">Switch layers to compare rainfall and air quality</span><svg class="map-hint-arrow" viewBox="0 0 96 70" width="96" height="70"><path class="map-hint-shaft" pathLength="1" d="M6,62 C18,60 34,54 46,42 C58,30 66,20 78,9"/><path class="map-hint-head" pathLength="1" d="M64,8.5 C69,8 74,7.6 79.5,7.2 C78.6,12 78,16.6 77.4,21.5"/></svg></div>`;
 
+// "Try the map": a sticky note with three things to do, each ticked off as the visitor does it
+const tryMap = (L: any) => {
+  const f0 = L.frames[0], fN = L.frames[L.frames.length - 1];
+  const tick = `<svg class="try-tick" viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M3.5 10.5 C5.5 12 7 13.6 8.2 15.6 C10.4 10.4 13.4 6.6 17 3.6"/></svg>`;
+  const step = (id: string, title: string, sub: string, extra = '') => `<li class="try-step" data-try="${id}"><span class="try-box" aria-hidden="true">${tick}</span><span class="try-what"><b>${title}</b><span class="try-sub">${sub}</span>${extra}</span></li>`;
+  return `<aside class="try-map" data-try-map aria-label="Three things to try on the map">`
+    + `<p class="label try-head"><span>Try the map</span><span class="try-count" data-try-count>0 / 3</span></p>`
+    + `<ol class="try-steps">`
+    + step('scroll', 'Scroll to play the years', `${escapeHtml(f0.tick)} → ${escapeHtml(fN.tick)}, one frame per step`, `<span class="try-bar" aria-hidden="true"><i data-try-bar></i></span><span class="try-mouse" aria-hidden="true"><i></i></span>`)
+    + step('district', '<span data-try-hover>Hover</span> a district', '<span data-try-hover-sub>Read its own tally, then and now</span>')
+    + step('layer', 'Switch the layer', 'Rainfall and air quality are one click away')
+    + `</ol>`
+    + `<p class="try-done" data-try-done hidden><span class="label">All three done.</span> <a href="${u('/atlas')}">Every measure, every year, in the Atlas →</a></p>`
+    + `</aside>`;
+};
 const census = (slots: Record<string, string>, o: any = {}) => {
   const width = o.width ?? 640, height = o.height ?? 470, fc = districtsGeo(), frame = frameFor(stateGeo(), width, height, 10), layers = homeLayers();
   const PAPER = '#FBFBF8';
@@ -1089,7 +1104,7 @@ const census = (slots: Record<string, string>, o: any = {}) => {
     + built.map((b: any, li: number) => `<ol class="census-ticks label" aria-hidden="true" data-layer-ticks="${b.L.id}"${hid(li)}>${b.L.frames.map((f: any) => `<li>${escapeHtml(b.L.id === 'aqi' ? `’${f.tick.slice(2)}` : f.tick)}</li>`).join('')}</ol>`).join('') + `</div>`
     + `<div class="census-legends">${built.map((b: any, li: number) => `<div data-layer-legend="${b.L.id}"${hid(li)}>${legend({ class: 'census-legend', title: b.L.legendTitle, entries: b.L.scale.legend, nodata: !!b.L.nodataLabel, nodataLabel: b.L.nodataLabel, seed: `census-${b.L.id}` })}</div>`).join('')}</div>`
     + `</div>`
-    + `<div class="census-lines">${layers.map((L: any, li: number) => `<div data-layer-lines="${L.id}"${hid(li)}>${slots[L.id] ?? ''}</div>`).join('')}${slots.common ?? ''}</div>`
+    + `<div class="census-lines">${tryMap(first.L)}${layers.map((L: any, li: number) => `<div data-layer-lines="${L.id}"${hid(li)}>${slots[L.id] ?? ''}</div>`).join('')}${slots.common ?? ''}</div>`
     + `<figure class="census-strip">${built.map(strip).join('')}</figure>`
     + `</div>`;
 };
@@ -1202,24 +1217,16 @@ const censusSlots: Record<string, string> = {
     <Fragment set:html={ticker((s.home_ticker ?? s.ticker).map((t) => t.text), {label:"Readings from our datasets", speed:30})} />
   </section>
 
-  <!-- ================================================== CH. I · FIVE LENSES -->
-  <section class="ch ch-two" data-sc-act="pan" data-sc-span="4.6" data-chapter="CH. I · FIVE LENSES" aria-labelledby="h-lenses">
-    <div class="sc-stage lens-stage" data-sc-stage>
-      <div class="lens-rail" data-sc-pan="0.04">
-        <div class="rail-item rail-note">
-          <p class="display t-l">A heatwave is simultaneously a climate story, an energy story, an agriculture story, and a fiscal story.</p>
-          <p class="soft">Research that addresses only one of those threads produces an incomplete answer. Our method puts law, economics, policy and finance in the same room on the same question, from the start.</p>
-        </div>
-        <Fragment set:html={lensTab({class:"rail-item",n:1,lens:"clm",name:"Climate adaptation & resilience",line:"How India's institutions are, and are not, preparing for a hotter, less predictable future.",focus:['Institutional readiness','Climate risk','Resilience infrastructure'],status:"FIRST DATA PUBLISHED"})} />
-        <Fragment set:html={lensTab({class:"rail-item",n:2,lens:"eng",name:"Energy policy & markets",line:"The economics behind India's coal-to-renewables transition, not just the headlines.",focus:['Transition economics','Policy design','Market signals'],status:"IN PREPARATION"})} />
-        <Fragment set:html={lensTab({class:"rail-item",n:3,lens:"mac",name:"Macroeconomic health",line:"National growth, inflation, and fiscal capacity, read plainly and traced to primary data.",focus:['Growth','Inflation','Fiscal capacity'],status:"IN PREPARATION"})} />
-        <Fragment set:html={lensTab({class:"rail-item",n:4,lens:"eqt",name:"Equity markets",line:"What is actually moving Indian capital markets, and why, separated from market narrative.",focus:['Capital markets','Market drivers','Investor behaviour'],status:"IN PREPARATION"})} />
-        <Fragment set:html={lensTab({class:"rail-item",n:5,lens:"com",name:"Commodity markets",line:"The real-economy forces behind commodity prices, not the headline number alone.",focus:['Price formation','Supply dynamics','The real economy'],status:"IN PREPARATION"})} />
-        <div class="rail-item rail-head">
-          <h2 id="h-lenses" class="display t-xl">Five lenses on one economy.</h2>
-          <p class="t-lead">Where we are putting research attention. We treat these five areas as connected, not separate.</p>
-          <p class="soft">The same district looks different through each lens. We read all five, and the links between them.</p>
-        </div>
+  <!-- ============================================ CH. I · THE MAP (pinned) -->
+  <section class="ch ch-three" data-sc-act="pin" data-sc-span="6" data-chapter={`CH. I · ${span} SUMMERS`} aria-labelledby="h-three">
+    <div class="sc-stage census-stage" data-sc-stage>
+      <div class="census-wrap">
+        <h2 id="h-three" class="display t-l census-title">
+          <span data-layer-title="temperature">{span} summers, shaded by hand.</span>
+          <span data-layer-title="rainfall" hidden>{rainSpan} monsoons, shaded by hand.</span>
+          <span data-layer-title="aqi" hidden>{F.aqi.years} years of air, shaded by hand.</span>
+        </h2>
+        <Fragment set:html={census(censusSlots)} />
       </div>
     </div>
   </section>
@@ -1249,22 +1256,8 @@ const censusSlots: Record<string, string> = {
     </div>
   </section>
 
-  <!-- ============================================ CH. III · THE PEAK (pinned) -->
-  <section class="ch ch-three" data-sc-act="pin" data-sc-span="6" data-chapter={`CH. III · ${span} SUMMERS`} aria-labelledby="h-three">
-    <div class="sc-stage census-stage" data-sc-stage>
-      <div class="census-wrap">
-        <h2 id="h-three" class="display t-l census-title">
-          <span data-layer-title="temperature">{span} summers, shaded by hand.</span>
-          <span data-layer-title="rainfall" hidden>{rainSpan} monsoons, shaded by hand.</span>
-          <span data-layer-title="aqi" hidden>{F.aqi.years} years of air, shaded by hand.</span>
-        </h2>
-        <Fragment set:html={census(censusSlots)} />
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================================================== CH. IV · STANDARDS -->
-  <section class="ch ch-four ground-ink" data-chapter="CH. IV · STANDARDS" aria-labelledby="h-four">
+  <!-- ===================================================== CH. III · STANDARDS -->
+  <section class="ch ch-four ground-ink" data-chapter="CH. III · STANDARDS" aria-labelledby="h-four">
     <div class="sheet four-sheet">
       <h2 id="h-four" class="display t-xl four-title" data-sc-in>Every claim cited. <Fragment set:html={highlighter("Every dataset open.", "std")} /></h2>
       <div class="four-why" data-sc-in data-sc-stagger="60">
@@ -1281,6 +1274,28 @@ const censusSlots: Record<string, string> = {
           <li><span class="hard-n mono">03</span><p><strong>No compromise on consent.</strong> No compromise on primary-data privacy, anonymity, or participant consent.</p></li>
           <li><span class="hard-n mono">04</span><p><strong>Corrections in the open.</strong> If we get something wrong, we say so publicly with a visible correction note, not a silent edit.</p></li>
         </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== CH. IV · FIVE LENSES -->
+  <section class="ch ch-two" data-sc-act="pan" data-sc-span="3.6" data-chapter="CH. IV · FIVE LENSES" aria-labelledby="h-lenses">
+    <div class="sc-stage lens-stage" data-sc-stage>
+      <div class="lens-rail" data-sc-pan="0.04">
+        <div class="rail-item rail-note">
+          <p class="display t-l">A heatwave is simultaneously a climate story, an energy story, an agriculture story, and a fiscal story.</p>
+          <p class="soft">Research that addresses only one of those threads produces an incomplete answer. Our method puts law, economics, policy and finance in the same room on the same question, from the start.</p>
+        </div>
+        <Fragment set:html={lensTab({class:"rail-item",n:1,lens:"clm",name:"Climate adaptation & resilience",line:"How India's institutions are, and are not, preparing for a hotter, less predictable future.",focus:['Institutional readiness','Climate risk','Resilience infrastructure'],status:"FIRST DATA PUBLISHED"})} />
+        <Fragment set:html={lensTab({class:"rail-item",n:2,lens:"eng",name:"Energy policy & markets",line:"The economics behind India's coal-to-renewables transition, not just the headlines.",focus:['Transition economics','Policy design','Market signals'],status:"IN PREPARATION"})} />
+        <Fragment set:html={lensTab({class:"rail-item",n:3,lens:"mac",name:"Macroeconomic health",line:"National growth, inflation, and fiscal capacity, read plainly and traced to primary data.",focus:['Growth','Inflation','Fiscal capacity'],status:"IN PREPARATION"})} />
+        <Fragment set:html={lensTab({class:"rail-item",n:4,lens:"eqt",name:"Equity markets",line:"What is actually moving Indian capital markets, and why, separated from market narrative.",focus:['Capital markets','Market drivers','Investor behaviour'],status:"IN PREPARATION"})} />
+        <Fragment set:html={lensTab({class:"rail-item",n:5,lens:"com",name:"Commodity markets",line:"The real-economy forces behind commodity prices, not the headline number alone.",focus:['Price formation','Supply dynamics','The real economy'],status:"IN PREPARATION"})} />
+        <div class="rail-item rail-head">
+          <h2 id="h-lenses" class="display t-xl">Five lenses on one economy.</h2>
+          <p class="t-lead">Where we are putting research attention. We treat these five areas as connected, not separate.</p>
+          <p class="soft">The same district looks different through each lens. We read all five, and the links between them.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -2777,6 +2792,51 @@ if (census && act) {
     });
     let cur = ctx[0], shownK = -2, last = -1, lastP = 0, gliding = false, glideRaf = 0;
 
+    // "Try the map": three steps that tick off as they are done; the next one is highlighted
+    // and its target on the map pulses. Done steps stay done for the visit.
+    const tryBox = census.querySelector('[data-try-map]');
+    const tryDone = new Set();
+    const ORDER = ['scroll', 'district', 'layer'];
+    const tryPaint = () => {
+        if (!tryBox) return;
+        const next = ORDER.find((k) => !tryDone.has(k));
+        tryBox.querySelectorAll('[data-try]').forEach((li) => {
+            li.classList.toggle('is-done', tryDone.has(li.dataset.try));
+            li.classList.toggle('is-next', li.dataset.try === next);
+        });
+        tryBox.querySelector('[data-try-count]').textContent = `${tryDone.size} / 3`;
+        tryBox.classList.toggle('is-done', !next);
+        tryBox.querySelector('[data-try-done]').hidden = !!next;
+        census.classList.toggle('is-try-layer', next === 'layer');
+        census.classList.toggle('is-try-district', next === 'district');
+    };
+    const tryDo = (k) => { if (!tryDone.has(k)) { tryDone.add(k); tryPaint(); } };
+    const tryBar = tryBox?.querySelector('[data-try-bar]');
+    const tryScroll = (p) => {
+        if (!tryBar) return;
+        const f = clamp((p - P0) / (P1 - P0));
+        tryBar.style.width = `${(f * 100).toFixed(1)}%`;
+        if (f > 0.5) tryDo('scroll');   // half the years played counts
+    };
+    if (tryBox) {
+        // touch screens have no hover: the second step becomes "tap a district" (or drag the slider)
+        if (!matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            tryBox.querySelector('[data-try-hover]').textContent = 'Tap';
+            tryBox.querySelector('[data-try-hover-sub]').textContent = 'Or drag the slider under the map';
+            census.querySelector('[data-slider]')?.addEventListener('input', () => tryDo('district'));
+        }
+        let hoverT = 0;
+        census.querySelector('.census-outline')?.addEventListener('pointerover', (e) => {
+            if (!e.target.closest('.sk-d')) return;
+            clearTimeout(hoverT);
+            hoverT = setTimeout(() => tryDo('district'), 350);   // a real look, not a pass-through
+        });
+        census.querySelector('.census-outline')?.addEventListener('pointerout', () => clearTimeout(hoverT));
+        census.querySelector('.census-outline')?.addEventListener('click', (e) => { if (e.target.closest('.sk-d')) tryDo('district'); });
+        if (homeReduce) tryDo('scroll');   // reduced motion: the map is not scroll-driven
+        tryPaint();
+    }
+
     // the hint: a hand-drawn arrow at the layer buttons for the first two
     // scroll steps of the act (the blank map, then the first two frames). It
     // goes for good once someone uses the buttons.
@@ -2795,6 +2855,7 @@ if (census && act) {
     const render = (p) => {
         lastP = p;
         showHint(p);
+        tryScroll(p);
         if (Math.abs(p - last) < 0.0002) return;
         last = p;
         const { L, groups, clip, nib } = cur;
@@ -2871,7 +2932,7 @@ if (census && act) {
         shownK = -2; last = -1;
         render(homeReduce ? 1 : lastP);
     };
-    buttons.forEach((b) => b.addEventListener('click', () => { dismissHint(); setLayer(b.dataset.layerBtn); }));
+    buttons.forEach((b) => b.addEventListener('click', () => { dismissHint(); setLayer(b.dataset.layerBtn); tryDo('layer'); }));
 
     if (homeReduce) {
         render(1);
@@ -3326,7 +3387,23 @@ html[data-theme="dark"] .ticker { background: #076678; color: #EBDBB2; border-co
 .card-body { font-size: var(--t-small); line-height: 28px; }
 .card-body p + p { margin-top: 0; }
 
-/* Button: shared, see src/styles/buttons.css */
+/* ------------------------------------------------------------------ Button */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--s-3);
+  min-height: 44px;
+  padding: 10px 18px;
+  font-family: var(--f-text); font-weight: 500; font-size: 1rem; line-height: 1.2;
+  color: var(--ink); background: var(--paper-raised);
+  border: var(--hair); border-radius: 0;
+  text-decoration: none; cursor: pointer;
+  transition: box-shadow 120ms linear, transform 120ms linear;
+}
+.btn-arrow { font-family: var(--f-mono); }
+.btn:hover, .btn.is-hover { box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px); text-decoration: none; }
+.btn:focus-visible, .btn.is-focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn--primary { background: var(--ink); color: var(--paper); }
+.btn--primary:hover, .btn--primary.is-hover { box-shadow: 2px 2px 0 var(--accent); }
+.btn[disabled], .btn.is-disabled { color: var(--ink-soft); border-style: dashed; cursor: not-allowed; box-shadow: none; transform: none; }
 
 /* ------------------------------------------------------------- SketchMap */
 .sketch { width: 100%; height: auto; overflow: visible; }
@@ -3424,8 +3501,11 @@ body.home {
 }
 body.home ::selection { background: var(--accent-wash); color: inherit; }
 body.home :focus-visible { border-radius: 0; outline-offset: 2px; }
+body.home .btn { color: var(--ink); }
+body.home .btn--primary { color: var(--paper); }
 /* hero actions are ink, not the site's blue action colour */
-html body .title-actions .btn--primary, html body .five-more .btn--primary { --c: var(--ink); --line: var(--ink); --fg: var(--paper); --sw: var(--brand); --sw-ink: var(--brand-ink); --perf: color-mix(in srgb, var(--paper) 40%, transparent); }
+html body .title-actions .btn--primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+html body .title-actions .btn--primary:hover { background: var(--ink); border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
 
 .ch { position: relative; }
 /* colour pass: chapters sit on lens-tinted paper, grid still showing */
@@ -3623,6 +3703,40 @@ html:root .ch-title {
   background: var(--paper-raised); border: var(--hair); padding: 5px 9px; white-space: nowrap;
 }
 .census-lines { grid-area: lines; display: grid; align-content: start; gap: var(--s-4); padding-top: var(--s-6); }
+/* ---- "Try the map": a pinned note whose three steps tick off as you do them */
+.try-map { position: relative; margin: 0 0 var(--s-2); padding: var(--s-3) var(--s-4) var(--s-4); background: #F8EED2; color: #16181C; border: var(--hair); box-shadow: 3px 3px 0 var(--ink); transform: rotate(0.6deg); }
+.try-map::before { content: ""; position: absolute; top: -9px; left: 50%; width: 64px; height: 18px; translate: -50% 0; rotate: -3deg; background: rgba(66, 107, 208, 0.28); border: 1px solid rgba(66, 107, 208, 0.35); }   /* tape */
+.try-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 var(--s-2); }
+.try-count { font-variant-numeric: tabular-nums; padding: 1px 6px; border: 1px solid currentColor; }
+.try-map.is-done .try-count { background: #16181C; color: #F8EED2; }
+.try-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.try-step { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.try-box { width: 22px; height: 22px; border: 1.5px solid #16181C; background: #FBFBF8; display: grid; place-items: center; margin-top: 1px; }
+.try-tick { width: 20px; height: 20px; overflow: visible; }
+.try-tick path { fill: none; stroke: #2346C7; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 420ms ease-out; }
+.try-step.is-done .try-tick path { stroke-dashoffset: 0; }
+.try-what { display: grid; gap: 2px; min-width: 0; }
+.try-what b { font-family: var(--f-display); font-weight: 800; font-size: 1.2rem; line-height: 1.05; letter-spacing: var(--track-display); }
+.try-sub { font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: #4C535C; }
+.try-step.is-done b { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: #2346C7; }
+/* the step to do next is the loud one */
+.try-step.is-next b { color: #2346C7; }
+.try-step:not(.is-next):not(.is-done) { opacity: 0.6; }
+.try-bar { display: block; height: 6px; margin-top: 4px; border: 1px solid #16181C; background: #FBFBF8; }
+.try-bar i { display: block; height: 100%; width: 0; background: #2346C7; }
+/* a little mouse with a scrolling wheel, only while scrolling is the next thing to do */
+.try-mouse { position: absolute; right: var(--s-4); top: 40px; width: 16px; height: 24px; border: 1.5px solid #16181C; border-radius: 8px; opacity: 0; transition: opacity 200ms; }
+.try-mouse i { position: absolute; left: 50%; top: 4px; width: 2px; height: 5px; margin-left: -1px; border-radius: 1px; background: #16181C; animation: try-wheel 1.4s ease-in-out infinite; }
+.try-step[data-try="scroll"].is-next .try-mouse { opacity: 1; }
+.try-step[data-try="scroll"] .try-what { padding-right: 28px; }
+@keyframes try-wheel { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 80% { opacity: 0; transform: translateY(8px); } 100% { opacity: 0; } }
+.try-done { margin: var(--s-3) 0 0; padding-top: var(--s-2); border-top: 1px dashed rgba(22, 24, 28, 0.4); font-size: var(--t-small); }
+.try-done a { color: #2346C7; font-weight: 500; }
+/* when a step is the next one, its target on the map gets a soft pulse */
+.census.is-try-layer .layer-btn:not([aria-pressed="true"]) { animation: try-pulse 1.8s ease-in-out infinite; }
+.census.is-try-district .census-outline .sk-d:hover .sk-line { stroke-width: 2.4; }
+@keyframes try-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(35, 70, 199, 0); } 50% { box-shadow: 0 0 0 4px rgba(35, 70, 199, 0.28); } }
+@media (prefers-reduced-motion: reduce) { .try-mouse i, .census.is-try-layer .layer-btn { animation: none !important; } .try-tick path { transition: none; } }
 .census-line { font-size: clamp(1.02rem, 0.95rem + 0.3vw, 1.2rem); line-height: 1.5; max-width: 40ch; }
 .census-line strong { font-family: var(--f-display); font-weight: 800; font-size: 1.55em; line-height: 1; color: var(--accent); }
 .census-close { font-family: var(--f-display); font-weight: 700; font-size: var(--t-m); line-height: 1.1; max-width: 22ch; }
@@ -3660,6 +3774,7 @@ html:root .ch-title {
 .five-stats div:nth-last-child(-n+2) { border-bottom: 0; }
 .five-stats dd { margin: 4px 0 0; font-size: clamp(2rem, 1.6rem + 1.2vw, 2.8rem); font-weight: 800; line-height: 1; }
 .five-more { display: flex; gap: var(--s-3); flex-wrap: wrap; }
+html body .five-more .btn--primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .five-who div { border-top: var(--hair); padding-top: var(--s-3); }
 .five-who dd { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--ink-soft); }
 .five-tags { grid-column: 1 / -1; position: relative; display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-5); padding-top: var(--s-7); align-items: flex-start; }

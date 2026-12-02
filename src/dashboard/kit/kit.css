@@ -96,7 +96,18 @@ body.dashboard-page {
 /* layout */
 .dk-sheet { width: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: var(--gutter); }
 
-/* buttons: shared marked tags, see src/styles/buttons.css */
+/* buttons: ink-outlined rectangle, primary ink-filled (DESIGN.md §4 Button) */
+.dk .btn {
+  display: inline-flex; align-items: center; gap: var(--s-3); min-height: 44px; padding: 10px 18px;
+  font-family: var(--f-text); font-weight: 500; font-size: 1rem; line-height: 1.2;
+  color: var(--ink); background: var(--paper-raised); border: var(--hair); border-radius: 0;
+  text-decoration: none; cursor: pointer; transition: box-shadow 120ms linear, transform 120ms linear;
+}
+.dk .btn-arrow { font-family: var(--f-mono); }
+.dk .btn:hover { box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px); }
+.dk .btn--primary { background: var(--ink); color: var(--paper); }
+.dk .btn--primary:hover { box-shadow: 2px 2px 0 var(--accent); }
+.dk .btn--small { min-height: 36px; padding: 6px 12px; font-size: var(--t-small); }
 
 /* context bar: Datasets / <title> · actions */
 .dk-context { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3);
@@ -108,6 +119,12 @@ body.dashboard-page {
 /* dashboard header */
 .dk-head { padding-block: var(--s-6) var(--s-5); }
 .dk-head h1 { font-size: var(--t-l); }
+/* Maharashtra on the dashboard cards: every dashboard is for one state */
+.dk-pin { display: inline-grid; place-items: center; min-width: 2.1em; height: 1.5em; padding: 0 0.3em; margin-right: 0.4em; font-family: var(--f-mono); font-size: 0.42em; font-weight: 500; letter-spacing: 0.04em; color: var(--paper); background: var(--ink); }
+.dk-card-state { display: flex; align-items: center; font-family: var(--f-display); font-weight: 900; font-size: 1.15rem; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; }
+.dk-card-state .dk-pin { font-size: 0.6rem; vertical-align: 0; height: 1.7em; }
+.dk-card-state { color: var(--ink); }
+.dk-card-state .dk-pin { background: var(--lens); color: var(--lens-ink, var(--paper)); }
 
 /* lens band under the header */
 .dk[data-lens="clm"] { --lens: var(--lens-clm); --tint: var(--tint-clm); }
@@ -236,7 +253,7 @@ body.dashboard-page {
 .dk-card[data-lens="mac"] { --lens: var(--lens-mac); --lens-ink: var(--paper); }
 
 @media (prefers-reduced-motion: reduce) {
-  .dk-card { transition: none; }
+  .dk .btn, .dk-card { transition: none; }
 }
 
 .dk-stackrows { display: grid; gap: 3px; }
@@ -260,7 +277,7 @@ body.dashboard-page {
 .dk-card--more { --lens: var(--ink); --lens-ink: var(--paper); text-decoration: none; color: var(--ink); background: transparent; border-style: dashed; }
 .dk-card--more .line { line-height: 1.6; }
 .dk-heat .cell { min-height: 20px; }
-.dk-facts--wide { grid-template-columns: repeat(4, 1fr); margin-top: var(--s-7); }
+.dk-facts--wide { grid-template-columns: repeat(5, 1fr); margin-top: var(--s-7); }
 
 /* ===== dark mode ===== */
 :root { --bar-edge: var(--ink); --rank-bar: var(--ink); --coal: #16181C; }
@@ -277,3 +294,19 @@ html[data-theme="dark"] .dk-map path.d.is-sel { stroke: var(--accent); }
 html[data-theme="dark"] .dk-legend i, html[data-theme="dark"] .dk-maplegend b, html[data-theme="dark"] .dk-stackrows .stack { border-color: rgba(240, 242, 243, 0.3); }
 html[data-theme="dark"] .dk-card--more { border-color: var(--ink-faint); }
 html[data-theme="dark"] .dk-chart .zero { stroke: var(--ink-soft); }
+
+/* dashboards index: search */
+.dk-search { display: grid; gap: var(--s-3); margin-top: var(--s-7); padding: var(--s-5); background: var(--paper-raised); border: var(--hair); box-shadow: var(--raise, 3px 3px 0 var(--ink)); }
+.dk-search-label { font-family: var(--f-display); font-weight: 800; font-size: var(--t-m, 1.6rem); line-height: 1; letter-spacing: var(--track-display); }
+.dk-search-box { position: relative; }
+.dk-search input { font: inherit; font-size: 1.15rem; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); padding: 14px 16px 14px 50px; min-height: 58px; width: 100%; border-radius: 0; }
+.dk-search input::placeholder { color: var(--ink-soft); }
+.dk-search input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dk-search-icon { position: absolute; left: 16px; top: 18px; color: var(--ink); pointer-events: none; }
+.dk-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
+.dk-try-word { font-family: var(--f-mono); font-size: 0.78rem; background: none; border: 1px dashed var(--ink-faint); padding: 3px 9px; cursor: pointer; color: var(--ink); }
+.dk-try-word:hover, .dk-try-word:focus-visible { border-style: solid; border-color: var(--accent); color: var(--accent); }
+.dk-none { margin: var(--s-5) 0; font-size: var(--t-small); }
+.dk-none button { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.dk-none a { color: var(--accent); }
+html[data-theme="dark"] .dk-search { box-shadow: 4px 4px 0 rgba(157, 178, 255, 0.22); }

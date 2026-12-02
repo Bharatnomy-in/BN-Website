@@ -390,6 +390,19 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
           <div class="atlas-mapcol atlas-mapcol--a">
             <div class="atlas-maphead">
               <p class="atlas-maptitle"><span class="map-badge" aria-hidden="true">A</span><span class="display" data-map-title></span> <span class="label atlas-period" data-map-period></span></p>
+              <!-- compare view: map A gets the same picker as map B, so the two headers mirror each other -->
+              <div class="atlas-maptitle cmp-pick cmp-pick--a" data-pick-a hidden>
+                <span class="map-badge" aria-hidden="true">A</span>
+                <label class="visually-hidden" for="a-ds">Dataset on the first map</label>
+                <select id="a-ds" data-a-ds>
+                  {DATASETS.map((d) => <option value={d.slug}>{d.tab}</option>)}
+                </select>
+                <span class="cmp-metric" data-a-metric-wrap>
+                  <span class="cmp-metric-face" data-a-metric-face aria-hidden="true"></span>
+                  <select id="a-metric" data-a-metric aria-label="Measure on the first map"></select>
+                </span>
+                <span class="label atlas-period" data-map-period-a></span>
+              </div>
               <div class="period-pick" data-period-pick>
                 <button type="button" class="atlas-compare period-btn" data-period-btn aria-expanded="false" aria-controls="period-pop" title="Show the average over a period of years you choose">
                   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8h15 M6.5 2v4 M13.5 2v4 M6 12h8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -1433,7 +1446,8 @@ async function downloadDistrict(ds, lgd, name) {
 
 
 async function boot() {
-    const guideOff = new URLSearchParams(location.search).get('guide') === '0';   // read before the address is rewritten
+    const guideParam = new URLSearchParams(location.search).get('guide');   // read before the address is rewritten
+    const guideOff = guideParam === '0';
     const root = document.querySelector('[data-atlas]');
     const $ = (sel) => root.querySelector(sel);
     const $$ = (sel) => Array.from(root.querySelectorAll(sel));
@@ -1626,6 +1640,21 @@ async function boot() {
         }
         $('[data-split]').setAttribute('aria-pressed', String(split));
         $('[data-split]').hidden = split;   // map B has its own close button
+        // map A mirrors map B's header: badge · dataset · year · tools, the measure underneath
+        const pickA = $('[data-pick-a]'), titleA = $('.atlas-mapcol--a .atlas-maphead > .atlas-maptitle:not([data-pick-a])');
+        pickA.hidden = !split;
+        titleA.hidden = split;
+        if (split) {
+            $('[data-a-ds]').value = s.dataset;
+            const am = $('[data-a-metric]'), dotsA = !!dsOf(s.dataset)?.points;
+            $('[data-a-metric-wrap]').hidden = dotsA;
+            am.innerHTML = metricsOf(s.dataset).map((x) => `<option value="${x.id}">${esc(x.label)}</option>`).join('');
+            am.value = s.metric;
+            $('[data-a-metric-face]').textContent = am.selectedOptions[0]?.text ?? '';
+            pickA.append($('[data-period-pick]'), $('[data-dash-link]'));
+        } else if ($('[data-period-pick]').parentElement === pickA) {
+            titleA.after($('[data-period-pick]'), $('[data-split]'), $('[data-dash-link]'));
+        }
         $$('[data-toggle]').forEach((b) => { b.disabled = split; });   // sketch and table show one map
         root.classList.toggle('is-split', split);
         $('[data-cmp-col]').hidden = !split;
@@ -1662,6 +1691,7 @@ async function boot() {
         const period = periodLabel(f, s);
         $('[data-map-title]').textContent = dotsA ? dsm.mapTitle : s.view === 'change' ? `Change in ${m.label.replace(/ \(.*\)$/, '').toLowerCase()}` : m.label;
         $('[data-map-period]').textContent = s.view === 'decade' ? `${decadeLabel(s.year, f)} average` : period;
+        $('[data-map-period-a]').textContent = $('[data-map-period]').textContent;
         const legendTitle = `${s.view === 'change' ? 'Change' : m.short}${scale.unit && scale.unit !== 'SPI' ? ' · ' + scale.unit.toUpperCase() : ''}`;
         if (dotsA)
             $('[data-legend]').innerHTML = '';   // the fuel key is added by showPlants
@@ -1800,6 +1830,15 @@ async function boot() {
         const t = e.target;
         if (t.matches('[data-cmp-ds], [data-cmp-metric]'))
             return;
+        if (t.matches('[data-a-ds]')) {   // map A's own pickers drive the panel controls
+            $(`[data-ds="${t.value}"]`)?.click();
+            return;
+        }
+        if (t.matches('[data-a-metric]')) {
+            const r = $$('input[name="metric"]').find((i) => i.value === t.value);
+            if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+            return;
+        }
         if (t.name === 'metric') {
             s.metric = t.value;
             $('[data-metric-pick]').open = false;   // roll the list back up
@@ -2177,8 +2216,13 @@ async function boot() {
         if (e.key === 'ArrowRight') $('[data-guide-next]').click();
         if (e.key === 'ArrowLeft') $('[data-guide-back]').click();
     });
-    // for now the guide opens on every visit (add ?guide=0 to the address to skip it)
-    if (!guideOff)
+    // the guide opens by itself only on a visitor's first time; after that it is one click away
+    // on the ? tool. ?guide=1 forces it open, ?guide=0 keeps it shut.
+    const SEEN = 'bn-atlas-guide-seen';
+    const seen = (() => { try { return localStorage.getItem(SEEN) === '1'; } catch { return false; } })();
+    const forced = guideParam === '1';
+    try { localStorage.setItem(SEEN, '1'); } catch {}
+    if (forced || (!guideOff && !seen))
         open();
     else { setPanel('l', true); setPanel('r', true); }
 }
@@ -2708,7 +2752,23 @@ p, li { text-wrap: pretty; }
 .card-body { font-size: var(--t-small); line-height: 28px; }
 .card-body p + p { margin-top: 0; }
 
-/* Button: shared, see src/styles/buttons.css */
+/* ------------------------------------------------------------------ Button */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--s-3);
+  min-height: 44px;
+  padding: 10px 18px;
+  font-family: var(--f-text); font-weight: 500; font-size: 1rem; line-height: 1.2;
+  color: var(--ink); background: var(--paper-raised);
+  border: var(--hair); border-radius: 0;
+  text-decoration: none; cursor: pointer;
+  transition: box-shadow 120ms linear, transform 120ms linear;
+}
+.btn-arrow { font-family: var(--f-mono); }
+.btn:hover, .btn.is-hover { box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px); text-decoration: none; }
+.btn:focus-visible, .btn.is-focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn--primary { background: var(--ink); color: var(--paper); }
+.btn--primary:hover, .btn--primary.is-hover { box-shadow: 2px 2px 0 var(--accent); }
+.btn[disabled], .btn.is-disabled { color: var(--ink-soft); border-style: dashed; cursor: not-allowed; box-shadow: none; transform: none; }
 
 /* ------------------------------------------------------------- SketchMap */
 .sketch { width: 100%; height: auto; overflow: visible; }
@@ -2840,6 +2900,8 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .periods { display: grid; gap: var(--s-2); margin-top: var(--s-2); font-size: var(--t-small); }
 .period { display: grid; grid-template-columns: 56px 1fr auto 1fr; gap: var(--s-2); align-items: center; }
 .small { font-size: 0.82rem; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.btn[aria-pressed="true"]::after { content: "on"; font-family: var(--f-mono); font-size: 0.7rem; margin-left: auto; }
 
 /* --------------------------------------------------------------- stage */
 .atlas-stage { display: grid; gap: var(--s-3); min-width: 0; }
@@ -2894,7 +2956,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .layer-pick { width: 100%; min-height: 40px; border: var(--hair); border-radius: 0; background: var(--paper-raised); padding: 6px 8px; font: inherit; font-size: var(--t-small); }
 .layer-key { margin-top: var(--s-2); display: grid; gap: 4px; color: var(--ink); }
 .layer-key .small { font-size: 0.8rem; line-height: 1.4; }
-.atlas-dash { text-decoration: none; }
+.atlas-dash { text-decoration: none; color: inherit; }
 .cmp-lock { display: inline-grid; place-items: center; width: 30px; height: 30px; border: var(--hair); background: var(--paper-raised); cursor: pointer; color: var(--ink-soft); }
 .cmp-lock[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .ctl-compare select[hidden], .ctl-compare [hidden] { display: none; }
@@ -2985,10 +3047,22 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .map-badge { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; font-family: var(--f-mono); font-size: 0.72rem; font-weight: 500; background: var(--accent); color: var(--accent-ink); align-self: center; }
 .map-badge--b { background: var(--lens-eqt); }
 .atlas.is-split .atlas-maptitle .map-badge { display: inline-grid; }
-/* .atlas-compare and .tool: shared, see src/styles/buttons.css */
+.cmp-pick--a[hidden], .atlas-maptitle[hidden] { display: none !important; }
+/* inside map A's picker the period and dashboard buttons are small square tools, like map B's link and close */
+.cmp-pick--a .atlas-compare { min-height: 0; width: 30px; height: 30px; padding: 0; justify-content: center; border-width: 1px; }
+.cmp-pick--a .atlas-compare > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cmp-pick--a .period-pick { display: inline-grid; }
+.atlas-compare {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 12px;
+  font: 600 var(--t-small)/1.2 var(--f-text); color: var(--ink); cursor: pointer;
+  background: var(--paper-raised); border: 1.5px solid var(--ink);
+}
+.atlas-compare:hover { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .atlas-compare[hidden] { display: none; }
 .period-pick { position: relative; }
 .period-pick[hidden] { display: none; }
+.period-btn.is-on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.period-btn.is-on:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .period-pop {
   position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: 300px;
   display: grid; gap: 10px; padding: 12px 14px; background: var(--paper-raised); border: 1.5px solid var(--ink);
@@ -3004,7 +3078,8 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .period-range > span { padding-bottom: 7px; }
 .period-hint { margin: 0; font-size: 0.78rem; }
 .period-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.period-apply { --c: var(--brand); --line: var(--brand); --fg: var(--brand-ink); --sw: var(--ink); --sw-ink: var(--paper); }
+.period-apply { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.period-apply:hover { background: var(--brand-deep); border-color: var(--brand-deep); }
 .period-single { font: 500 0.8rem/1.2 var(--f-text); background: none; border: 0; padding: 4px 0; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
 .period-single[hidden] { display: none; }
 /* map B header: badge · dataset · year · link · close on one row, the measure on its own full-width row */
@@ -3026,7 +3101,12 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .cmp-note[hidden] { display: none; }
 
 .atlas-toolbar { display: flex; gap: 0; }
-.tool + .tool { margin-left: -1px; }
+.tool { width: 38px; height: 38px; display: grid; place-items: center; padding: 0; color: var(--ink); background: var(--paper-raised); border: var(--hair); cursor: pointer; }
+.tool + .tool { border-left: 0; }
+.tool:hover { background: var(--accent-wash); }
+.tool[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.tool:disabled { color: var(--ink-faint); cursor: not-allowed; background: var(--paper-raised); }
+.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .info > summary, .atlas-notes > summary { list-style: none; cursor: pointer; }
 .info > summary::-webkit-details-marker, .atlas-notes > summary::-webkit-details-marker { display: none; }
@@ -3084,7 +3164,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 
   /* small icon tools under the zoom buttons */
   .atlas-toolbar { position: absolute; z-index: 6; top: calc(var(--edge) + 76px); right: var(--open-r); flex-direction: column; transition: right 260ms var(--ease-out, ease); }
-  .atlas-toolbar .tool + .tool { margin-left: 0; margin-top: -1px; }
+  .atlas-toolbar .tool + .tool { border-left: var(--hair); border-top: 0; }
 
   /* Read with care: a small chip, opens upward */
   .atlas-notes {
