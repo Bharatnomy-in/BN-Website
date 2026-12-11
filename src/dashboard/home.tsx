@@ -3,7 +3,7 @@
 // (the same parameter names as the Atlas), so a dashboard view can be linked,
 // reloaded and reached from a dataset page or the Atlas.
 import { lazy, Suspense, useEffect, useState } from "react";
-import type { ComponentType } from "react";
+import type { ComponentType, CSSProperties } from "react";
 import { lensOf, Loading, loadJSON, u, fmt, signed, mean, sum, MONTHS } from "./kit";
 import type { Entry } from "./kit";
 import "./kit/kit.css";
@@ -12,7 +12,7 @@ export interface DashProps { entries: Entry[]; onBack: () => void }
 
 interface DashDef {
   id: string; code: string; title: string; theme: string; line: string;
-  primary: string; coverage: string; preview: () => Promise<Preview>; load: () => Promise<{ default: ComponentType<DashProps> }>;
+  primary: string; coverage: string; region?: { pin: string; name: string }; preview: () => Promise<Preview>; load: () => Promise<{ default: ComponentType<DashProps> }>;
 }
 
 // Card preview: a small series drawn from the dashboard's own data, and one figure.
@@ -60,6 +60,11 @@ const DASHBOARDS: DashDef[] = [
     line: "PV output by district and month, and the monsoon dip.",
     preview: async () => { const f = await metricFile("solar-pv-monthly", "pvout_kwh_kwp_day"); const v = f.state_mean; const hi = Math.max(...(v as number[])), lo = Math.min(...(v as number[])); return { values: v, kind: "line", figure: `${fmt(hi, 1)} → ${fmt(lo, 1)}`, unit: "kWh/kWp/day", caption: `${MONTHS[v.indexOf(hi)]} best, ${MONTHS[v.indexOf(lo)]} worst` }; },
     load: () => import("./Solar") },
+  { id: "nifty-50", code: "BN-DASH-08", title: "NIFTY 50 market history", theme: "Finance", primary: "nifty-50",
+    coverage: "NSE · Dec 2016–Dec 2026", region: { pin: "IN", name: "India" },
+    line: "Ten years of daily index levels: returns, drawdowns and volatility.",
+    preview: async () => { const rs = await loadJSON<{ Date: string; Close: number }[]>(u("/data/nifty-50/NIFTY50_10Y_Master.json")); const v = rs.map((r) => r.Close); const l = rs[rs.length - 1]; return { values: v.filter((_, i) => i % 5 === 0 || i === v.length - 1), kind: "line", figure: fmt(l.Close, 0), unit: "NIFTY 50 close", caption: `${l.Date}, ten-year record` }; },
+    load: () => import("./Nifty50") },
 ];
 
 const lazyCache = new Map<string, ComponentType<DashProps>>();
@@ -126,11 +131,12 @@ function Card({ d, catalog, open }: { d: DashDef; catalog: Entry[]; open: (id: s
   useEffect(() => { let live = true; d.preview().then((x) => live && setP(x)).catch(() => undefined); return () => { live = false; }; }, [d]);
   const entries = catalog.filter((c) => c.dashboard === d.id);
   const onMap = entries.some((c) => c.atlas);
+  const region = d.region ?? { pin: "MH", name: "Maharashtra" };
   return (
-    <button type="button" className="dk-card" data-lens={lensOf(d.theme)} onClick={() => open(d.id)}>
-      <span className="tab label"><span>{d.code}</span><span>{d.theme}</span></span>
+    <button type="button" className="dk-card" data-lens={lensOf(d.theme)} style={d.theme === "Finance" ? ({ "--lens": "#3d5f99" } as CSSProperties) : undefined} onClick={() => open(d.id)}>
+      <span className="tab label" style={{ justifyContent: "flex-end", ...(d.theme === "Finance" ? { background: "var(--lens)", color: "#fff" } : null) }}><span>{d.theme}</span></span>
       <span className="body">
-        <span className="dk-card-state"><span className="dk-pin" aria-hidden="true">MH</span>Maharashtra</span>
+        <span className="dk-card-state"><span className="dk-pin" aria-hidden="true">{region.pin}</span>{region.name}</span>
         <h3>{d.title}</h3>
         <span className="line">{d.line}</span>
         <span className="viz">{p ? <Spark p={p} /> : <span className="dk-spark" />}</span>
@@ -140,15 +146,15 @@ function Card({ d, catalog, open }: { d: DashDef; catalog: Entry[]; open: (id: s
         </span>
       </span>
       <span className="foot label soft">
-        <span>Maharashtra · {d.coverage}</span>
-        <span>{entries.length} dataset{entries.length === 1 ? "" : "s"}{onMap ? " · Map" : ""}</span>
+        <span>{region.name} · {d.coverage}</span>
+        <span>{d.region ? "Daily market data" : `${entries.length} dataset${entries.length === 1 ? "" : "s"}${onMap ? " · Map" : ""}`}</span>
       </span>
     </button>
   );
 }
 
 function Index({ catalog, open }: { catalog: Entry[]; open: (id: string) => void }) {
-  const groups = ["Climate", "Environment", "Energy"];
+  const groups = ["Climate", "Environment", "Energy", "Finance"];
   const linked = catalog.filter((c) => c.dashboard);
   const [q, setQ] = useState("");
   // each dashboard is found by its own words and by the datasets behind it
@@ -170,7 +176,7 @@ function Index({ catalog, open }: { catalog: Entry[]; open: (id: string) => void
           <p className="dk-try label"><span className="soft">Try</span>{TRY.map((w) => <button key={w} type="button" className="dk-try-word" onClick={() => setQ(w)}>{w}</button>)}</p>
         </div>
         <div className="dk-folio label">
-          <span aria-live="polite">{words.length ? `${shown.length} of ${DASHBOARDS.length} dashboards · Maharashtra` : "All dashboards · Maharashtra"}</span>
+          <span aria-live="polite">{words.length ? `${shown.length} of ${DASHBOARDS.length} dashboards` : "All dashboards · Maharashtra & India"}</span>
           <span className="soft">{groups.map((g) => `${g} ${DASHBOARDS.filter((d) => d.theme === g).length}`).join(" · ")}</span>
         </div>
         {words.length && !shown.length ? (
