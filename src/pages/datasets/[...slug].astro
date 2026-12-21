@@ -1887,7 +1887,7 @@ if (dsxQ) {
   --tint-com: #EFE3ED;
 
   /* type */
-  --f-display: "Newsreader", Georgia, serif;   /* trial fonts: see Navbar.astro */
+  --f-display: "Fraunces", Georgia, serif;   /* trial fonts: see Navbar.astro */
   --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -1993,13 +1993,13 @@ a.ext::after { content: " ↗"; font-family: var(--f-mono); font-size: 0.8em; }
 /* type roles */
 .display, h1, h2 {
   font-family: var(--f-display);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: var(--track-display);
   line-height: 1.02;
   text-wrap: balance;
 }
-h3, h4 { font-family: var(--f-display); font-weight: 400; line-height: 1.15; text-wrap: balance; }
-/* each heading font loads one weight: never fake a bold */
+h3, h4 { font-family: var(--f-display); font-weight: 500; line-height: 1.15; text-wrap: balance; }
+/* each heading font loads only a medium and a bold: never fake one */
 html { font-synthesis-weight: none; }
 p, li { text-wrap: pretty; }
 .t-mega { font-size: var(--t-mega); line-height: 0.86; letter-spacing: -0.02em; font-weight: 900; }

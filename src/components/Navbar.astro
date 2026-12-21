@@ -2,12 +2,16 @@
 // Wordmark: always Big Shoulders Display, whatever the trial heading font is
 import '@fontsource/big-shoulders-display/800';
 import '@fontsource/big-shoulders-display/900';
-// TRIAL (experiments branch): five heading fonts, one weight each
-import '@fontsource/newsreader/300.css';
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/fraunces/300.css';
-import '@fontsource/source-serif-4/300.css';
+// TRIAL (experiments branch): five heading fonts, a medium (sub-headings) and a bold (main headings, key figures)
+import '@fontsource/fraunces/500.css';
+import '@fontsource/fraunces/800.css';
 import '@fontsource/schibsted-grotesk/500.css';
+import '@fontsource/schibsted-grotesk/800.css';
+import '@fontsource/dm-serif-display/400.css';
+import '@fontsource/source-serif-4/500.css';
+import '@fontsource/source-serif-4/700.css';
+import '@fontsource/bricolage-grotesque/500.css';
+import '@fontsource/bricolage-grotesque/800.css';
 interface Props {
   code?: string;
   coordsText?: string;
@@ -56,7 +60,9 @@ const isCurrent = (href: string) => {
 // TRIAL: apply the chosen font and background before the page paints
 (() => { try {
   const q = new URLSearchParams(location.search), t = JSON.parse(localStorage.getItem('bn-trial') || '{}');
-  const f = q.get('font') || t.font || 'newsreader', b = q.get('bg') || t.bg || 'stone';
+  const F = ['fraunces','schibsted','dmserif','sourceserif','bricolage'], B = ['stone','mist','white','sage','fog'];
+  let f = q.get('font') || t.font, b = q.get('bg') || t.bg;
+  if (!F.includes(f)) f = 'fraunces'; if (!B.includes(b)) b = 'stone';
   document.documentElement.dataset.font = f; document.documentElement.dataset.bg = b;
 } catch (e) {} })();
 </script>
@@ -170,11 +176,11 @@ const isCurrent = (href: string) => {
   <div class="trial-body" data-trial-body>
     <p class="trial-h label">Heading font</p>
     <div class="trial-row" role="group" aria-label="Heading font">
-      <button type="button" data-trial-font="newsreader" style="font-family:'Newsreader'">1 Newsreader</button>
-      <button type="button" data-trial-font="instrument" style="font-family:'Instrument Serif'">2 Instrument Serif</button>
-      <button type="button" data-trial-font="fraunces" style="font-family:'Fraunces'">3 Fraunces</button>
-      <button type="button" data-trial-font="sourceserif" style="font-family:'Source Serif 4'">4 Source Serif</button>
-      <button type="button" data-trial-font="schibsted" style="font-family:'Schibsted Grotesk'">5 Schibsted Grotesk</button>
+      <button type="button" data-trial-font="fraunces" style="font-family:'Fraunces';font-weight:800">1 Fraunces</button>
+      <button type="button" data-trial-font="schibsted" style="font-family:'Schibsted Grotesk';font-weight:800">2 Schibsted Grotesk</button>
+      <button type="button" data-trial-font="dmserif" style="font-family:'DM Serif Display'">3 DM Serif Display</button>
+      <button type="button" data-trial-font="sourceserif" style="font-family:'Source Serif 4';font-weight:700">4 Source Serif</button>
+      <button type="button" data-trial-font="bricolage" style="font-family:'Bricolage Grotesque';font-weight:800">5 Bricolage Grotesque</button>
     </div>
     <p class="trial-h label">Background</p>
     <div class="trial-row" role="group" aria-label="Background">
@@ -539,15 +545,14 @@ html body .btn--primary:hover, html body .btn--primary.is-hover { background: va
 
 /* ===== TRIAL (experiments branch): heading fonts and backgrounds =====
    Remove this block, the panel and the two trial scripts once a pair is chosen. */
-html[data-font="newsreader"]  { --f-display: "Newsreader", Georgia, serif; }
-html[data-font="instrument"]  { --f-display: "Instrument Serif", Georgia, serif; }
 html[data-font="fraunces"]    { --f-display: "Fraunces", Georgia, serif; }
-html[data-font="sourceserif"] { --f-display: "Source Serif 4", Georgia, serif; }
 html[data-font="schibsted"]   { --f-display: "Schibsted Grotesk", Arial, sans-serif; }
-html[data-font="instrument"] :is(.display, h1, h2) { letter-spacing: 0; }
-html[data-font="schibsted"] :is(.display, h1, h2) { letter-spacing: -0.02em; }
-/* its tabular figures widen the comma and full stop too */
-html[data-font="schibsted"] :is(.display, h1, h2, h3, h4) { font-variant-numeric: normal; }
+html[data-font="dmserif"]     { --f-display: "DM Serif Display", Georgia, serif; }
+html[data-font="sourceserif"] { --f-display: "Source Serif 4", Georgia, serif; }
+html[data-font="bricolage"]   { --f-display: "Bricolage Grotesque", Arial, sans-serif; }
+html:is([data-font="schibsted"], [data-font="bricolage"]) :is(.display, h1, h2) { letter-spacing: -0.02em; }
+/* their tabular figures widen the comma and full stop too */
+html:is([data-font="schibsted"], [data-font="bricolage"]) :is(.display, h1, h2, h3, h4) { font-variant-numeric: normal; }
 
 html[data-bg="stone"]:not([data-theme="dark"]) { --paper: #ECEAE5; --paper-raised: #F8F7F4; --paper-back: color-mix(in srgb, #ECEAE5 95%, #16181C); }
 html[data-bg="mist"]:not([data-theme="dark"])  { --paper: #E6EDF3; --paper-raised: #F7FAFC; --paper-back: color-mix(in srgb, #E6EDF3 95%, #16181C); }
