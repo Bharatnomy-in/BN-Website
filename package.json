@@ -12,9 +12,9 @@
   "dependencies": {
     "@astrojs/react": "^7.1.9",
     "@fontsource/big-shoulders-display": "^5.3.0",
-    "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/geist": "^5.3.0",
     "@fontsource/geist-mono": "^5.3.0",
+    "@fontsource/libre-baskerville": "^5.3.1",
     "astro": "^7.4.13",
     "d3-array": "^3.2.5",
     "d3-axis": "^3.0.1",

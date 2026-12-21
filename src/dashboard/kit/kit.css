@@ -3,9 +3,9 @@
    dark theme values come from Navbar.astro (html[data-theme="dark"]). */
 :root {
   /* colour: one accent, by rule */
-  --paper: #F2F3EF;
+  --paper: #D8E7F0;   /* powder blue */
   --paper-raised: #FBFBF8;
-  --paper-back: color-mix(in srgb, #F2F3EF 96%, #16181C);   /* footer "back cover" */
+  --paper-back: color-mix(in srgb, #D8E7F0 96%, #16181C);   /* footer "back cover" */
   --grid-minor: rgba(22, 24, 28, 0.02);
   --grid-major: rgba(22, 24, 28, 0.05); --dot: rgba(22, 24, 28, 0.20);
   --ink: #16181C;
@@ -31,7 +31,7 @@
   --tint-com: #EFE3ED;
 
   /* type */
-  --f-display: "Cormorant Garamond", Garamond, Georgia, serif;
+  --f-display: "Libre Baskerville", Baskerville, Georgia, serif;
   --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -84,8 +84,8 @@ body.dashboard-page {
 .dk a:hover { text-decoration-thickness: 2px; }
 
 /* type roles */
-:where(.dk) :where(.display, h1, h2) { font-family: var(--f-display); font-weight: 300; letter-spacing: var(--track-display); line-height: 1.02; text-wrap: balance; }
-:where(.dk) h3 { font-family: var(--f-display); font-weight: 300; font-size: 1.3rem; line-height: 1.15; }
+:where(.dk) :where(.display, h1, h2) { font-family: var(--f-display); font-weight: 400; letter-spacing: var(--track-display); line-height: 1.02; text-wrap: balance; }
+:where(.dk) h3 { font-family: var(--f-display); font-weight: 400; font-size: 1.3rem; line-height: 1.15; }
 :where(.dk) { font-synthesis-weight: none; }
 .dk .label { font-family: var(--f-mono); font-size: var(--t-label); font-weight: 500; letter-spacing: var(--track-label); text-transform: uppercase; line-height: 1.4; }
 .dk .soft { color: var(--ink-soft); }
