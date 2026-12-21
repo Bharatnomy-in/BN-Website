@@ -190,12 +190,12 @@ function Index({ catalog, open }: { catalog: Entry[]; open: (id: string) => void
               <h3>{catalog.length - linked.length} more datasets</h3>
               <span className="line">{catalog.filter((c) => !c.dashboard).map((c) => c.title.replace(/ by district$/i, "")).join(" · ")}</span>
             </span>
-            <span className="foot label soft"><span>Datasets page</span><span>→</span></span>
+            <span className="foot label soft"><span>Datasets page</span></span>
           </a>}
         </div>
         <footer className="dk-index-foot">
-          <a className="btn" href={u("/datasets")}><span>All datasets</span><span className="btn-arrow" aria-hidden="true">→</span></a>
-          <a className="btn" href={u("/atlas")}><span>Atlas</span><span className="btn-arrow" aria-hidden="true">→</span></a>
+          <a className="btn" href={u("/datasets")}><span>All datasets</span></a>
+          <a className="btn" href={u("/atlas")}><span>Atlas</span></a>
         </footer>
       </div>
     </div>

@@ -108,10 +108,10 @@ export function DashShell({ entry, also = [], code, title, onBack, children, atl
             <span>{code}</span>
           </p>
           <div className="dk-actions">
-            <a className="btn btn--small" href={datasetUrl(entry.slug)}><span>Dataset</span><span className="btn-arrow" aria-hidden="true">→</span></a>
+            <a className="btn btn--small" href={datasetUrl(entry.slug)}><span>Dataset</span></a>
             {mapEntry ? (
               <a className="btn btn--small" href={atlasUrl(mapEntry.slug, mapEntry.slug === entry.slug ? atlasQuery : {})}>
-                <span>Map</span><span className="btn-arrow" aria-hidden="true">→</span>
+                <span>Map</span>
               </a>
             ) : null}
           </div>

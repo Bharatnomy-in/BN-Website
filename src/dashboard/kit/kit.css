@@ -103,7 +103,6 @@ body.dashboard-page {
   color: var(--ink); background: var(--paper-raised); border: var(--hair); border-radius: 0;
   text-decoration: none; cursor: pointer; transition: box-shadow 120ms linear, transform 120ms linear;
 }
-.dk .btn-arrow { font-family: var(--f-mono); }
 .dk .btn:hover { box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px); }
 .dk .btn--primary { background: var(--ink); color: var(--paper); }
 .dk .btn--primary:hover { box-shadow: 2px 2px 0 var(--accent); }

@@ -496,7 +496,7 @@ function View({ days, skipped, onBack }: { days: Day[]; skipped: number; onBack:
             <span>NSE</span>
           </p>
           <div className="dk-actions">
-            <a className="btn btn--small" href={DATA_URL} download><span>Data (JSON)</span><span className="btn-arrow" aria-hidden="true">→</span></a>
+            <a className="btn btn--small" href={DATA_URL} download><span>Data (JSON)</span></a>
           </div>
         </nav>
         <header className="dk-head">
