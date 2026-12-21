@@ -57,6 +57,25 @@ const isCurrent = (href: string) => {
 ---
 
 <script is:inline>
+// Loading screen: the logo breathes for 1.5s, once per visit (per browser tab)
+(() => { try {
+  if (sessionStorage.getItem('bn-boot')) return;
+  sessionStorage.setItem('bn-boot', '1');
+  const root = document.documentElement;
+  root.classList.add('is-booting');
+  setTimeout(() => {
+    root.classList.add('boot-out');
+    setTimeout(() => root.classList.remove('is-booting', 'boot-out'), 400);
+  }, 1500);
+} catch (e) {} })();
+</script>
+<div class="boot" aria-hidden="true">
+  <span class="boot-mark"><svg class="boot-logo" viewBox="0 0 720 720" width="96" height="96" aria-hidden="true" focusable="false">
+        <circle cx="360" cy="360" r="360" fill="#426BD0" />
+        <path fill="#fff" d="M259.5 207 346.5 207 390 282.3 346.5 357.7 303 282.3 216 433 172.5 508.4 129 433ZM216 433 303 433 346.5 357.7 390 433 346.5 508.4 259.5 508.4ZM433.5 207 520.5 207 564 282.3 520.5 357.7 477 282.3 390 433 346.5 357.7ZM390 433 477 433 520.5 357.7 564 433 520.5 508.4 433.5 508.4Z" />
+      </svg></span>
+</div>
+<script is:inline>
 // TRIAL: apply the chosen font and background before the page paints
 (() => { try {
   const q = new URLSearchParams(location.search), t = JSON.parse(localStorage.getItem('bn-trial') || '{}');
@@ -576,6 +595,39 @@ html[data-bg="fog"]:not([data-theme="dark"])   { --paper: #E7E9EE; --paper-raise
 .trial-row button i { width: 14px; height: 14px; border: 1px solid rgba(22, 24, 28, 0.35); }
 .trial-row button[aria-pressed="true"] { border-color: #16181C; box-shadow: inset 0 0 0 1px #16181C; background: #EEF1FA; }
 @media print { .trial { display: none; } }
+
+/* ------------------------------------------------ loading screen (once per visit) */
+.boot { display: none; }
+html.is-booting { overflow: hidden; }
+html.is-booting .boot {
+  display: grid; place-items: center;
+  position: fixed; inset: 0; z-index: 2147483600;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, var(--dot, rgba(22, 24, 28, 0.2)) 1px, transparent 1.5px);
+  background-size: var(--dot-gap, 20px) var(--dot-gap, 20px);
+  background-position: -1px -1px;
+  transition: opacity 400ms ease;
+}
+html.boot-out .boot { opacity: 0; }
+.boot-mark { position: relative; display: block; width: 96px; height: 96px; }
+.boot-mark::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #426BD0; opacity: 0; }
+.boot-logo { position: relative; display: block; width: 96px; height: 96px; animation: boot-breathe 1500ms ease-in-out both; }
+.boot-mark::before { animation: boot-halo 1500ms ease-out both; }
+@keyframes boot-breathe {
+  0%   { transform: scale(0.9);  opacity: 0.5; }
+  50%  { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(0.97); opacity: 1; }
+}
+@keyframes boot-halo {
+  0%   { transform: scale(0.9); opacity: 0; }
+  35%  { opacity: 0.18; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+/* hold the page's own entrance animations until the logo has gone */
+html.is-booting body *, html.is-booting body *::before, html.is-booting body *::after { animation-play-state: paused; }
+html.is-booting .boot *, html.is-booting .boot *::before { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) { .boot-logo, .boot-mark::before { animation: none; } }
+@media print { .boot { display: none !important; } }
 </style>
 
 <script is:inline>

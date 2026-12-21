@@ -3549,7 +3549,11 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
   grid-column: 1 / -1; grid-row: 1;
   font-size: clamp(3.4rem, 9.6vw, 11rem); line-height: 0.86; font-weight: 900; letter-spacing: -0.02em;
   margin-left: -0.05em;
+  text-transform: uppercase;
 }
+/* in capitals the headline is wider: a step smaller keeps it to three lines, and the marker sits on the capitals */
+.ch-title .title-h1 { font-size: clamp(3rem, 7.4vw, 8.5rem); line-height: 0.92; }
+.title-h1 .hl-mark { top: 0.06em; height: 0.78em; }
 .title-h1 .ln { display: block; }
 /* the first section keeps the original, larger scale (the rest of the site is a step smaller) */
 html:root .ch-title {
@@ -3780,7 +3784,7 @@ html body .five-more .btn--primary { background: var(--ink); color: var(--paper)
   .title-h1, .title-sub,
   .one-text, .one-map, .four-title, .four-why, .four-lines,
   .five-head, .five-who, .five-stats, .five-note, .five-more, .colophon-line, .colophon-sub { grid-column: 1 / -1; grid-row: auto; }
-  .title-h1 { font-size: clamp(3rem, 15vw, 5rem); }
+  .ch-title .title-h1 { font-size: clamp(2.2rem, 10.5vw, 4rem); }
   .title-mark { display: none; }
   .one-text { padding-top: 0; }
   .one-map { margin-top: var(--s-6); }
