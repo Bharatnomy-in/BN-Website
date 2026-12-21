@@ -4,11 +4,8 @@ import Footer from '../components/Footer.astro';
 import Home from '../dashboard/home';
 import fs from 'node:fs';
 import path from 'node:path';
-import '@fontsource/big-shoulders-display/700';
-import '@fontsource/big-shoulders-display/800';
-import '@fontsource/big-shoulders-display/900';
-import '@fontsource/geist/400.css';
-import '@fontsource/geist/500.css';
+import '@fontsource/cormorant-garamond/300.css';
+import '@fontsource/cormorant-garamond/300-italic.css';
 import '@fontsource/geist-mono/400.css';
 
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
@@ -63,15 +60,15 @@ const catalog = pageStats.catalog;
     --lens-com: #7D4E7A;
     --tint-eng: #F8EED2;
     --track-label: 0.08em;
-    --f-display: 'Big Shoulders Display', system-ui, sans-serif;
-    --f-text: 'Geist', system-ui, sans-serif;
+    --f-display: "Cormorant Garamond", Garamond, Georgia, serif;
+    --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
     --f-mono: 'Geist Mono', ui-monospace, monospace;
     --t-label: .72rem;
     --t-small: .9375rem;
     --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
     --s-7: 40px; --s-8: 56px; --s-9: 80px;
     --grid: 40px;
-    --grid-major: rgba(22, 24, 28, .05);
+    --grid-major: rgba(22, 24, 28, .05); --dot: rgba(22, 24, 28, 0.20);
     --gutter: clamp(16px, 4vw, 40px);
     --page-max: 1440px;
     --hair: 1px solid var(--ink);
@@ -90,7 +87,7 @@ const catalog = pageStats.catalog;
   .label { font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: .08em; text-transform: uppercase; }
   .soft { color: var(--ink-soft); }
   .num { font-variant-numeric: tabular-nums; }
-  .display { font-family: var(--f-display); letter-spacing: -.012em; }
+  .display { font-family: var(--f-display); font-weight: 300; font-synthesis-weight: none; letter-spacing: -.012em; }
   .mono { font-family: var(--f-mono); }
   /* page header: the same pattern as Datasets, Atlas and Research */
   .bleed { box-shadow: 0 0 0 100vmax var(--bleed); clip-path: inset(0 -100vmax); background: var(--bleed); }

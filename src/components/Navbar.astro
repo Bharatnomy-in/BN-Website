@@ -176,7 +176,7 @@ html[data-theme="dark"] {
   --paper-raised: #1A2026;
   --paper-back: #171D23;
   --grid-minor: rgba(235, 239, 243, 0.025);
-  --grid-major: rgba(235, 239, 243, 0.07);
+  --grid-major: rgba(235, 239, 243, 0.07); --dot: rgba(235, 239, 243, 0.28);
   --ink: #F0F2F3;
   --ink-soft: #B7C0C9;
   --ink-faint: rgba(240, 242, 243, 0.34);
@@ -222,8 +222,7 @@ html[data-theme="dark"] .back {
   /* a deep night blue, not the bright slate of the light theme */
   background-color: #15213A;
   background-image:
-    linear-gradient(rgba(157, 178, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(157, 178, 255, 0.06) 1px, transparent 1px);
+    radial-gradient(circle, rgba(157, 178, 255, 0.24) 1px, transparent 1.5px);
   border-top-color: #2A3A5E;
 }
 html[data-theme="dark"] .back .back-mark { color: #DDE4F2; }
@@ -419,9 +418,8 @@ html body .btn--primary:hover, html body .btn--primary.is-hover { background: va
   overflow-y: auto;
   background: var(--paper);
   background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px);
-  background-size: var(--grid) var(--grid);
+    radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+  background-size: var(--dot-gap, 20px) var(--dot-gap, 20px);
   color: var(--ink);
 }
 

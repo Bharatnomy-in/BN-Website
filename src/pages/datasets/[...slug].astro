@@ -1,13 +1,8 @@
 ---
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
-import '@fontsource/big-shoulders-display/700';
-import '@fontsource/big-shoulders-display/800';
-import '@fontsource/big-shoulders-display/900';
-import '@fontsource/geist/400.css';
-import '@fontsource/geist/400-italic.css';
-import '@fontsource/geist/500.css';
-import '@fontsource/geist/600.css';
+import '@fontsource/cormorant-garamond/300.css';
+import '@fontsource/cormorant-garamond/300-italic.css';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 
@@ -1870,7 +1865,7 @@ if (dsxQ) {
   --paper-raised: #FBFBF8;
   --paper-back: color-mix(in srgb, #F2F3EF 96%, #16181C);   /* footer "back cover" */
   --grid-minor: rgba(22, 24, 28, 0.02);
-  --grid-major: rgba(22, 24, 28, 0.05);
+  --grid-major: rgba(22, 24, 28, 0.05); --dot: rgba(22, 24, 28, 0.20);
   --ink: #16181C;
   --ink-soft: #4C535C;
   --ink-faint: rgba(22, 24, 28, 0.32);   /* hairlines and ticks only, never text */
@@ -1894,8 +1889,8 @@ if (dsxQ) {
   --tint-com: #EFE3ED;
 
   /* type */
-  --f-display: "Big Shoulders Display", "Archivo", system-ui, sans-serif;
-  --f-text: "Geist", system-ui, sans-serif;
+  --f-display: "Cormorant Garamond", Garamond, Georgia, serif;
+  --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --t-mega: clamp(4.5rem, 14vw, 13rem);
@@ -1935,7 +1930,7 @@ if (dsxQ) {
   --accent: #93A9F5;
   --accent-wash: rgba(147, 169, 245, 0.22);
   --grid-minor: rgba(242, 243, 239, 0.02);
-  --grid-major: rgba(242, 243, 239, 0.05);
+  --grid-major: rgba(242, 243, 239, 0.05); --dot: rgba(242, 243, 239, 0.20);
   background-color: #16181C;
   color: var(--ink);
 }
@@ -1961,14 +1956,11 @@ body {
   caret-color: var(--accent);
   font-variant-numeric: tabular-nums;
   overflow-x: hidden;
-  /* graph paper: hard-stop hairlines, 8px minor, 40px major (not a gradient fill) */
+  /* dot-grid paper, like a bullet journal: fine dots every 20px */
   background-color: var(--paper);
   background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-  background-size: var(--grid) var(--grid), var(--grid) var(--grid), 8px 8px, 8px 8px;
+    radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+  background-size: var(--dot-gap, 20px) var(--dot-gap, 20px);
   background-position: -1px -1px;
 }
 
@@ -2003,12 +1995,14 @@ a.ext::after { content: " ↗"; font-family: var(--f-mono); font-size: 0.8em; }
 /* type roles */
 .display, h1, h2 {
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 300;
   letter-spacing: var(--track-display);
-  line-height: 0.94;
+  line-height: 1.02;
   text-wrap: balance;
 }
-h3, h4 { font-family: var(--f-text); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+h3, h4 { font-family: var(--f-display); font-weight: 300; line-height: 1.15; text-wrap: balance; }
+/* only Cormorant Garamond Light is loaded: never fake a bold */
+html { font-synthesis-weight: none; }
 p, li { text-wrap: pretty; }
 .t-mega { font-size: var(--t-mega); line-height: 0.86; letter-spacing: -0.02em; font-weight: 900; }
 .t-xl { font-size: var(--t-xl); }

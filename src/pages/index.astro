@@ -1,13 +1,8 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import '@fontsource/big-shoulders-display/700';
-import '@fontsource/big-shoulders-display/800';
-import '@fontsource/big-shoulders-display/900';
-import '@fontsource/geist/400.css';
-import '@fontsource/geist/400-italic.css';
-import '@fontsource/geist/500.css';
-import '@fontsource/geist/600.css';
+import '@fontsource/cormorant-garamond/300.css';
+import '@fontsource/cormorant-garamond/300-italic.css';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 import aqiFile from '../data/aqi_days_above_100_pct.json';
@@ -1329,7 +1324,7 @@ const censusSlots: Record<string, string> = {
       <p class="colophon-sub">We are building our first body of work in public, and we will email when research, datasets or dashboards go live, only when there is something real to share. Until then, browse the datasets.</p>
       <div class="colophon-small mono soft">
         <p>Srikar, Partner &amp; CEO · Kartik, Partner · Sanchit, Partner</p>
-        <p>Set in Big Shoulders Display and Geist. Maps drawn from Census 2011 district boundaries (DataMeet). Data: India Meteorological Department.</p>
+        <p>Set in Cormorant Garamond and Arial. Maps drawn from Census 2011 district boundaries (DataMeet). Data: India Meteorological Department.</p>
       </div>
     </div>
   </section>
@@ -2987,7 +2982,7 @@ if (census && act) {
   --paper-raised: #FBFBF8;
   --paper-back: color-mix(in srgb, #F2F3EF 96%, #16181C);   /* footer "back cover" */
   --grid-minor: rgba(22, 24, 28, 0.02);
-  --grid-major: rgba(22, 24, 28, 0.05);
+  --grid-major: rgba(22, 24, 28, 0.05); --dot: rgba(22, 24, 28, 0.20);
   --ink: #16181C;
   --ink-soft: #4C535C;
   --ink-faint: rgba(22, 24, 28, 0.32);   /* hairlines and ticks only, never text */
@@ -3011,8 +3006,8 @@ if (census && act) {
   --tint-com: #EFE3ED;
 
   /* type */
-  --f-display: "Big Shoulders Display", "Archivo", system-ui, sans-serif;
-  --f-text: "Geist", system-ui, sans-serif;
+  --f-display: "Cormorant Garamond", Garamond, Georgia, serif;
+  --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --t-mega: clamp(4.5rem, 14vw, 13rem);
@@ -3052,7 +3047,7 @@ if (census && act) {
   --accent: #93A9F5;
   --accent-wash: rgba(147, 169, 245, 0.22);
   --grid-minor: rgba(242, 243, 239, 0.02);
-  --grid-major: rgba(242, 243, 239, 0.05);
+  --grid-major: rgba(242, 243, 239, 0.05); --dot: rgba(242, 243, 239, 0.20);
   background-color: #16181C;
   color: var(--ink);
 }
@@ -3078,14 +3073,11 @@ body {
   caret-color: var(--accent);
   font-variant-numeric: tabular-nums;
   overflow-x: hidden;
-  /* graph paper: hard-stop hairlines, 8px minor, 40px major (not a gradient fill) */
+  /* dot-grid paper, like a bullet journal: fine dots every 20px */
   background-color: var(--paper);
   background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-  background-size: var(--grid) var(--grid), var(--grid) var(--grid), 8px 8px, 8px 8px;
+    radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+  background-size: var(--dot-gap, 20px) var(--dot-gap, 20px);
   background-position: -1px -1px;
 }
 
@@ -3120,12 +3112,14 @@ a.ext::after { content: " ↗"; font-family: var(--f-mono); font-size: 0.8em; }
 /* type roles */
 .display, h1, h2 {
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 300;
   letter-spacing: var(--track-display);
-  line-height: 0.94;
+  line-height: 1.02;
   text-wrap: balance;
 }
-h3, h4 { font-family: var(--f-text); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+h3, h4 { font-family: var(--f-display); font-weight: 300; line-height: 1.15; text-wrap: balance; }
+/* only Cormorant Garamond Light is loaded: never fake a bold */
+html { font-synthesis-weight: none; }
 p, li { text-wrap: pretty; }
 .t-mega { font-size: var(--t-mega); line-height: 0.86; letter-spacing: -0.02em; font-weight: 900; }
 .t-xl { font-size: var(--t-xl); }
@@ -3479,19 +3473,16 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
   --sc-canvas: #F2F3EF;  --sc-surface: #FBFBF8;
   --sc-ink:    #16181C;  --sc-ink-soft: #4C535C;
   --sc-accent: #2346C7;  --sc-accent-ink: #F7F8F4;
-  --sc-font-display: "Big Shoulders Display", "Archivo", system-ui, sans-serif;
-  --sc-font-text:    "Geist", system-ui, sans-serif;
+  --sc-font-display: "Cormorant Garamond", Garamond, Georgia, serif;
+  --sc-font-text:    Arial, "Helvetica Neue", Helvetica, sans-serif;
 }
 
 /* the engine's stylesheet also styles body; restate our paper with more weight */
 body.home {
   background-color: var(--paper);
   background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-  background-size: var(--grid) var(--grid), var(--grid) var(--grid), 8px 8px, 8px 8px;
+    radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+  background-size: var(--dot-gap, 20px) var(--dot-gap, 20px);
   background-position: -1px -1px;
   color: var(--ink);
   font-size: var(--t-body);
@@ -3510,9 +3501,8 @@ html body .title-actions .btn--primary:hover { background: var(--ink); border-co
 .ch-tint {
   background-color: var(--ch-tint);
   background-image:
-    linear-gradient(rgba(22, 24, 28, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(22, 24, 28, 0.045) 1px, transparent 1px);
-  background-size: var(--grid) var(--grid);
+    radial-gradient(circle, rgba(22, 24, 28, 0.18) 1px, transparent 1.5px);
+  background-size: var(--dot-gap, 20px) var(--dot-gap, 20px);
   border-top: var(--hair); border-bottom: var(--hair);
 }
 .ch-one { --ch-tint: var(--tint-mac); }
@@ -3607,15 +3597,12 @@ html:root .ch-title {
 .rail-note { width: min(32rem, 82vw); display: grid; gap: var(--s-4); align-content: center; border-left: var(--hair); padding-left: var(--s-6); }
 
 /* ------------------------------------------ ch. III · the hand-shaded census */
-.ch-three { --grid-minor: rgba(22, 24, 28, 0.03); --grid-major: rgba(22, 24, 28, 0.075); }
+.ch-three { --grid-minor: rgba(22, 24, 28, 0.03); --grid-major: rgba(22, 24, 28, 0.075); --dot: rgba(22, 24, 28, 0.30); }
 .census-stage {
   background-color: var(--paper-raised);
   background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-  background-size: var(--grid) var(--grid), var(--grid) var(--grid), 8px 8px, 8px 8px;
+    radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+  background-size: var(--dot-gap, 20px) var(--dot-gap, 20px);
   border-top: var(--hair); border-bottom: var(--hair);
 }
 .census-wrap { max-width: var(--page-max); height: 100%; margin-inline: auto; padding: calc(var(--s-4) + 50px) var(--gutter) var(--s-4); /* 50px: the sticky navbar */ display: grid; grid-template-rows: auto 1fr; gap: var(--s-3); }
@@ -3882,8 +3869,8 @@ html body .five-more .btn--primary { background: var(--ink); color: var(--paper)
   --sc-hairline-strong: color-mix(in oklab, var(--sc-ink) 22%, transparent);
 
   /* --- type. Two families max. Display carries voice, text carries prose. - */
-  --sc-font-display: "Instrument Sans", "Geist", system-ui, sans-serif;
-  --sc-font-text:    "Geist", system-ui, sans-serif;
+  --sc-font-display: "Cormorant Garamond", Garamond, Georgia, serif;
+  --sc-font-text:    Arial, "Helvetica Neue", Helvetica, sans-serif;
   --sc-font-mono:    "Geist Mono", ui-monospace, monospace;
 
   /* Fluid ramp. Tracking tightens as size grows because a face set at 6rem
