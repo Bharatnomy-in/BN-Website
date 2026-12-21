@@ -1,8 +1,6 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import '@fontsource/libre-baskerville/400.css';
-import '@fontsource/libre-baskerville/400-italic.css';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 import aqiFile from '../data/aqi_days_above_100_pct.json';
@@ -1168,7 +1166,7 @@ const censusSlots: Record<string, string> = {
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={u("/favicon.png")} type="image/png" />
     <link rel="apple-touch-icon" href={u("/apple-touch-icon.png")} />
-    <meta name="theme-color" content="#D8E7F0" />
+    <meta name="theme-color" content="#ECEAE5" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="home" data-base={BASE}>
@@ -1324,7 +1322,7 @@ const censusSlots: Record<string, string> = {
       <p class="colophon-sub">We are building our first body of work in public, and we will email when research, datasets or dashboards go live, only when there is something real to share. Until then, browse the datasets.</p>
       <div class="colophon-small mono soft">
         <p>Srikar, Partner &amp; CEO · Kartik, Partner · Sanchit, Partner</p>
-        <p>Set in Libre Baskerville and Arial. Maps drawn from Census 2011 district boundaries (DataMeet). Data: India Meteorological Department.</p>
+        <p>Set in Arial, with Geist Mono for labels. Maps drawn from Census 2011 district boundaries (DataMeet). Data: India Meteorological Department.</p>
       </div>
     </div>
   </section>
@@ -2978,9 +2976,9 @@ if (census && act) {
 /* DESIGN.md §2. Every colour, size and rhythm on the site comes from here. */
 :root {
   /* colour: one accent, by rule */
-  --paper: #D8E7F0;   /* powder blue */
+  --paper: #ECEAE5;   /* trial backgrounds: see Navbar.astro */
   --paper-raised: #FBFBF8;
-  --paper-back: color-mix(in srgb, #D8E7F0 96%, #16181C);   /* footer "back cover" */
+  --paper-back: color-mix(in srgb, #ECEAE5 96%, #16181C);   /* footer "back cover" */
   --grid-minor: rgba(22, 24, 28, 0.02);
   --grid-major: rgba(22, 24, 28, 0.05); --dot: rgba(22, 24, 28, 0.20);
   --ink: #16181C;
@@ -3006,7 +3004,7 @@ if (census && act) {
   --tint-com: #EFE3ED;
 
   /* type */
-  --f-display: "Libre Baskerville", Baskerville, Georgia, serif;
+  --f-display: "Newsreader", Georgia, serif;   /* trial fonts: see Navbar.astro */
   --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -3118,7 +3116,7 @@ a.ext::after { content: " ↗"; font-family: var(--f-mono); font-size: 0.8em; }
   text-wrap: balance;
 }
 h3, h4 { font-family: var(--f-display); font-weight: 400; line-height: 1.15; text-wrap: balance; }
-/* only Libre Baskerville Regular is loaded: never fake a bold */
+/* each heading font loads one weight: never fake a bold */
 html { font-synthesis-weight: none; }
 p, li { text-wrap: pretty; }
 .t-mega { font-size: var(--t-mega); line-height: 0.86; letter-spacing: -0.02em; font-weight: 900; }
@@ -3470,10 +3468,10 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 /* ===== Inlined from src/styles/home.css ===== */
 /* Home (BN-000). Scroll interaction tokens follow the site design system. */
 :root {
-  --sc-canvas: #D8E7F0;  --sc-surface: #FBFBF8;
+  --sc-canvas: var(--paper);  --sc-surface: #FBFBF8;
   --sc-ink:    #16181C;  --sc-ink-soft: #4C535C;
   --sc-accent: #2346C7;  --sc-accent-ink: #F7F8F4;
-  --sc-font-display: "Libre Baskerville", Baskerville, Georgia, serif;
+  --sc-font-display: var(--f-display);
   --sc-font-text:    Arial, "Helvetica Neue", Helvetica, sans-serif;
 }
 
@@ -3869,7 +3867,7 @@ html body .five-more .btn--primary { background: var(--ink); color: var(--paper)
   --sc-hairline-strong: color-mix(in oklab, var(--sc-ink) 22%, transparent);
 
   /* --- type. Two families max. Display carries voice, text carries prose. - */
-  --sc-font-display: "Libre Baskerville", Baskerville, Georgia, serif;
+  --sc-font-display: var(--f-display);
   --sc-font-text:    Arial, "Helvetica Neue", Helvetica, sans-serif;
   --sc-font-mono:    "Geist Mono", ui-monospace, monospace;
 

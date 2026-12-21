@@ -1,8 +1,6 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import '@fontsource/libre-baskerville/400.css';
-import '@fontsource/libre-baskerville/400-italic.css';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 
@@ -987,7 +985,7 @@ const pageDescription = "Bharatnomy is an independent research firm studying Ind
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={u("/favicon.png")} type="image/png" />
     <link rel="apple-touch-icon" href={u("/apple-touch-icon.png")} />
-    <meta name="theme-color" content="#D8E7F0" />
+    <meta name="theme-color" content="#ECEAE5" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="" data-base={BASE}>
@@ -1163,9 +1161,9 @@ initLeaders();
 /* DESIGN.md §2. Every colour, size and rhythm on the site comes from here. */
 :root {
   /* colour: one accent, by rule */
-  --paper: #D8E7F0;   /* powder blue */
+  --paper: #ECEAE5;   /* trial backgrounds: see Navbar.astro */
   --paper-raised: #FBFBF8;
-  --paper-back: color-mix(in srgb, #D8E7F0 96%, #16181C);   /* footer "back cover" */
+  --paper-back: color-mix(in srgb, #ECEAE5 96%, #16181C);   /* footer "back cover" */
   --grid-minor: rgba(22, 24, 28, 0.02);
   --grid-major: rgba(22, 24, 28, 0.05); --dot: rgba(22, 24, 28, 0.20);
   --ink: #16181C;
@@ -1191,7 +1189,7 @@ initLeaders();
   --tint-com: #EFE3ED;
 
   /* type */
-  --f-display: "Libre Baskerville", Baskerville, Georgia, serif;
+  --f-display: "Newsreader", Georgia, serif;   /* trial fonts: see Navbar.astro */
   --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -1303,7 +1301,7 @@ a.ext::after { content: " ↗"; font-family: var(--f-mono); font-size: 0.8em; }
   text-wrap: balance;
 }
 h3, h4 { font-family: var(--f-display); font-weight: 400; line-height: 1.15; text-wrap: balance; }
-/* only Libre Baskerville Regular is loaded: never fake a bold */
+/* each heading font loads one weight: never fake a bold */
 html { font-synthesis-weight: none; }
 p, li { text-wrap: pretty; }
 .t-mega { font-size: var(--t-mega); line-height: 0.86; letter-spacing: -0.02em; font-weight: 900; }

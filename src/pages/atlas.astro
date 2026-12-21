@@ -1,8 +1,6 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import '@fontsource/libre-baskerville/400.css';
-import '@fontsource/libre-baskerville/400-italic.css';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -282,7 +280,7 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={u("/favicon.png")} type="image/png" />
     <link rel="apple-touch-icon" href={u("/apple-touch-icon.png")} />
-    <meta name="theme-color" content="#D8E7F0" />
+    <meta name="theme-color" content="#ECEAE5" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="atlas-page" data-base={BASE}>
@@ -1188,7 +1186,7 @@ async function savePNG(panels, source) {
     out.width = W;
     out.height = H;
     const g = out.getContext('2d');
-    g.fillStyle = '#D8E7F0';
+    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#ECEAE5';
     g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(22,24,28,0.05)';
     g.lineWidth = 1;
@@ -1242,7 +1240,7 @@ async function savePNG(panels, source) {
         const p = panels[0];
         fit(await toImage(p), { x: 60, y: 170, w: 1100, h: 780 });
         g.fillStyle = '#16181C';
-        g.font = '400 64px \"Libre Baskerville\", Baskerville, Georgia, serif';
+        g.font = `400 64px ${getComputedStyle(document.documentElement).getPropertyValue('--f-display').trim()}`;
         g.fillText(p.title, 60, 100);
         g.font = '500 20px "Geist Mono", monospace';
         g.fillStyle = '#4C535C';
@@ -1269,7 +1267,7 @@ async function savePNG(panels, source) {
             g.fillStyle = '#16181C';
             g.font = '800 22px "Geist Mono", monospace';
             g.fillText(i ? 'B' : 'A', x, 64);
-            const ty = wrap(p.title, x + 34, 68, colW - 34, 44, '400 40px \"Libre Baskerville\", Baskerville, Georgia, serif');
+            const ty = wrap(p.title, x + 34, 68, colW - 34, 44, `400 40px ${getComputedStyle(document.documentElement).getPropertyValue('--f-display').trim()}`);
             g.fillStyle = '#4C535C';
             g.font = '500 16px "Geist Mono", monospace';
             g.fillText(p.subtitle.toUpperCase(), x, ty + 2);
@@ -1292,7 +1290,7 @@ async function savePNG(panels, source) {
     g.fillStyle = '#4C535C';
     wrap(source.toUpperCase(), 60, H - 90, 1300, 22, '400 14px "Geist Mono", monospace');
     g.fillStyle = '#16181C';
-    g.font = '400 22px \"Libre Baskerville\", Baskerville, Georgia, serif';
+    g.font = `400 22px ${getComputedStyle(document.documentElement).getPropertyValue('--f-display').trim()}`;
     g.fillText('BHARATNOMY', W - 190, H - 30);
     const blob = await new Promise((r) => out.toBlob((b) => r(b), 'image/png'));
     const a = document.createElement('a');
@@ -2346,9 +2344,9 @@ initLeaders();
 /* DESIGN.md §2. Every colour, size and rhythm on the site comes from here. */
 :root {
   /* colour: one accent, by rule */
-  --paper: #D8E7F0;   /* powder blue */
+  --paper: #ECEAE5;   /* trial backgrounds: see Navbar.astro */
   --paper-raised: #FBFBF8;
-  --paper-back: color-mix(in srgb, #D8E7F0 96%, #16181C);   /* footer "back cover" */
+  --paper-back: color-mix(in srgb, #ECEAE5 96%, #16181C);   /* footer "back cover" */
   --grid-minor: rgba(22, 24, 28, 0.02);
   --grid-major: rgba(22, 24, 28, 0.05); --dot: rgba(22, 24, 28, 0.20);
   --ink: #16181C;
@@ -2374,7 +2372,7 @@ initLeaders();
   --tint-com: #EFE3ED;
 
   /* type */
-  --f-display: "Libre Baskerville", Baskerville, Georgia, serif;
+  --f-display: "Newsreader", Georgia, serif;   /* trial fonts: see Navbar.astro */
   --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -2486,7 +2484,7 @@ a.ext::after { content: " ↗"; font-family: var(--f-mono); font-size: 0.8em; }
   text-wrap: balance;
 }
 h3, h4 { font-family: var(--f-display); font-weight: 400; line-height: 1.15; text-wrap: balance; }
-/* only Libre Baskerville Regular is loaded: never fake a bold */
+/* each heading font loads one weight: never fake a bold */
 html { font-synthesis-weight: none; }
 p, li { text-wrap: pretty; }
 .t-mega { font-size: var(--t-mega); line-height: 0.86; letter-spacing: -0.02em; font-weight: 900; }

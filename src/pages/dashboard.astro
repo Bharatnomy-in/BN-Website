@@ -4,8 +4,6 @@ import Footer from '../components/Footer.astro';
 import Home from '../dashboard/home';
 import fs from 'node:fs';
 import path from 'node:path';
-import '@fontsource/libre-baskerville/400.css';
-import '@fontsource/libre-baskerville/400-italic.css';
 import '@fontsource/geist-mono/400.css';
 
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
@@ -26,7 +24,7 @@ const catalog = pageStats.catalog;
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={u('/favicon.png')} type="image/png" />
     <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
-    <meta name="theme-color" content="#D8E7F0" />
+    <meta name="theme-color" content="#ECEAE5" />
   </head>
   <body class="dashboard-page" data-base={BASE}>
     <a class="dashboard-skip" href="#main">Skip to content</a>
@@ -47,7 +45,7 @@ const catalog = pageStats.catalog;
 </html>
 <style is:global>
   :root {
-    --paper: #D8E7F0;   /* powder blue */
+    --paper: #ECEAE5;   /* trial backgrounds: see Navbar.astro */
     --paper-raised: #FBFBF8;
     --ink: #16181C;
     --ink-soft: #4C535C;
@@ -60,7 +58,7 @@ const catalog = pageStats.catalog;
     --lens-com: #7D4E7A;
     --tint-eng: #F8EED2;
     --track-label: 0.08em;
-    --f-display: "Libre Baskerville", Baskerville, Georgia, serif;
+    --f-display: "Newsreader", Georgia, serif;   /* trial fonts: see Navbar.astro */
     --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
     --f-mono: 'Geist Mono', ui-monospace, monospace;
     --t-label: .72rem;
