@@ -930,10 +930,12 @@ const button = (label: string, o: any = {}) => {
 const panel = (title: string, rows: any[], o: any = {}) => `<section class="panel${o.class ? ' ' + o.class : ''}"${o.id ? ` id="${escapeHtml(o.id)}"` : ''} aria-label="${escapeHtml(title)}"${o.tone ? ` data-tone="${escapeHtml(o.tone)}"` : ''}><h3 class="label panel-title">${escapeHtml(title)}</h3><dl class="panel-rows">${rows.map((r) => `<div class="panel-row"><dt class="label soft">${escapeHtml(r.label)}</dt><dd class="panel-val num">${escapeHtml(r.value)}${r.note ? `<span class="label soft panel-note">${escapeHtml(r.note)}</span>` : ''}</dd></div>`).join('')}</dl>${o.foot ? `<p class="label soft panel-foot">${escapeHtml(o.foot)}</p>` : ''}</section>`;
 const ticker = (facts: string[], o: any = {}) => { const label = o.label ?? 'Latest readings', speed = o.speed ?? 90, dur = Math.round(facts.join('   ').length / 120 * speed); const list = facts.map((f) => `<li>${escapeHtml(f)}</li>`).join(''); return `<section class="ticker" aria-label="${escapeHtml(label)}" tabindex="0" style="--ticker-dur:${dur}s"><div class="ticker-track"><ul class="ticker-list label">${list}</ul><ul class="ticker-list label ticker-dup" aria-hidden="true">${list}</ul></div></section>`; };
 const margin = (body: string, o: any = {}) => `<aside class="mnote${o.class ? ' ' + o.class : ''}"${o.to ? ` data-leader-to="${escapeHtml(o.to)}"` : ''}${o.at ? ` data-leader-at="${escapeHtml(o.at)}"` : ''}>${o.label ? `<span class="label mnote-label">${escapeHtml(o.label)}</span>` : ''}${body}</aside>`;
-const highlighter = (text: string, seed = 'hl') => {
+// Stack of words that take turns in one place; the first is what shows without JavaScript.
+const flipWords = (words: string[]) => `<span class="flip" data-flip>${words.map((w, i) => `<span class="flip-w${i ? '' : ' is-on'}">${[...w].map((c, k) => `<span class="flip-c" style="--k:${k}">${escapeHtml(c)}</span>`).join('')}</span>`).join('')}</span>`;
+const highlighter = (text: string, seed = 'hl', inner?: string) => {
   const words = text.split(/\s+/);
   const mark = (k: number) => { const r = rng(`${seed}-${k}`); const top = Array.from({ length: 5 }, (_, i) => [i * 25, 4 + r() * 4]); const bot = Array.from({ length: 5 }, (_, i) => [100 - i * 25, 16 + r() * 3.5]); return 'M' + [...top, ...bot].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L') + ' Z'; };
-  return `<span class="hl-group">${words.map((w, i) => `<span class="hl${i < words.length - 1 ? ' hl--join' : ''}"><svg class="hl-mark" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="${mark(i)}" /></svg><span class="hl-text">${escapeHtml(w)}</span></span>${i < words.length - 1 ? ' ' : ''}`).join('')}</span>`;
+  return `<span class="hl-group">${words.map((w, i) => `<span class="hl${i < words.length - 1 ? ' hl--join' : ''}"><svg class="hl-mark" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="${mark(i)}" /></svg><span class="hl-text">${inner ?? escapeHtml(w)}</span></span>${i < words.length - 1 ? ' ' : ''}`).join('')}</span>`;
 };
 const indexCard = (body: string, o: any = {}) => { const seed = o.seed ?? o.title ?? 'card', tiltDeg = tilt(seed, o.max ?? 0.8), Tag = o.as ?? 'article', H = o.titleTag ?? 'h3'; return `<${Tag} class="card${o.class ? ' ' + escapeHtml(o.class) : ''}" data-tone="${escapeHtml(o.tone ?? '')}" style="--tilt:${tiltDeg}deg">${o.tape ? '<span class="tape tape--card" aria-hidden="true"></span>' : ''}${o.title ? `<${H} class="display card-title">${escapeHtml(o.title)}</${H}>` : ''}${o.meta ? `<p class="label card-meta">${escapeHtml(o.meta)}</p>` : ''}<div class="card-body">${body}</div></${Tag}>`; };
 const lensTab = (o: any) => { return `<article class="lens lens--${o.lens}${o.class ? ' ' + o.class : ''}"><div class="lens-page"><h3 class="display t-l lens-name">${escapeHtml(o.name)}</h3><p class="lens-line">${escapeHtml(o.line)}</p><ul class="lens-focus label">${o.focus.map((f: string) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div></article>`; };
@@ -1128,7 +1130,6 @@ const nR = L3[1].frames.length, atR = atK(nR);
 const kRLast = L3[1].frames.findIndex((f: any) => f.tick === F.rain.lastLabel);
 const nA = L3[2].frames.length, atA = atK(nA);
 const sgn = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '0');
-const rainSpan = s.rain_last_year - s.rain_first_year + 1;
 const censusSlots: Record<string, string> = {
   temperature: [
   `<p class="census-line" data-sc-cue="${at(0)} 1 0.03 0.005">In the ${escapeHtml(s.decade_first)}, the average district had <strong><span class="cnt" data-sc-count="0 ${s.p90_days_first}" data-sc-count-at="${at(0)} ${at(0)+0.06}">${s.p90_days_first}</span><span class="cnt-static">${s.p90_days_first}</span> days</strong> a year hotter than its own 1991 to 2020 normal for that time of year.</p>`,
@@ -1202,8 +1203,10 @@ const censusSlots: Record<string, string> = {
     </svg>
     <div class="sheet title-sheet">
       <h1 id="h-title" class="display title-h1">
-        <span class="ln">India's economy,</span>
-        <span class="ln">read as <Fragment set:html={highlighter("one connected system.", "home-h1")} /></span>
+        <span class="sr-title">India's data curated for you.</span>
+        <span class="ln" aria-hidden="true">India's <Fragment set:html={highlighter("data", "home-h1-a", flipWords(["data", "markets", "economy", "climate"]))} /></span>
+        <span class="ln" aria-hidden="true">curated for</span>
+        <span class="ln" aria-hidden="true"><Fragment set:html={highlighter("you", "home-h1", flipWords(["you", "industries", "government"]) + ".")} /></span>
       </h1>
       <div class="title-sub">
         <p class="t-lead">Bharatnomy is an independent research firm studying India's economy layer by layer, because they move together.</p>
@@ -1216,6 +1219,35 @@ const censusSlots: Record<string, string> = {
     </div>
     <Fragment set:html={ticker((s.home_ticker ?? s.ticker).map((t) => t.text), {label:"Readings from our datasets", speed:30})} />
   </section>
+
+  <script is:inline>
+  // Hero headline: the first and third lines each flip on their own clock. Holds while hovered.
+  (() => {
+    const h1 = document.querySelector('.title-h1'), flips = [...h1.querySelectorAll('[data-flip]')];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement, EVERY = [2200, 2900];
+    const turn = (box) => {
+      const words = [...box.children], from = box.querySelector('.is-on');
+      // any word but the one showing, at random
+      const rest = words.filter((w) => w !== from), to = rest[Math.floor(Math.random() * rest.length)];
+      const w0 = box.offsetWidth;
+      for (const w of words) w.classList.remove('is-out');
+      from.classList.replace('is-on', 'is-out'); to.classList.add('is-on'); box.classList.add('is-flipping');
+      const w1 = box.offsetWidth;
+      // the box (and the highlighter behind it) slides to the new word's width
+      box.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: 760, easing: 'cubic-bezier(0.65, 0, 0.15, 1)' });
+    };
+    let held = false;
+    h1.addEventListener('pointerenter', (e) => { held = e.pointerType === 'mouse'; });
+    h1.addEventListener('pointerleave', () => { held = false; });
+    flips.forEach((box, i) => {
+      setInterval(() => {
+        if (held || document.hidden || root.classList.contains('is-booting') || h1.getBoundingClientRect().bottom < 0) return;
+        turn(box);
+      }, EVERY[i]);
+    });
+  })();
+  </script>
 
   <script is:inline>
   // Hero logo: pointer depth, scroll drift, and a sweep of light once it has landed and every 9s
@@ -1255,9 +1287,9 @@ const censusSlots: Record<string, string> = {
     <div class="sc-stage census-stage" data-sc-stage>
       <div class="census-wrap">
         <h2 id="h-three" class="display t-l census-title">
-          <span data-layer-title="temperature">{span} summers, shaded by hand.</span>
-          <span data-layer-title="rainfall" hidden>{rainSpan} monsoons, shaded by hand.</span>
-          <span data-layer-title="aqi" hidden>{F.aqi.years} years of air, shaded by hand.</span>
+          <span data-layer-title="temperature">See how India's heat has changed.</span>
+          <span data-layer-title="rainfall" hidden>See how India's rainfall has changed.</span>
+          <span data-layer-title="aqi" hidden>See how India's air quality has changed.</span>
         </h2>
         <Fragment set:html={census(censusSlots)} />
       </div>
@@ -1285,9 +1317,8 @@ const censusSlots: Record<string, string> = {
   <!-- ===================================================== CH. III · STANDARDS -->
   <section class="ch ch-four ground-ink" data-chapter="CH. III · STANDARDS" aria-labelledby="h-four">
     <div class="sheet four-sheet">
-      <h2 id="h-four" class="display t-xl four-title" data-sc-in>Every claim cited. <Fragment set:html={highlighter("Every dataset open.", "std")} /></h2>
+      <h2 id="h-four" class="display t-xl four-title" data-sc-in>Why now?</h2>
       <div class="four-why" data-sc-in data-sc-stagger="60">
-        <p class="label soft">Why now</p>
         <p class="t-lead">Democratic backsliding and social-media-driven misinformation are weakening the evidence base behind public decisions.</p>
         <p>At the same time, most existing research on India's economy defaults toward partisan framing or sits behind institutional paywalls. Not because researchers set out to be partisan or exclusive, but because that is the path of least resistance.</p>
         <p>Bharatnomy is built against that default. We are independent by design, and we are writing for people outside the room where policy gets written.</p>
@@ -1318,8 +1349,7 @@ const censusSlots: Record<string, string> = {
         <Fragment set:html={lensTab({class:"rail-item",n:4,lens:"eqt",name:"Equity markets",line:"What is actually moving Indian capital markets, and why, separated from market narrative.",focus:['Capital markets','Market drivers','Investor behaviour']})} />
         <Fragment set:html={lensTab({class:"rail-item",n:5,lens:"com",name:"Commodity markets",line:"The real-economy forces behind commodity prices, not the headline number alone.",focus:['Price formation','Supply dynamics','The real economy']})} />
         <div class="rail-item rail-head">
-          <p class="t-lead">Where we are putting research attention. We treat these five areas as connected, not separate.</p>
-          <p class="soft">The same district looks different through each lens. We read all five, and the links between them.</p>
+          <p class="t-lead">The same district looks different through each lens. We read all five, and the links between them.</p>
         </div>
       </div>
     </div>
@@ -3596,7 +3626,21 @@ html:root .ch-title {
 .ch-title .title-actions .btn { font-size: 16px; min-height: 44px; padding: 10px 18px; }
 .ch-title .ticker { font-size: 11.52px; margin-top: var(--s-6); }   /* sits a little lower under the hero */
 .js .title-h1 .ln { animation: ln-rise 760ms var(--ease-out) both; }
-.js .title-h1 .ln:nth-child(2) { animation-delay: 90ms; }
+.js .title-h1 .ln:nth-of-type(3) { animation-delay: 90ms; }
+.js .title-h1 .ln:nth-of-type(4) { animation-delay: 180ms; }
+.title-h1 .ln { white-space: nowrap; }
+.sr-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* words that roll over in place, letter by letter: the old letter leaves through the top as the new
+   one follows it up from below. The current word sets the width, the others wait on top of it. */
+.flip { position: relative; display: inline-block; }
+.flip-w { display: inline-block; position: absolute; left: 0; top: 0; visibility: hidden; clip-path: inset(-0.04em -0.1em -0.05em); }
+.flip-w.is-on { position: relative; visibility: visible; }
+.flip-w.is-out { visibility: visible; }
+.flip-c { display: inline-block; }
+.is-flipping :is(.is-on, .is-out) .flip-c { animation: flip-in 640ms cubic-bezier(0.65, 0, 0.15, 1) calc(var(--k) * 26ms) both; }
+.is-flipping .is-out .flip-c { animation-name: flip-out; }
+@keyframes flip-in { from { transform: translateY(1.2em); } to { transform: none; } }
+@keyframes flip-out { from { transform: none; } to { transform: translateY(-1.2em); } }
 @keyframes ln-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .title-sub { grid-column: 1 / 9; grid-row: 2; display: grid; gap: var(--s-4); align-content: start; }
 .title-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-3); }
@@ -3813,7 +3857,7 @@ html body .five-more .btn--primary { background: var(--ink); color: var(--paper)
   .title-h1, .title-sub,
   .one-text, .one-map, .four-title, .four-why, .four-lines,
   .five-head, .five-who, .five-note, .five-more, .colophon-line, .colophon-sub { grid-column: 1 / -1; grid-row: auto; }
-  .title-h1 { font-size: clamp(3rem, 15vw, 5rem); }
+  .title-h1 { font-size: clamp(2.2rem, 11.6vw, 5rem); }
   .title-mark { display: none; }
   .one-text { padding-top: 0; }
   .one-map { margin-top: var(--s-6); }
