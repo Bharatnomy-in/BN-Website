@@ -93,14 +93,6 @@ const isCurrent = (href: string) => {
               aria-current={isCurrent(item.href) ? 'page' : undefined}
             >
               <span class="nav-roll" data-text={item.label}><span>{item.label}</span></span>
-              <svg
-                class="strip-underline"
-                viewBox="0 0 100 6"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path pathLength="1" d="M1,3.6 C18,2.2 36,4.6 55,3.1 S88,2.4 99,3.8" />
-              </svg>
             </a>
           </li>
         ))}
@@ -369,9 +361,7 @@ html body .btn--primary:hover, html body .btn--primary.is-hover { background: va
   color: var(--accent);
 }
 
-/* Hover: the name rolls up and a bold copy slides in from below, while a
-   hand-drawn line draws itself in under it (and draws out to the right on leave).
-   The current page keeps its line; on hover it gives a small wiggle. */
+/* Hover: the name rolls up and a bold copy slides in from below. The current page stays bold. */
 .strip-nav li { display: flex; align-items: center; }
 .strip-nav a { display: inline-flex; align-items: center; }
 .nav-roll {
@@ -393,47 +383,10 @@ html body .btn--primary:hover, html body .btn--primary.is-hover { background: va
   font-weight: 800;
   transform: translateY(105%);
 }
-.strip-nav a:hover .nav-roll > span,
-.strip-nav a:focus-visible .nav-roll > span { transform: translateY(-105%); }
-.strip-nav a:hover .nav-roll::after,
-.strip-nav a:focus-visible .nav-roll::after { transform: translateY(0); }
-
-.strip-underline path {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 480ms cubic-bezier(0.65, 0, 0.25, 1);
-}
-.strip-nav a:hover .strip-underline path,
-.strip-nav a:focus-visible .strip-underline path,
-.strip-nav a[aria-current="page"] .strip-underline path { stroke-dashoffset: 0; }
-.strip-nav a:not(:hover):not(:focus-visible):not([aria-current="page"]) .strip-underline path { transition-duration: 380ms; stroke-dashoffset: 1; }
-.strip-nav a[aria-current="page"]:hover .strip-underline { animation: nav-wiggle 600ms ease-in-out; transform-origin: 50% 50%; }
-@keyframes nav-wiggle {
-  0%, 100% { transform: none; }
-  30% { transform: scaleY(1.9) rotate(-1deg); }
-  60% { transform: scaleY(0.7) rotate(0.6deg); }
-}
+.strip-nav a:is(:hover, :focus-visible, [aria-current="page"]) .nav-roll > span { transform: translateY(-105%); }
+.strip-nav a:is(:hover, :focus-visible, [aria-current="page"]) .nav-roll::after { transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) {
-  .nav-roll > span, .nav-roll::after, .strip-underline path { transition: none; }
-  .strip-nav a[aria-current="page"]:hover .strip-underline { animation: none; }
-}
-
-.strip-underline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 6px;
-  width: 100%;
-  height: 6px;
-  overflow: visible;
-}
-
-.strip-underline path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
+  .nav-roll > span, .nav-roll::after { transition: none; }
 }
 
 .strip-contents {
