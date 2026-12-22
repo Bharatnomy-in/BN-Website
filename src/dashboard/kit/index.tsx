@@ -89,7 +89,7 @@ export const parseIntIn = (lo: number, hi: number) => (s: string) => { const n =
 export const parseOneOf = <T extends string>(xs: readonly T[]) => (s: string) => (xs.includes(s as T) ? (s as T) : null);
 
 // --------------------------------------------------------------- page shell
-const LENS_KEY: Record<string, string> = { Climate: "clm", Energy: "eng", Environment: "mac", "Water & sanitation": "eqt" };
+const LENS_KEY: Record<string, string> = { Climate: "clm", Energy: "eng", Environment: "mac", "Water & Sanitation": "eqt" };
 export const lensOf = (theme: string) => LENS_KEY[theme] ?? "eqt";
 
 export function DashShell({ entry, also = [], code, title, onBack, children, atlasQuery }: {

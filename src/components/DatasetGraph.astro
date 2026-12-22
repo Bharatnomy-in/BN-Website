@@ -23,7 +23,7 @@ const TOPIC_LINKS: [string, string, string][] = [
   ['temperature', 'air-quality', 'Hot, still days and bad air'],
   ['odf-plus-villages', 'rural-tap-water', 'Sanitation and water, village by village'],
 ];
-const THEME_TONE: Record<string, string> = { Climate: 'clm', Energy: 'eng', Environment: 'mac', 'Water & sanitation': 'eqt' };
+const THEME_TONE: Record<string, string> = { Climate: 'clm', Energy: 'eng', Environment: 'mac', 'Water & Sanitation': 'eqt' };
 const dsGraph = (() => {
   const nodes: any[] = [], links: any[] = [];
   const hub = (id: string, label: string, kind: string) => { if (!nodes.some((n) => n.id === id)) nodes.push({ id, label, kind }); return id; };
