@@ -4,7 +4,6 @@ import Footer from '../components/Footer.astro';
 import Home from '../dashboard/home';
 import fs from 'node:fs';
 import path from 'node:path';
-import '@fontsource/geist-mono/400.css';
 
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.startsWith('/') ? p : `/${p}`));
@@ -58,8 +57,7 @@ const catalog = pageStats.catalog;
     --tint-eng: #F8EED2;
     --track-label: 0;
     --f-display: "Bricolage Grotesque", Arial, sans-serif;
-    --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
-    --f-mono: 'Geist Mono', ui-monospace, monospace;
+    --f-text: "IBM Plex Sans", Arial, "Helvetica Neue", sans-serif;
     --t-label: 0.84rem;
     --t-small: .9375rem;
     --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
@@ -85,7 +83,7 @@ const catalog = pageStats.catalog;
   .soft { color: var(--ink-soft); }
   .num { font-variant-numeric: tabular-nums; }
   .display { font-family: var(--f-display); font-weight: 700; font-synthesis-weight: none; letter-spacing: -.012em; }
-  .mono { font-family: var(--f-mono); }
+  .mono { font-family: var(--f-text); }
   /* page header: the same pattern as Datasets, Atlas and Research */
   .bleed { box-shadow: 0 0 0 100vmax var(--bleed); clip-path: inset(0 -100vmax); background: var(--bleed); }
   .bleed-eng { --bleed: var(--tint-eng); }

@@ -87,7 +87,7 @@ function View({ rows, annual, entry, annualEntry, onBack }: { rows: Monthly[]; a
 
         <Panel span={12} title="Every district, every month">
           <div className="dk-heat" role="table" aria-label="PV output by district and month">
-            <div className="row head" role="row"><span /> {M12.map((mo) => <button key={mo} type="button" className="cell label" style={{ all: "unset", cursor: "pointer", textAlign: "center", fontFamily: "var(--f-mono)", fontSize: 10, color: mo === month ? "var(--accent)" : "var(--ink-soft)" }} onClick={() => setMonth(mo === month ? 0 : mo)}>{MONTHS[mo - 1]}</button>)}</div>
+            <div className="row head" role="row"><span /> {M12.map((mo) => <button key={mo} type="button" className="cell label" style={{ all: "unset", cursor: "pointer", textAlign: "center", fontFamily: "var(--f-text)", fontSize: 10, color: mo === month ? "var(--accent)" : "var(--ink-soft)" }} onClick={() => setMonth(mo === month ? 0 : mo)}>{MONTHS[mo - 1]}</button>)}</div>
             {ranked.map((d) => (
               <div key={d.lgd} role="row" className={`row${d.lgd === district ? " is-sel" : ""}`}>
                 <span role="rowheader" onClick={() => setDistrict(d.lgd === district ? null : d.lgd)}>{d.name}</span>

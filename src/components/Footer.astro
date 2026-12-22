@@ -89,9 +89,9 @@ const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.s
 /* pin the footer's own type so page styles (.display, .mono, .label) can't change it:
    it renders the same on every page, as it does on Dashboards */
 .back .back-mark { font-family: var(--f-brand, "Bricolage Grotesque", sans-serif); font-size: min(14.5vw, 14rem); line-height: 0.8; font-weight: 800; letter-spacing: -0.04em; text-transform: none; }
-.back .back-group ul.mono { font-family: var(--f-mono); font-size: 1.0625rem; letter-spacing: 0; text-transform: none; }
+.back .back-group ul.mono { font-family: var(--f-text); font-size: 1.0625rem; letter-spacing: 0; text-transform: none; }
 .back .back-text { font-family: var(--f-text); font-size: 0.9375rem; line-height: 1.6; }
-.back .back-text .mono { font-family: var(--f-mono); font-size: inherit; letter-spacing: 0; text-transform: none; }
+.back .back-text .mono { font-family: var(--f-text); font-size: inherit; letter-spacing: 0; text-transform: none; }
 .back .label { font-family: var(--f-text); font-size: 0.84rem; letter-spacing: 0; }
 @media (max-width: 899px) {
   .back-inner { grid-template-columns: 1fr; padding-top: var(--s-7); }

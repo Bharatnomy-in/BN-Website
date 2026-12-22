@@ -1,8 +1,6 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import '@fontsource/geist-mono/400.css';
-import '@fontsource/geist-mono/500.css';
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1167,8 +1165,7 @@ initLeaders();
 
   /* type */
   --f-display: "Bricolage Grotesque", Arial, sans-serif;
-  --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
-  --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --f-text: "IBM Plex Sans", Arial, "Helvetica Neue", sans-serif;
 
   --t-mega: clamp(4.5rem, 14vw, 13rem);
   --t-xl: clamp(3.25rem, 2rem + 4.2vw, 6rem);
@@ -1267,7 +1264,7 @@ a {
   transition: text-decoration-thickness 120ms linear;
 }
 a:hover { text-decoration-thickness: 2px; }
-a.ext::after { content: " ↗"; font-family: var(--f-mono); font-size: 0.8em; }
+a.ext::after { content: " ↗"; font-family: var(--f-text); font-size: 0.8em; }
 
 /* type roles */
 .display, h1, h2 {
@@ -1294,7 +1291,7 @@ p, li { text-wrap: pretty; }
   letter-spacing: 0;
   line-height: 1.4;
 }
-.mono { font-family: var(--f-mono); text-transform: none; letter-spacing: 0; font-size: 0.8125rem; font-weight: 400; }
+.mono { font-family: var(--f-text); text-transform: none; letter-spacing: 0; font-size: 0.8125rem; font-weight: 400; }
 .soft { color: var(--ink-soft); }
 .accent { color: var(--accent); }
 .num { font-variant-numeric: tabular-nums; }
@@ -1424,7 +1421,7 @@ p, li { text-wrap: pretty; }
 .panel-rows { display: grid; gap: var(--s-2); }
 .panel-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: var(--s-4); border-bottom: 1px dotted var(--ink-faint); padding-bottom: var(--s-1); }
 .panel-row:last-child { border-bottom: 0; }
-.panel-val { font-family: var(--f-mono); font-size: 0.95rem; font-weight: 500; text-align: right; }
+.panel-val { font-family: var(--f-text); font-size: 0.95rem; font-weight: 500; text-align: right; }
 .panel-note { display: block; font-size: 0.62rem; }
 .panel-foot { margin-top: var(--s-3); }
 
@@ -1507,7 +1504,7 @@ p, li { text-wrap: pretty; }
 .tag-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-4); }
 .tag-facts dt { color: var(--ink-soft); font-size: 0.62rem; }
 .tag-facts dd { font-size: 0.75rem; letter-spacing: 0.02em; }
-.tag-dl { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-family: var(--f-mono); font-size: 0.8125rem; }
+.tag-dl { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-family: var(--f-text); font-size: 0.8125rem; }
 .tag--planned { background: var(--paper); border: 1px dashed var(--ink-soft); }
 .tag--planned::after { display: none; }
 .tag-note { font-size: var(--t-small); color: var(--ink-soft); line-height: 1.45; margin-top: var(--s-2); }
@@ -1562,7 +1559,7 @@ p, li { text-wrap: pretty; }
 .wp-route { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; }
 .wp-fill { fill: var(--paper-raised); }
 .wp-ring { fill: none; stroke: var(--ink); stroke-width: 1.2; }
-.wp-n { font-family: var(--f-mono); font-size: 9.5px; font-weight: 500; fill: var(--ink); }
+.wp-n { font-family: var(--f-text); font-size: 9.5px; font-weight: 500; fill: var(--ink); }
 .wp-label { font-family: var(--f-text); font-size: 11.5px; letter-spacing: 0; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
 
 /* ------------------------------------------------------------- TrendChart */
@@ -1572,7 +1569,7 @@ p, li { text-wrap: pretty; }
 .trend-grid { stroke: var(--ink-faint); stroke-width: 0.5; stroke-dasharray: 1 3; }
 .trend-axis { stroke: var(--ink); stroke-width: 1; }
 .trend-zero { stroke: var(--ink); stroke-width: 0.75; }
-.trend-tick { font-family: var(--f-mono); font-size: 10px; fill: var(--ink-soft); }
+.trend-tick { font-family: var(--f-text); font-size: 10px; fill: var(--ink-soft); }
 .trend-band { fill: var(--accent-wash); opacity: 0.6; }
 .trend-bandlabel { font-family: var(--f-text); font-size: 10.5px; letter-spacing: 0; fill: var(--ink-soft); }
 .trend-ink { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; }
@@ -1580,7 +1577,7 @@ p, li { text-wrap: pretty; }
 .trend-pen { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 .trend-roll { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 .trend-hl { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 2; }
-.trend-hllabel { font-family: var(--f-mono); font-size: 10px; fill: var(--accent); font-weight: 500; }
+.trend-hllabel { font-family: var(--f-text); font-size: 10px; fill: var(--accent); font-weight: 500; }
 .trend-dot { fill: var(--paper-raised); stroke: var(--accent); stroke-width: 2; }
 
 .source { color: var(--ink-soft); margin-top: var(--s-2); font-size: 0.78rem; line-height: 1.5; }
@@ -1615,7 +1612,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .dense th[aria-sort="descending"] button::after { content: "↓"; color: var(--accent); }
 .dense th button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dense .r { text-align: right; }
-.dense code, .lab code { font-family: var(--f-mono); font-size: 0.82em; }
+.dense code, .lab code { font-family: var(--f-text); font-size: 0.82em; }
 .dense-code { display: block; font-size: 0.72rem; margin-top: 2px; }
 .md-table { overflow-x: auto; margin: var(--s-4) 0; border: var(--hair); background: var(--paper-raised); }
 
@@ -1681,7 +1678,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .leaders-d { grid-column: 2 / -1; font-size: var(--t-small); max-width: 60ch; }
 .res-q { grid-column: 1 / 9; display: grid; gap: var(--s-4); }
 .qlist { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s-2); max-width: 64ch; }
-.qlist li::marker { font-family: var(--f-mono); color: var(--accent); }
+.qlist li::marker { font-family: var(--f-text); color: var(--accent); }
 .res-scope { font-size: var(--t-small); max-width: 64ch; }
 .res-notify { grid-column: 1 / 10; }
 
@@ -1732,11 +1729,11 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .howwe { padding-block: var(--s-8); }
 .leaders li:nth-child(1) .leaders-n { color: var(--lens-clm); } .leaders li:nth-child(2) .leaders-n { color: var(--lens-mac); } .leaders li:nth-child(3) .leaders-n { color: var(--lens-eqt); }
 .clause ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s-2); max-width: 62ch; }
-.hardlist li::marker { content: "✕  "; color: var(--accent); font-family: var(--f-mono); }
+.hardlist li::marker { content: "✕  "; color: var(--accent); font-family: var(--f-text); }
 .order { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-top: var(--s-3); }
 .order .label { width: 100%; color: var(--ink-soft); }
 .order span:not(.label) { border: var(--hair); padding: 4px 10px; background: var(--paper-raised); font-size: var(--t-small); }
-.order span:not(.label):not(:last-child)::after { content: " →"; font-family: var(--f-mono); color: var(--ink-soft); }
+.order span:not(.label):not(:last-child)::after { content: " →"; font-family: var(--f-text); color: var(--ink-soft); }
 
 /* ------------------------------------------------------------- careers */
 .job { padding-block: var(--s-9); min-height: 60vh; }
