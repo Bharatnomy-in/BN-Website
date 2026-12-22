@@ -390,7 +390,7 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
                   <span class="cmp-metric-face" data-a-metric-face aria-hidden="true"></span>
                   <select id="a-metric" data-a-metric aria-label="Measure on the first map"></select>
                 </span>
-                <select class="cmp-year" data-year-a aria-label="Year on both maps" title="Only the years both datasets cover" hidden></select>
+                <span class="cmp-when" data-when-a><span class="cmp-when-label" aria-hidden="true">Period:</span><select class="cmp-year" data-year-a aria-label="Year on both maps" title="Only the years both datasets cover" hidden></select></span>
                 <span data-map-period-a hidden></span>
               </div>
               <div class="period-pick" data-period-pick>
@@ -446,7 +446,7 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
                   <span class="cmp-metric-face" data-cmp-metric-face aria-hidden="true"></span>
                   <select id="cmp-metric" data-cmp-metric aria-label="Measure on the second map"></select>
                 </span>
-                <select class="cmp-year" data-year-b aria-label="Year on both maps" title="Only the years both datasets cover" hidden></select>
+                <span class="cmp-when" data-when-b><span class="cmp-when-label" aria-hidden="true">Period:</span><select class="cmp-year" data-year-b aria-label="Year on both maps" title="Only the years both datasets cover" hidden></select></span>
                 <span data-map-period-b hidden></span>
                 <button type="button" class="cmp-lock" data-sync-toggle aria-pressed="true" title="Maps move together. Click to move them separately.">
                   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7 13l6-6M5.5 9.5 3.8 11.2a2.5 2.5 0 0 0 3.5 3.5L9 13M11 7l1.7-1.7a2.5 2.5 0 0 1 3.5 3.5L14.5 10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -3160,10 +3160,12 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .cmp-pick, .atlas.is-split .atlas-maptitle.cmp-pick { display: grid; grid-template-columns: auto minmax(0, max-content) minmax(min-content, 1fr) auto auto; align-items: center; gap: 6px 8px; }
 .cmp-pick select { font: 600 var(--t-small)/1.2 var(--f-text); color: var(--ink); background: var(--paper); border: var(--hair); padding: 5px 6px; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .cmp-pick select[hidden] { display: none; }
-.cmp-pick .cmp-year { justify-self: start; }
+.cmp-when { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
+.cmp-when-label { font: 600 var(--t-small)/1.2 var(--f-text); color: var(--ink); }
 .cmp-pick .cmp-year:disabled { appearance: none; opacity: 1; color: var(--ink); cursor: default; padding-inline: 9px; }
 /* small laptops with both panels open: the years go on their own row, so the dataset name keeps its room */
-@media (min-width: 900px) and (max-width: 1240px) { .cmp-pick :is(.cmp-year:disabled, [data-year-b]) { grid-row: 3; grid-column: 1 / 4; } .cmp-pick:has(.cmp-year:disabled) [data-a-ds], .cmp-pick [data-cmp-ds] { grid-column: 2 / 4; } .cmp-pick .cmp-lock { grid-column: 4; } .cmp-pick .cmp-close { grid-column: 5; } }
+@media (min-width: 900px) and (max-width: 1240px) { .cmp-pick :is(.cmp-when:has(:disabled), [data-when-b]) { grid-row: 3; grid-column: 1 / 4; } .cmp-pick:has(.cmp-year:disabled) [data-a-ds], .cmp-pick [data-cmp-ds] { grid-column: 2 / 4; } .cmp-pick .cmp-lock { grid-column: 4; } .cmp-pick .cmp-close { grid-column: 5; } }
+@media (max-width: 480px) { .cmp-pick .cmp-when { grid-row: 3; grid-column: 1 / -1; } .cmp-pick :is([data-a-ds], [data-cmp-ds]) { grid-column: 2 / 4; } .cmp-pick .cmp-lock { grid-column: 4; } .cmp-pick .cmp-close { grid-column: 5; } }
 .cmp-pick :is([data-a-ds], [data-cmp-ds]) { width: 9.5rem; }   /* not as wide as its longest "no shared years" option */
 /* the measure: its full name wraps on a face; the real select sits invisibly on top and opens on click */
 .cmp-metric { grid-column: 1 / -1; grid-row: 2; position: relative; display: block; min-width: 0; border: var(--hair); background: var(--paper); }
