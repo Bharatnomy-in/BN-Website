@@ -1453,6 +1453,7 @@ async function boot() {
         s.cmp = null;
     if (s.cmp)
         s.view = 'year';   // two maps are always compared in one year
+    let booting = true;
     let yearsOn = [];   // the years on the year bar: the record's own, or the shared ones when comparing
     let f;
     let shown = {};
@@ -1652,6 +1653,8 @@ async function boot() {
             $('[data-split]').after($('[data-dash-link]'));
         }
         $$('[data-toggle]').forEach((b) => { b.disabled = split; });   // sketch and table show one map
+        if (split !== root.classList.contains('is-split'))
+            foldControls(split);
         root.classList.toggle('is-split', split);
         $('[data-cmp-col]').hidden = !split;
         $('[data-toggle="sketch"]').setAttribute('aria-pressed', String(s.sketch));
@@ -1662,6 +1665,15 @@ async function boot() {
         $('[data-classes-set]').hidden = dots;
         $('[data-help]').innerHTML = dots ? `<span class="label mnote-label">${esc(dsOf(s.dataset).tab)}</span>${dsOf(s.dataset).help}`
             : `<span class="label mnote-label">${m.short}</span>${m.help}${m.caveat ? ` <em>${m.caveat}</em>` : ''}`;
+    }
+    // comparing: the controls panel goes away (each map has its own pickers) and comes back as it was
+    let controlsBefore = true;
+    function foldControls(split) {
+        const isOpen = !root.classList.contains('is-hide-l');
+        if (split && root.classList.contains('is-ready') && !booting)
+            controlsBefore = isOpen;
+        if (split ? isOpen : isOpen !== controlsBefore)
+            $('[data-panel-toggle="l"]').click();
     }
     /* ------------------------------------------------------------ update ---- */
     let atlas;
@@ -2205,7 +2217,7 @@ async function boot() {
     const wide = matchMedia('(min-width: 900px)');
     const panelOpen = (side) => !root.classList.contains(`is-hide-${side}`);
     const setPanel = (side, open) => {
-        if (!wide.matches || panelOpen(side) === open) return false;
+        if (!wide.matches || panelOpen(side) === open || (side === 'l' && s.cmp)) return false;
         root.querySelector(`[data-panel-toggle="${side}"]`).click();
         return true;
     };
@@ -2297,6 +2309,7 @@ async function boot() {
     if (forced || (!guideOff && !seen))
         open();
     else { setPanel('l', true); setPanel('r', true); }
+    booting = false;
 }
 boot().catch((err) => {
     console.error(err);
@@ -3199,6 +3212,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
     height: calc(100dvh - var(--nav-h)); min-height: 560px; overflow: hidden;
   }
   .atlas.is-hide-l { --open-l: calc(var(--edge) + 28px); }
+  .atlas.is-split.is-hide-l { --open-l: var(--edge); }   /* comparing: no panel and no tab on the left */
   .atlas.is-hide-r { --open-r: calc(var(--edge) + 28px); }
   .atlas.is-static { --bar: 0px; }
   /* the big title band gives way to the map; the h1 stays for screen readers */
@@ -3274,6 +3288,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
   }
   .panel-tab:hover { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
   .panel-tab--l { left: calc(var(--edge) + var(--L) - 1px); border-left: 0; }
+  .atlas.is-split :is(.panel-tab--l, .atlas-controls) { display: none; }   /* comparing: no controls panel at all */
   .panel-tab--r { right: calc(var(--edge) + var(--R) - 1px); border-right: 0; }
   .atlas.is-hide-l .panel-tab--l { left: var(--edge); border-left: var(--hair); }
   .atlas.is-hide-r .panel-tab--r { right: var(--edge); border-right: var(--hair); }
