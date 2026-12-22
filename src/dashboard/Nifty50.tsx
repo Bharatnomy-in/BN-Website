@@ -505,17 +505,6 @@ function View({ days, skipped, onBack }: { days: Day[]; skipped: number; onBack:
           <p className="dk-sub">{SUBTITLE}</p>
         </header>
 
-        <Controls>
-          <Control label="Time range">
-            <div style={{ maxWidth: "100%", overflowX: "auto" }}>
-              <Segmented label="Time range" value={range} onChange={setRange} options={RANGES.map((r) => ({ value: r, label: r }))} />
-            </div>
-          </Control>
-          <Control label="Price chart">
-            <Segmented label="Price chart" value={view} onChange={setView} options={[{ value: "price", label: "Close" }, { value: "ma", label: "+ 50 / 200-day" }]} />
-          </Control>
-        </Controls>
-
         <style>{STAT_TITLES}</style>
         <div className="nf-stats" style={{ display: "contents" }}>
           <Stats>
@@ -533,41 +522,6 @@ function View({ days, skipped, onBack }: { days: Day[]; skipped: number; onBack:
         </div>
 
         <Grid>
-          <Panel span={12} title={`NIFTY 50 closing value · ${rangeText}`}>
-            <LineChart label={`NIFTY 50 closing value, ${rangeText}`} x={W.x} xFormat={(d) => longDate(String(d))} series={priceSeries} decimals={2} height={340} />
-            <p className="label soft" style={{ marginTop: 8 }}>{longDate(W.x[0])} – {longDate(W.x[W.x.length - 1])} · {fmt(W.x.length)} sessions · {pc(W.ret, 1)} over the period</p>
-          </Panel>
-
-          <Panel span={7} title={`Drawdown from the previous peak · ${rangeText}`}>
-            <LineChart label={`Drawdown from peak, ${rangeText}`} x={W.x} xFormat={(d) => longDate(String(d))} zero unit="%" decimals={2} height={250}
-              series={[{ label: "Below peak", values: W.dd, color: "var(--lens-clm)", width: W.dd.length > 400 ? 1.3 : 1.8 }]} />
-          </Panel>
-          <Panel span={5} title={`The period in numbers · ${rangeText}`}>
-            <Facts rows={[
-              ["Return over the period", <Signed key="r" v={W.ret} />],
-              ["Annualised return (CAGR)", W.cagr == null ? "needs 1 year+" : <Signed key="c" v={W.cagr} />],
-              ["Volatility, annualised", W.vol_ == null ? "—" : `${fmt(W.vol_, 1)}%`],
-              ["Maximum drawdown", <span key="m" style={{ color: W.maxDd < 0 ? LOSS : undefined }}>{pc(W.maxDd, 1)}</span>],
-              ["Peak → trough", W.maxDd < 0 ? `${longDate(W.ddPeak)} → ${longDate(W.ddTrough)}` : "none"],
-              ["Now below period peak", <span key="d" style={{ color: W.curDd < 0 ? LOSS : undefined }}>{pc(W.curDd, 1)}</span>],
-              ["Best day", W.best ? <span key="b"><Signed v={W.best.pct} /> · {longDate(W.best.date)}</span> : "—"],
-              ["Worst day", W.worst ? <span key="w"><Signed v={W.worst.pct} /> · {longDate(W.worst.date)}</span> : "—"],
-              ["Up / down sessions", `${fmt(W.up)} / ${fmt(W.down)}${W.flat ? ` / ${fmt(W.flat)} flat` : ""}`],
-              ["Average up / down day", <span key="a"><Signed v={W.avgUp} /> / <Signed v={W.avgDown} /></span>],
-            ]} />
-          </Panel>
-
-          <Panel span={7} title={`Volatility: 30-session, annualised · ${rangeText}`}>
-            <LineChart label={`Rolling 30-session volatility, ${rangeText}`} x={W.x} xFormat={(d) => longDate(String(d))} unit="%" decimals={1} height={240}
-              series={[{ label: "30-session volatility", values: W.vol, color: "var(--accent)", width: W.vol.length > 400 ? 1.4 : 1.8 }]} />
-          </Panel>
-          <Panel span={5} title={`Daily gains and losses · ${rangeText}`}>
-            <BarChart label={`Distribution of daily returns, ${rangeText}`} x={histX} values={W.bins} height={240} labels={false}
-              title={histTitle} value={(v) => `${fmt(v)} sessions`} note={(i) => `${fmt(W.moves ? (W.bins[i] / W.moves) * 100 : 0, 1)}% of sessions`}
-              colorOf={(_, i) => (histNegative(i) ? LOSS : GAIN)} tick={(s) => s} />
-            <p className="label soft" style={{ marginTop: 8 }}>Sessions by size of the day’s move, in 0.5% steps</p>
-          </Panel>
-
           <Panel span={7} title="Rolling returns, full history">
             {A.roll.length ? (
               <LineChart label="Rolling 1, 3 and 5-year returns" x={days.map((d) => d.date)} xFormat={(d) => longDate(String(d))} zero unit="%" decimals={1} height={270}
@@ -591,7 +545,6 @@ function View({ days, skipped, onBack }: { days: Day[]; skipped: number; onBack:
             </div>
             <p className="label soft" style={{ marginTop: 8 }}>3 and 5-year windows are annualised. “Positive” is the share of days on which the window’s return was above zero.</p>
           </Panel>
-
           <Panel span={7} title="Annual returns, calendar years">
             <BarChart label="NIFTY 50 return by calendar year" x={A.annual.map((a) => String(a.year))} values={A.annual.map((a) => a.ret)} height={270} labels
               title={(i) => String(A.annual[i].year)} value={(v) => pc(v, 2)} note={(i) => A.annual[i].note || `${fmt(A.annual[i].start)} → ${fmt(A.annual[i].end)}`}
@@ -610,7 +563,6 @@ function View({ days, skipped, onBack }: { days: Day[]; skipped: number; onBack:
             ]} />
             <p className="label soft" style={{ marginTop: 8 }}>Best, worst and counts use full calendar years only.</p>
           </Panel>
-
           <Panel span={5} title="Years ranked by return">
             <Rank label="Calendar years ranked by return" rows={A.annual.map((a) => ({ key: String(a.year), name: `${a.year}${a.partial ? " *" : ""}`, value: a.ret }))}
               format={(v) => pc(v, 1)} selected={String(year)} onSelect={(k) => { if (k) setYear(+k); }} />
@@ -634,17 +586,14 @@ function View({ days, skipped, onBack }: { days: Day[]; skipped: number; onBack:
             </div>
             <p className="label soft" style={{ marginTop: 8 }}>Start is the previous year’s last close; High and Low are intraday.</p>
           </Panel>
-
           <Panel span={12} title="Monthly returns, every year">
             <HeatGrid label="NIFTY 50 monthly returns by year" rows={heatRows} cols={[...MONTHS]} kind="wetdry" breaks="diverging-symmetric" decimals={1}
               format={(v) => (v == null ? "no data" : pc(v, 2))} selected={String(year)} onSelect={(k) => { if (k) setYear(+k); }} />
             <p className="label soft" style={{ marginTop: 8 }}>Month-end close against the previous month-end close. Teal is a gain, brown a loss. {A.monthly[0] ? `${monthYear(A.monthly[0].year, A.monthly[0].month)} and ${monthYear(A.monthly[A.monthly.length - 1].year, A.monthly[A.monthly.length - 1].month)} are part-months.` : ""}</p>
           </Panel>
-
-          <Panel span={7} title={`Monthly returns, ${year}`}
-            right={<Select label="Year" value={String(year)} onChange={(v) => setYear(+v)} options={[...yearsList].reverse().map((y) => ({ value: String(y), label: String(y) }))} />}>
-            <BarChart label={`NIFTY 50 monthly returns in ${year}`} x={[...MONTHS]} values={yearMonths.map((m) => m?.ret ?? null)} height={250} labels
-              title={(i) => monthYear(year, i + 1)} value={(v) => pc(v, 2)} note={(i) => (yearMonths[i]?.partial ? "Part-month" : undefined)} faded={(i) => !!yearMonths[i]?.partial} />
+          <Panel span={7} title="Average return by calendar month">
+            <BarChart label="Average NIFTY 50 return by calendar month" x={[...MONTHS]} values={seasonal.map((s) => s.avg)} height={240} labels
+              title={(i) => `Average ${MONTHS[i]}`} value={(v) => pc(v, 2)} note={(i) => `${seasonal[i].pos} of ${seasonal[i].n} months positive`} />
           </Panel>
           <Panel span={5} title="Monthly performance at a glance">
             <Facts rows={[
@@ -656,16 +605,62 @@ function View({ days, skipped, onBack }: { days: Day[]; skipped: number; onBack:
             ]} />
             <p className="label soft" style={{ marginTop: 8 }}>Full calendar months only.</p>
           </Panel>
+        </Grid>
 
-          <Panel span={12} title="Average return by calendar month">
-            <BarChart label="Average NIFTY 50 return by calendar month" x={[...MONTHS]} values={seasonal.map((s) => s.avg)} height={240} labels
-              title={(i) => `Average ${MONTHS[i]}`} value={(v) => pc(v, 2)} note={(i) => `${seasonal[i].pos} of ${seasonal[i].n} months positive`} />
+        <Controls>
+          <Control label="Time range">
+            <div style={{ maxWidth: "100%", overflowX: "auto" }}>
+              <Segmented label="Time range" value={range} onChange={setRange} options={RANGES.map((r) => ({ value: r, label: r }))} />
+            </div>
+          </Control>
+          <Control label="Price chart">
+            <Segmented label="Price chart" value={view} onChange={setView} options={[{ value: "price", label: "Close" }, { value: "ma", label: "+ 50 / 200-day" }]} />
+          </Control>
+          <Control label="Year (monthly returns)">
+            <Select label="Year" value={String(year)} onChange={(v) => setYear(+v)} options={[...yearsList].reverse().map((y) => ({ value: String(y), label: String(y) }))} />
+          </Control>
+        </Controls>
+
+        <Grid>
+          <Panel span={12} title={`NIFTY 50 closing value · ${rangeText}`}>
+            <LineChart label={`NIFTY 50 closing value, ${rangeText}`} x={W.x} xFormat={(d) => longDate(String(d))} series={priceSeries} decimals={2} height={340} />
+            <p className="label soft" style={{ marginTop: 8 }}>{longDate(W.x[0])} – {longDate(W.x[W.x.length - 1])} · {fmt(W.x.length)} sessions · {pc(W.ret, 1)} over the period</p>
           </Panel>
-
+          <Panel span={7} title={`Drawdown from the previous peak · ${rangeText}`}>
+            <LineChart label={`Drawdown from peak, ${rangeText}`} x={W.x} xFormat={(d) => longDate(String(d))} zero unit="%" decimals={2} height={250}
+              series={[{ label: "Below peak", values: W.dd, color: "var(--lens-clm)", width: W.dd.length > 400 ? 1.3 : 1.8 }]} />
+          </Panel>
+          <Panel span={5} title={`The period in numbers · ${rangeText}`}>
+            <Facts rows={[
+              ["Return over the period", <Signed key="r" v={W.ret} />],
+              ["Annualised return (CAGR)", W.cagr == null ? "needs 1 year+" : <Signed key="c" v={W.cagr} />],
+              ["Volatility, annualised", W.vol_ == null ? "—" : `${fmt(W.vol_, 1)}%`],
+              ["Maximum drawdown", <span key="m" style={{ color: W.maxDd < 0 ? LOSS : undefined }}>{pc(W.maxDd, 1)}</span>],
+              ["Peak → trough", W.maxDd < 0 ? `${longDate(W.ddPeak)} → ${longDate(W.ddTrough)}` : "none"],
+              ["Now below period peak", <span key="d" style={{ color: W.curDd < 0 ? LOSS : undefined }}>{pc(W.curDd, 1)}</span>],
+              ["Best day", W.best ? <span key="b"><Signed v={W.best.pct} /> · {longDate(W.best.date)}</span> : "—"],
+              ["Worst day", W.worst ? <span key="w"><Signed v={W.worst.pct} /> · {longDate(W.worst.date)}</span> : "—"],
+              ["Up / down sessions", `${fmt(W.up)} / ${fmt(W.down)}${W.flat ? ` / ${fmt(W.flat)} flat` : ""}`],
+              ["Average up / down day", <span key="a"><Signed v={W.avgUp} /> / <Signed v={W.avgDown} /></span>],
+            ]} />
+          </Panel>
+          <Panel span={7} title={`Volatility: 30-session, annualised · ${rangeText}`}>
+            <LineChart label={`Rolling 30-session volatility, ${rangeText}`} x={W.x} xFormat={(d) => longDate(String(d))} unit="%" decimals={1} height={240}
+              series={[{ label: "30-session volatility", values: W.vol, color: "var(--accent)", width: W.vol.length > 400 ? 1.4 : 1.8 }]} />
+          </Panel>
+          <Panel span={5} title={`Daily gains and losses · ${rangeText}`}>
+            <BarChart label={`Distribution of daily returns, ${rangeText}`} x={histX} values={W.bins} height={240} labels={false}
+              title={histTitle} value={(v) => `${fmt(v)} sessions`} note={(i) => `${fmt(W.moves ? (W.bins[i] / W.moves) * 100 : 0, 1)}% of sessions`}
+              colorOf={(_, i) => (histNegative(i) ? LOSS : GAIN)} tick={(s) => s} />
+            <p className="label soft" style={{ marginTop: 8 }}>Sessions by size of the day’s move, in 0.5% steps</p>
+          </Panel>
+          <Panel span={12} title={`Monthly returns, ${year}`}>
+            <BarChart label={`NIFTY 50 monthly returns in ${year}`} x={[...MONTHS]} values={yearMonths.map((m) => m?.ret ?? null)} height={250} labels
+              title={(i) => monthYear(year, i + 1)} value={(v) => pc(v, 2)} note={(i) => (yearMonths[i]?.partial ? "Part-month" : undefined)} faded={(i) => !!yearMonths[i]?.partial} />
+          </Panel>
           <Panel span={12} title="Historical data">
             <HistoryTable days={days} />
           </Panel>
-
           <Panel span={12} title="Notes and method">
             <div className="soft" style={{ display: "grid", gap: "var(--s-3)", fontSize: "var(--t-small)" }}>
               <p>Daily NIFTY 50 index values from NSE, {longDate(first.date)} to {longDate(last.date)}: {fmt(days.length)} trading sessions with open, high, low and close. The index is a price index, so returns exclude dividends. The file has no volume.</p>

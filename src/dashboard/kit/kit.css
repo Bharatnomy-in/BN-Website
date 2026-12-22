@@ -151,6 +151,8 @@ body.dashboard-page {
 
 /* grid of panels */
 .dk-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-5); padding-bottom: var(--s-9); }
+/* static panels sit above the selection bar */
+.dk-grid:has(+ .dk-controls) { padding-bottom: var(--s-6); }
 .dk-panel { grid-column: span 6; border: var(--hair); background: var(--paper-raised); display: flex; flex-direction: column; min-width: 0; }
 .dk-panel[data-span="12"] { grid-column: span 12; }
 .dk-panel[data-span="8"] { grid-column: span 8; }

@@ -76,6 +76,12 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
   return (
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-01" title="Temperature & heat"
       atlasQuery={{ metric: m.id, year: view === "year" ? year : undefined, view: view === "change" ? "change" : undefined, district: district ?? undefined }}>
+      <Grid>
+        <Panel span={12} title="Warming stripes: average daily maximum vs 1981–2010, 35-district average">
+          <Stripes label="Annual temperature anomaly stripes" x={years} values={stripes} format={(v) => (v == null ? "no data" : `${signed(v, 2)} °C`)} />
+        </Panel>
+      </Grid>
+
       <Controls>
         <Control label="Measure"><Select label="Measure" value={metricId} onChange={setMetric} options={ALL.map((x) => ({ value: x.id, label: x.short }))} /></Control>
         <Control label="View"><Segmented label="View" value={view} onChange={setView} options={[{ value: "year", label: "One year" }, { value: "change", label: `${B[0]}–${String(B[1]).slice(2)} vs ${A[0]}–${String(A[1]).slice(2)}` }]} /></Control>
@@ -100,7 +106,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
         <Panel span={5} title="Ranking">
           <Rank relative={view === "year" && m.unit === "°C"} label={`Districts ranked by ${m.short}`} rows={ranked.map(([k, v]) => ({ key: k, name: name(k), value: v }))} format={f} selected={district} onSelect={setDistrict} limit={15} />
         </Panel>
-
         <Panel span={12} title={`${m.short}, ${years[0]}–${years[years.length - 1]}`}>
           <LineChart label={`${m.label} over time`} x={years} highlight={view === "year" ? year : undefined} band={[1991, 2020]} zero={m.breaks === "diverging-symmetric"} unit={m.unit} decimals={m.decimals}
             series={[
@@ -109,7 +114,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
               ...(!distSeries ? [{ label: "10-year rolling mean", values: roll, color: "var(--accent)", width: 2.2 }] : []),
             ]} />
         </Panel>
-
         <Panel span={6} title={`Each decade against the 1950s${district ? `, ${name(district)}` : ""}`}>
           {(() => {
             const dv = decades.map((d) => mean(years.filter((y) => y >= d && y < d + 10).map((y) => (district ? at(district, y) : stateSeries[years.indexOf(y)]))));
@@ -132,10 +136,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
               </table>
             </div>
           ) : <p className="dk-empty">Select a district.</p>}
-        </Panel>
-
-        <Panel span={12} title="Warming stripes: average daily maximum vs 1981–2010, 35-district average">
-          <Stripes label="Annual temperature anomaly stripes" x={years} values={stripes} format={(v) => (v == null ? "no data" : `${signed(v, 2)} °C`)} />
         </Panel>
         <Panel span={6} title={`${m.short}: trend per decade, ${years[0]}–${years[years.length - 1]}`}>
           <Rank label="District trends per decade" rows={trend} format={(v) => (v == null ? "no data" : `${signed(v, m.decimals === 0 ? 1 : 2)}${unitOf(m)}/dec`)} selected={district} onSelect={setDistrict} limit={12} />

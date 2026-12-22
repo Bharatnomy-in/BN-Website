@@ -111,7 +111,7 @@ export function DashShell({ entry, also = [], code, title, onBack, children, atl
             <a className="btn btn--small" href={datasetUrl(entry.slug)}><span>Dataset</span></a>
             {mapEntry ? (
               <a className="btn btn--small" href={atlasUrl(mapEntry.slug, mapEntry.slug === entry.slug ? atlasQuery : {})}>
-                <span>Map</span>
+                <span>Atlas</span>
               </a>
             ) : null}
           </div>

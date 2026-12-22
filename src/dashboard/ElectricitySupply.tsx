@@ -48,14 +48,42 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
   return (
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-05"
       title="Electricity demand & supply">
+      <Stats>
+        <Stat label={`Latest · ${monthLabel(latest.month)}`} value={fmt((latest.peak_demand_mw ?? 0) / 1000, 1)} unit="GW peak" />
+        <Stat label="Record peak" value={fmt((record.peak_demand_mw ?? 0) / 1000, 1)} unit="GW" />
+      </Stats>
+
+      <Grid>
+        <Panel span={6} title="Highest peak each financial year">
+          <Bars label="Highest peak demand per financial year" x={fys} highlight={fy} onPick={(f) => setFy(String(f))} unit="MW" height={250} xFormat={(f) => String(f).slice(2)}
+            stacks={[{ label: "Peak demand", color: "var(--lens-eng)", values: fys.map(fyPeak) }]} />
+        </Panel>
+        <Panel span={6} title="The seasonal rhythm">
+          <LineChart label="Peak demand by month of the financial year" x={FY_ORDER.map((m) => MONTHS[m - 1])} unit="MW" height={250}
+            series={[...recent.reverse(), first].filter(Boolean).map((f, i) => ({
+              label: `FY ${f}`, color: f === first ? "var(--ink-soft)" : ["var(--accent)", "var(--ink)", "var(--lens-clm)"][i], dash: f === first,
+              values: FY_ORDER.map((m) => fyRows(f).find((r) => +r.month.slice(5) === m)?.peak_demand_mw ?? null),
+            }))} />
+        </Panel>
+        <Panel span={6} title="Growth on the previous year">
+          <Bars label="Year-on-year growth of peak demand and energy requirement" x={fys} highlight={fy} onPick={(f) => setFy(String(f))} unit="%" decimals={1} height={250} xFormat={(f) => String(f).slice(2)}
+            stacks={[{ label: "Highest peak", color: "var(--lens-eng)", values: yoy(fyPeak) }]} />
+        </Panel>
+        <Panel span={6} title="Load factor: average demand as a share of the peak (complete years)">
+          <Bars label="Annual load factor" x={fys} highlight={fy} onPick={(f) => setFy(String(f))} unit="%" decimals={1} height={250} xFormat={(f) => String(f).slice(2)}
+            stacks={[{ label: "Load factor", color: "var(--accent)", values: fys.map(loadFactor) }]} />
+        </Panel>
+        <Panel span={12} title="Peak demand by month and financial year, MW">
+          <HeatGrid label="Peak demand by financial year and month" rows={peakGrid} cols={FY_ORDER.map((m) => MONTHS[m - 1])} kind="warm" decimals={0} format={(v) => (v == null ? "no report" : `${fmt(v)} MW`)} selected={`${fy}`} onSelect={(f) => f && setFy(f)} showValues={false} />
+        </Panel>
+      </Grid>
+
       <Controls>
         <Control label="Financial year (detail)"><Select label="Financial year" value={fy} onChange={setFy} options={[...fys].reverse().map((f) => ({ value: f, label: `FY ${f}` }))} /></Control>
         <Control label="Monthly chart span"><Segmented label="Span" value={span} onChange={setSpan} options={[{ value: "all", label: "Since 2013" }, { value: "5y", label: "Last 5 years" }]} /></Control>
       </Controls>
 
       <Stats>
-        <Stat label={`Latest · ${monthLabel(latest.month)}`} value={fmt((latest.peak_demand_mw ?? 0) / 1000, 1)} unit="GW peak" />
-        <Stat label="Record peak" value={fmt((record.peak_demand_mw ?? 0) / 1000, 1)} unit="GW" />
         <Stat label={`FY ${fy} · highest peak`} value={fmt((fyPeak(fy) ?? 0) / 1000, 1)} unit="GW" />
         <Stat label={`FY ${fy} · months short at peak`} value={shortMonths} unit="of 12" />
       </Stats>
@@ -68,19 +96,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
               { label: "Peak met", values: shown.map((r) => r.peak_met_mw), color: "var(--accent)", dash: true },
             ]} />
         </Panel>
-
-        <Panel span={6} title="Highest peak each financial year">
-          <Bars label="Highest peak demand per financial year" x={fys} highlight={fy} onPick={(f) => setFy(String(f))} unit="MW" height={250} xFormat={(f) => String(f).slice(2)}
-            stacks={[{ label: "Peak demand", color: "var(--lens-eng)", values: fys.map(fyPeak) }]} />
-        </Panel>
-        <Panel span={6} title="The seasonal rhythm">
-          <LineChart label="Peak demand by month of the financial year" x={FY_ORDER.map((m) => MONTHS[m - 1])} unit="MW" height={250}
-            series={[...recent.reverse(), first].filter(Boolean).map((f, i) => ({
-              label: `FY ${f}`, color: f === first ? "var(--ink-soft)" : ["var(--accent)", "var(--ink)", "var(--lens-clm)"][i], dash: f === first,
-              values: FY_ORDER.map((m) => fyRows(f).find((r) => +r.month.slice(5) === m)?.peak_demand_mw ?? null),
-            }))} />
-        </Panel>
-
         <Panel span={6} title="Energy needed against energy supplied">
           <LineChart label="Monthly energy requirement and supplied" x={shown.map((r) => r.month)} xFormat={(m) => String(m).slice(0, 4)} unit="MU" height={250}
             series={[
@@ -92,7 +107,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
           <Bars label="Peak shortfall per month" x={shown.map((r) => r.month)} xFormat={(m) => String(m).slice(0, 4)} unit="MW" height={250}
             stacks={[{ label: "Peak not met", color: "var(--lens-clm)", values: shown.map((r) => r.peak_shortage_mw) }]} />
         </Panel>
-
         <Panel span={12} title={`FY ${fy}, month by month`}>
           <div className="dk-table-wrap" style={{ maxHeight: "none" }}>
             <table className="dk-table">
@@ -110,18 +124,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
               </tbody>
             </table>
           </div>
-        </Panel>
-
-        <Panel span={6} title="Growth on the previous year">
-          <Bars label="Year-on-year growth of peak demand and energy requirement" x={fys} highlight={fy} onPick={(f) => setFy(String(f))} unit="%" decimals={1} height={250} xFormat={(f) => String(f).slice(2)}
-            stacks={[{ label: "Highest peak", color: "var(--lens-eng)", values: yoy(fyPeak) }]} />
-        </Panel>
-        <Panel span={6} title="Load factor: average demand as a share of the peak (complete years)">
-          <Bars label="Annual load factor" x={fys} highlight={fy} onPick={(f) => setFy(String(f))} unit="%" decimals={1} height={250} xFormat={(f) => String(f).slice(2)}
-            stacks={[{ label: "Load factor", color: "var(--accent)", values: fys.map(loadFactor) }]} />
-        </Panel>
-        <Panel span={12} title="Peak demand by month and financial year, MW">
-          <HeatGrid label="Peak demand by financial year and month" rows={peakGrid} cols={FY_ORDER.map((m) => MONTHS[m - 1])} kind="warm" decimals={0} format={(v) => (v == null ? "no report" : `${fmt(v)} MW`)} selected={`${fy}`} onSelect={(f) => f && setFy(f)} showValues={false} />
         </Panel>
       </Grid>
     </DashShell>

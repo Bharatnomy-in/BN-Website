@@ -77,6 +77,16 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-06"
       title="Household energy access"
       atlasQuery={{ metric: res === "Total" && ["lighting_electricity_pct", "lighting_kerosene_pct", "lighting_solar_energy_pct", "cooking_fuel_lpg_png_pct", "cooking_fuel_fire_wood_pct", "cooking_fuel_kerosene_pct"].includes(ind) ? ind : undefined, district: district ?? undefined }}>
+      <Stats>
+        <Stat label="Rural–urban gap, LPG" value={fmt((avg("cooking_fuel_lpg_png_pct", "Urban") ?? 0) - (avg("cooking_fuel_lpg_png_pct", "Rural") ?? 0), 0)} unit="points" />
+      </Stats>
+
+      <Grid>
+        <Panel span={12} title="All, rural and urban homes, district averages">
+          <HeatGrid label="Household energy indicators for all, rural and urban homes" rows={gridRows} cols={["All", "Rural", "Urban"]} kind="forest" decimals={0} format={f} />
+        </Panel>
+      </Grid>
+
       <Controls>
         <Control label="Indicator"><Select label="Indicator" value={ind} onChange={setInd} options={IND.map((x) => ({ value: x.id, label: x.label, group: x.group }))} /></Control>
         <Control label="Households"><Segmented label="Households" value={res} onChange={setRes} options={[{ value: "Total", label: "All" }, { value: "Rural", label: "Rural" }, { value: "Urban", label: "Urban" }]} /></Control>
@@ -87,7 +97,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
         <Stat label={`${res === "Total" ? "All" : res} homes · lit by electricity`} value={fmt(avg("lighting_electricity_pct"), 1)} unit="%" />
         <Stat label="Cook with LPG / PNG" value={fmt(avg("cooking_fuel_lpg_png_pct"), 1)} unit="%" />
         <Stat label="Solid fuel ahead of LPG" value={moreSolid} unit={`of ${cur.length} districts`} />
-        <Stat label="Rural–urban gap, LPG" value={fmt((avg("cooking_fuel_lpg_png_pct", "Urban") ?? 0) - (avg("cooking_fuel_lpg_png_pct", "Rural") ?? 0), 0)} unit="points" />
       </Stats>
 
       <Grid>
@@ -98,7 +107,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
         <Panel span={5} title="Ranking">
           <Rank label={`Districts ranked by ${m.label}`} rows={cur.map((r) => ({ key: r.lgd_district_code, name: r.district, value: num(r[m.id]) }))} format={f} selected={district} onSelect={setDistrict} limit={15} />
         </Panel>
-
         <Panel span={6} title="How homes were lit">
           <StackRows label="Lighting mix by district" parts={LIGHT} selected={district} onSelect={setDistrict}
             rows={byLight.map((r) => ({ key: r.lgd_district_code, name: r.district, values: Object.fromEntries(LIGHT.map((p) => [p.id, num(r[p.id])])) }))} />
@@ -107,7 +115,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
           <StackRows label="Cooking fuel mix by district" parts={COOK} selected={district} onSelect={setDistrict}
             rows={byCook.map((r) => ({ key: r.lgd_district_code, name: r.district, values: Object.fromEntries(COOK.map((p) => [p.id, num(r[p.id])])) }))} />
         </Panel>
-
         <Panel span={6} title={`Urban minus rural: ${m.label}`}>
           <Rank label={`Urban–rural gap in ${m.label}`} rows={gap} format={(v) => (v == null ? "no data" : `${signed(v, 1)} pts`)} selected={district} onSelect={setDistrict} limit={12} />
         </Panel>
@@ -126,8 +133,7 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
             </div>
           ) : <p className="dk-empty">No district selected.</p>}
         </Panel>
-
-        <Panel span={6} title={`Electric lighting against LPG cooking, ${res === "Total" ? "all" : res.toLowerCase()} homes`}>
+        <Panel span={12} title={`Electric lighting against LPG cooking, ${res === "Total" ? "all" : res.toLowerCase()} homes`}>
           <Scatter label="Electric lighting against LPG cooking by district" xLabel="Lit by electricity, %" yLabel="Cook with LPG / PNG, %" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)}
             points={cur.map((r) => ({ key: r.lgd_district_code, name: r.district, x: num(r.lighting_electricity_pct), y: num(r.cooking_fuel_lpg_png_pct) }))} selected={district} onSelect={setDistrict} />
         </Panel>
@@ -136,9 +142,6 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
         </Panel>
         <Panel span={6} title="Solid fuel: wood, crop residue, dung or coal">
           <Rank label="Districts by solid fuel share" rows={cur.map((r) => ({ key: r.lgd_district_code, name: r.district, value: solid(r) }))} format={f} selected={district} onSelect={setDistrict} limit={12} />
-        </Panel>
-        <Panel span={6} title="All, rural and urban homes, district averages">
-          <HeatGrid label="Household energy indicators for all, rural and urban homes" rows={gridRows} cols={["All", "Rural", "Urban"]} kind="forest" decimals={0} format={f} />
         </Panel>
       </Grid>
     </DashShell>
