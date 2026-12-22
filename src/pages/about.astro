@@ -1,6 +1,7 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import DatasetGraph from '../components/DatasetGraph.astro';
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1038,6 +1039,8 @@ const pageDescription = "Bharatnomy is an independent research firm studying Ind
       <figcaption class="label soft">Five lenses on one district. Outline: Nagpur, Census 2011 boundary.</figcaption>
     </figure>
   </section>
+
+  <DatasetGraph catalog={pageStats.catalog} />
 
     </main>
     <Footer stats={pageStats} />
