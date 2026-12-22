@@ -228,17 +228,11 @@ body.dashboard-page {
 @media (max-width: 899px) { .dk-index-head { grid-template-columns: 1fr; } .dk-facts { grid-template-columns: repeat(2, 1fr); } }
 .dk-index-foot { display: flex; gap: var(--s-3); padding-block: var(--s-5) var(--s-9); border-top: var(--hair); margin-top: var(--s-5); }
 .dk-card .line { font-size: var(--t-small); color: var(--ink-soft); line-height: 1.4; }
-.dk-card .viz { display: block; padding-top: var(--s-2); }
-.dk-spark { display: block; width: 100%; height: 56px; }
-.dk-card .fig { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 6px; }
-.dk-card .fig b { font-family: var(--f-display); font-weight: 800; font-size: 2rem; line-height: 1; }
-.dk-card .fig small { font-family: var(--f-text); font-size: 11px; color: var(--ink-soft); }
-.dk-card .fig .label { grid-column: 1 / -1; margin-top: 2px; }
 .dk-card .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s-3); padding: var(--s-2) var(--s-4); border-top: var(--hair-soft); font-size: 12px; }
 .dk-index-head h1 { font-size: var(--t-xl); line-height: .9; font-weight: 900; letter-spacing: -.02em; margin-top: var(--s-3); }
 .dk-folio { display: flex; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-3); border-bottom: var(--hair-soft); margin-top: var(--s-6); }
 .dk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-5); padding-block: var(--s-5); }
-.dk-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; background: var(--paper-raised); border: var(--hair); position: relative;
+.dk-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; background: var(--paper-raised); border: 0; position: relative;
   transition: box-shadow 120ms linear, transform 120ms linear; min-height: 150px; }
 .dk-card:hover { box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
 .dk-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -272,8 +266,6 @@ body.dashboard-page {
 .dk-stripes { display: flex; border: var(--hair); }
 .dk-stripes span { flex: 1; }
 .dk-stripes-axis { display: flex; justify-content: space-between; margin-top: 4px; }
-.dk-card--more { --lens: var(--ink); --lens-ink: var(--paper); text-decoration: none; color: var(--ink); background: transparent; border-style: dashed; }
-.dk-card--more .line { line-height: 1.6; }
 .dk-heat .cell { min-height: 20px; }
 .dk-facts--wide { grid-template-columns: repeat(5, 1fr); margin-top: var(--s-7); }
 
@@ -290,7 +282,6 @@ html[data-theme="dark"] .dk-heat .row.head .cell, html[data-theme="dark"] .dk-he
 html[data-theme="dark"] .dk-map path.d { stroke: rgba(17, 20, 24, 0.8); }
 html[data-theme="dark"] .dk-map path.d:is(.is-sel, :focus-visible) { stroke: var(--ink); }
 html[data-theme="dark"] .dk-legend i, html[data-theme="dark"] .dk-maplegend b, html[data-theme="dark"] .dk-stackrows .stack { border-color: rgba(240, 242, 243, 0.3); }
-html[data-theme="dark"] .dk-card--more { border-color: var(--ink-faint); }
 html[data-theme="dark"] .dk-chart .zero { stroke: var(--ink-soft); }
 
 /* dashboards index: search */

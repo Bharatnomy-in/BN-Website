@@ -4,7 +4,7 @@
 // reloaded and reached from a dataset page or the Atlas.
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { ComponentType, CSSProperties } from "react";
-import { lensOf, Loading, loadJSON, u, fmt, signed, mean, sum, MONTHS } from "./kit";
+import { lensOf, Loading, u } from "./kit";
 import type { Entry } from "./kit";
 import { DASHBOARD_NAMES } from "./names";
 import "./kit/kit.css";
@@ -13,15 +13,8 @@ export interface DashProps { entries: Entry[]; onBack: () => void }
 
 interface DashDef {
   id: string; code: string; title: string; theme: string; line: string;
-  primary: string; coverage: string; region?: { pin: string; name: string }; preview: () => Promise<Preview>; load: () => Promise<{ default: ComponentType<DashProps> }>;
+  primary: string; coverage: string; region?: { pin: string; name: string }; load: () => Promise<{ default: ComponentType<DashProps> }>;
 }
-
-// Card preview: a small series drawn from the dashboard's own data, and one figure.
-interface Preview { values: (number | null)[]; kind: "line" | "bars"; figure: string; unit: string; caption: string }
-type MetricFile = { years: number[]; state_mean: (number | null)[]; values: Record<string, (number | null)[]> };
-const metricFile = (slug: string, id: string) => loadJSON<MetricFile>(u(`/data/${slug}/${id}.json`));
-const rowsOf = <T,>(slug: string, folder: string) => loadJSON<T[]>(u(`/data/${slug}/${folder}.json`));
-type R = Record<string, string | number | null>;
 
 // Add a dashboard: a component in this folder, an entry here, and `dashboard: '<id>'`
 // on its datasets in CATALOG (src/config/data.mjs).
@@ -29,42 +22,34 @@ const DASHBOARDS: DashDef[] = [
   { id: "temperature", code: "BN-DASH-01", title: DASHBOARD_NAMES["temperature"], theme: "Climate", primary: "temperature",
     coverage: "35 districts · 1951–2024",
     line: "Hot days, heat waves and warm nights, every district, every year.",
-    preview: async () => { const f = await metricFile("temperature", "days_tmax_above_p90"); const v = f.state_mean; return { values: v, kind: "line", figure: fmt(v[v.length - 1], 0), unit: "hot days", caption: `Maharashtra average, ${f.years[f.years.length - 1]}` }; },
     load: () => import("./Temperature") },
   { id: "rainfall", code: "BN-DASH-02", title: DASHBOARD_NAMES["rainfall"], theme: "Climate", primary: "rainfall",
     coverage: "35 districts · 1951–2025",
     line: "Monsoon departures, droughts, extreme rain and dry spells.",
-    preview: async () => { const f = await metricFile("rainfall", "rainfall_jun_sep_departure_pct"); const v = f.state_mean; return { values: v.slice(-40), kind: "bars", figure: `${signed(v[v.length - 1], 0)}%`, unit: "monsoon vs normal", caption: `${f.years[f.years.length - 1]}, Maharashtra average` }; },
     load: () => import("./Rainfall") },
   { id: "air-quality", code: "BN-DASH-03", title: DASHBOARD_NAMES["air-quality"], theme: "Environment", primary: "air-quality",
     coverage: "25 districts · 2015–2026",
     line: "Days of good to severe air, by district with a CPCB monitor.",
-    preview: async () => { const rs = await rowsOf<R>("air-quality", "ENV_aqi-days-by-category_2015-to-2026_MH_BNY_DIST"); const ys = [...new Set(rs.map((r) => +r.year!))].sort().filter((y) => y < 2026); const v = ys.map((y) => { const g = rs.filter((r) => +r.year! === y); const rep = sum(g.map((r) => r.city_days_reported as number)); return rep ? (sum(g.map((r) => r.city_days_aqi_above_100 as number)) / rep) * 100 : null; }); return { values: v, kind: "line", figure: `${fmt(v[v.length - 1], 0)}%`, unit: "days AQI above 100", caption: `${ys[ys.length - 1]}, all monitored cities in Maharashtra` }; },
     load: () => import("./AirQuality") },
   { id: "power-stations", code: "BN-DASH-04", title: DASHBOARD_NAMES["power-stations"], theme: "Energy", primary: "power-stations",
     coverage: "22 districts · 2017–2026",
     line: "Generation, CO2 and carbon intensity of every station.",
-    preview: async () => { const rs = await rowsOf<R>("power-stations", "ENG_power-station-generation-co2_2017-18-to-2025-26_MH_BNY_DIST"); const fy = [...new Set(rs.map((r) => String(r.year)))].sort(); const v = fy.map((y) => sum(rs.filter((r) => r.year === y).map((r) => r.co2_emissions_t as number)) / 1e6); return { values: v, kind: "bars", figure: fmt(v[v.length - 1], 0), unit: "Mt CO2", caption: `FY${fy[fy.length - 1]}, ${rs.filter((r) => r.year === fy[fy.length - 1]).length} stations` }; },
     load: () => import("./PowerStations") },
   { id: "electricity-supply", code: "BN-DASH-05", title: DASHBOARD_NAMES["electricity-supply"], theme: "Energy", primary: "electricity-supply",
     coverage: "State total · 2013–2026",
     line: "Monthly peak demand, energy supplied and shortages.",
-    preview: async () => { const rs = await rowsOf<R>("electricity-supply", "ENG_electricity-demand-supply_2013-01-to-2026-08_MH_CEA"); const v = rs.map((r) => r.peak_demand_mw as number | null); return { values: v, kind: "line", figure: fmt(Math.max(...v.filter((x): x is number => x != null)) / 1000, 1), unit: "GW record peak", caption: `Monthly, ${String(rs[0].month).slice(0, 4)}–${String(rs[rs.length - 1].month).slice(0, 4)}` }; },
     load: () => import("./ElectricitySupply") },
   { id: "energy-access", code: "BN-DASH-06", title: DASHBOARD_NAMES["energy-access"], theme: "Energy", primary: "household-energy",
     coverage: "35 districts · 2011",
     line: "Lighting and cooking fuel in every home, rural and urban.",
-    preview: async () => { const f = await metricFile("household-energy", "cooking_fuel_lpg_png_pct"); const v = Object.values(f.values).map((x) => x[0]).filter((x): x is number => x != null).sort((a, b) => b - a); return { values: v, kind: "bars", figure: `${fmt(mean(v), 0)}%`, unit: "cook with LPG", caption: "Maharashtra district average, Census 2011" }; },
     load: () => import("./EnergyAccess") },
   { id: "solar", code: "BN-DASH-07", title: DASHBOARD_NAMES["solar"], theme: "Energy", primary: "solar-pv-monthly",
     coverage: "35 districts · 1999–2018",
     line: "PV output by district and month, and the monsoon dip.",
-    preview: async () => { const f = await metricFile("solar-pv-monthly", "pvout_kwh_kwp_day"); const v = f.state_mean; const hi = Math.max(...(v as number[])), lo = Math.min(...(v as number[])); return { values: v, kind: "line", figure: `${fmt(hi, 1)} → ${fmt(lo, 1)}`, unit: "kWh/kWp/day", caption: `${MONTHS[v.indexOf(hi)]} best, ${MONTHS[v.indexOf(lo)]} worst` }; },
     load: () => import("./Solar") },
   { id: "nifty-50", code: "BN-DASH-08", title: DASHBOARD_NAMES["nifty-50"], theme: "Finance", primary: "nifty-50",
     coverage: "Dec 2016–Dec 2026", region: { pin: "IN", name: "India" },
     line: "Ten years of daily index levels: returns, drawdowns and volatility.",
-    preview: async () => { const rs = await loadJSON<{ Date: string; Close: number }[]>(u("/data/nifty-50/NIFTY50_10Y_Master.json")); const v = rs.map((r) => r.Close); const l = rs[rs.length - 1]; return { values: v.filter((_, i) => i % 5 === 0 || i === v.length - 1), kind: "line", figure: fmt(l.Close, 0), unit: "NIFTY 50 close", caption: `${l.Date}, ten-year record` }; },
     load: () => import("./Nifty50") },
 ];
 
@@ -106,30 +91,7 @@ export default function Home({ catalog }: { catalog: Entry[] }) {
   return <Index catalog={catalog} open={open} />;
 }
 
-function Spark({ p }: { p: Preview }) {
-  const W = 260, H = 56, v = p.values;
-  const xs = v.map((_, i) => (i / Math.max(1, v.length - 1)) * W);
-  const nums = v.filter((x): x is number => x != null);
-  const lo = Math.min(0, ...nums), hi = Math.max(...nums, 0) || 1;
-  const sy = (x: number) => H - 2 - ((x - (p.kind === "bars" ? lo : Math.min(...nums))) / ((p.kind === "bars" ? hi - lo : Math.max(...nums) - Math.min(...nums)) || 1)) * (H - 4);
-  if (p.kind === "bars") {
-    const bw = W / v.length;
-    return <svg className="dk-spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      {v.map((x, i) => x == null ? null : <rect key={i} x={i * bw + bw * 0.15} width={bw * 0.7} y={Math.min(sy(x), sy(0))} height={Math.max(1, Math.abs(sy(x) - sy(0)))} fill={x < 0 ? "var(--ink-soft)" : "var(--lens)"} />)}
-      {lo < 0 ? <line x1={0} x2={W} y1={sy(0)} y2={sy(0)} stroke="var(--ink)" strokeWidth={0.75} /> : null}
-    </svg>;
-  }
-  const d = v.map((x, i) => (x == null ? null : `${xs[i].toFixed(1)},${sy(x).toFixed(1)}`)).filter(Boolean).join(" L");
-  const last = v.length - 1;
-  return <svg className="dk-spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-    <path d={`M${d}`} fill="none" stroke="var(--ink)" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
-    {v[last] != null ? <circle cx={xs[last]} cy={sy(v[last] as number)} r={3} fill="var(--accent)" /> : null}
-  </svg>;
-}
-
 function Card({ d, open }: { d: DashDef; open: (id: string) => void }) {
-  const [p, setP] = useState<Preview | null>(null);
-  useEffect(() => { let live = true; d.preview().then((x) => live && setP(x)).catch(() => undefined); return () => { live = false; }; }, [d]);
   const region = d.region ?? { pin: "MH", name: "Maharashtra" };
   return (
     <button type="button" className="dk-card" data-lens={lensOf(d.theme)} style={d.theme === "Finance" ? ({ "--lens": "#3d5f99" } as CSSProperties) : undefined} onClick={() => open(d.id)}>
@@ -138,11 +100,6 @@ function Card({ d, open }: { d: DashDef; open: (id: string) => void }) {
         <span className="dk-card-state"><span className="dk-pin" aria-hidden="true">{region.pin}</span>{region.name}</span>
         <h3>{d.title}</h3>
         <span className="line">{d.line}</span>
-        <span className="viz">{p ? <Spark p={p} /> : <span className="dk-spark" />}</span>
-        <span className="fig">
-          <b className="num">{p?.figure ?? "—"}</b><small>{p?.unit}</small>
-          <span className="label soft">{p?.caption ?? " "}</span>
-        </span>
       </span>
       {/* footer: districts on the left, period on the right (just the period when there are no districts) */}
       <span className="foot label soft">{d.coverage.split(" · ").map((x) => <span key={x}>{x}</span>)}</span>
@@ -152,7 +109,6 @@ function Card({ d, open }: { d: DashDef; open: (id: string) => void }) {
 
 function Index({ catalog, open }: { catalog: Entry[]; open: (id: string) => void }) {
   const groups = ["Climate", "Environment", "Energy", "Finance"];
-  const linked = catalog.filter((c) => c.dashboard);
   const [q, setQ] = useState("");
   // each dashboard is found by its own words and by the datasets behind it
   const hay = (d: DashDef) => [d.code, d.title, d.theme, d.line, d.coverage,
@@ -180,13 +136,6 @@ function Index({ catalog, open }: { catalog: Entry[]; open: (id: string) => void
         ) : null}
         <div className="dk-cards">
           {shown.map((d) => <Card key={d.id} d={d} open={open} />)}
-          {words.length ? null : <a className="dk-card dk-card--more" href={u("/datasets")}>
-            <span className="tab label"><span>Datasets</span></span>
-            <span className="body">
-              <h3>{catalog.length - linked.length} more datasets</h3>
-              <span className="line">{catalog.filter((c) => !c.dashboard).map((c) => c.title.replace(/ by district$/i, "")).join(" · ")}</span>
-            </span>
-          </a>}
         </div>
         <footer className="dk-index-foot">
           <a className="btn" href={u("/datasets")}><span>All datasets</span></a>

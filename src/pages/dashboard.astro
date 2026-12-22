@@ -31,9 +31,6 @@ const catalog = pageStats.catalog;
     <main id="main">
       <header class="dash-head bleed bleed-eng" data-dash-head>
         <h1 class="display dash-title">Dashboards</h1>
-        <div class="dash-intro">
-          <p class="t-lead">Maps, trends and rankings built on our district datasets. Start from one, or from the <a href={u('/datasets')}>datasets</a>.</p>
-        </div>
       </header>
       <Home client:only="react" catalog={catalog} />
       <noscript><p style="padding: 40px var(--gutter)"><a href={u('/datasets')}>Datasets</a></p></noscript>
@@ -87,13 +84,9 @@ const catalog = pageStats.catalog;
   /* page header: the same pattern as Datasets, Atlas and Research */
   .bleed { box-shadow: 0 0 0 100vmax var(--bleed); clip-path: inset(0 -100vmax); background: var(--bleed); }
   .bleed-eng { --bleed: var(--tint-eng); }
-  .dash-head { max-width: var(--page-max); margin-inline: auto; padding: var(--s-8) var(--gutter) var(--s-6); display: grid; grid-template-columns: auto 1fr; gap: var(--s-7); align-items: end; overflow: hidden; }
+  .dash-head { max-width: var(--page-max); margin-inline: auto; padding: var(--s-8) var(--gutter) var(--s-6); overflow: hidden; }
   .dash-title { font-family: var(--f-display); font-weight: 900; font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.85; letter-spacing: -0.02em; margin: 0 0 -0.06em -0.05em; }
-  .dash-intro { display: grid; gap: var(--s-3); justify-items: start; max-width: 60ch; padding-bottom: var(--s-2); }
-  .dash-intro .t-lead { margin: 0; font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem); line-height: 1.45; }
-  .dash-intro a { color: var(--accent); text-underline-offset: 3px; }
   .sticker { display: inline-block; font-family: var(--f-text); font-size: var(--t-label); font-weight: 500; letter-spacing: 0; line-height: 1.2; padding: 6px 10px 5px; border: var(--hair); background: var(--paper-raised); color: var(--ink); transform: rotate(var(--tilt, 0deg)); white-space: nowrap; }
   .sticker--ink { background: var(--ink); color: var(--paper); }
   body.dash-open [data-dash-head] { display: none; }
-  @media (max-width: 899px) { .dash-head { grid-template-columns: 1fr; gap: var(--s-4); } }
 </style>
