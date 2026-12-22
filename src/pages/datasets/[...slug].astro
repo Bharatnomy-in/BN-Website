@@ -1040,7 +1040,7 @@ const citeBlock = (c: CatalogEntry, id: string) => {
   const styles = citations(c), src = c.source.split(/[,(]/)[0].trim();
   const row = ([label, html]: [string, string]) => `<div class="cite-row"><p class="label soft">${label}</p><p class="cite-text" data-cite>${html}</p><button type="button" class="cite-copy label" data-cite-copy>Copy</button></div>`;
   return `<div class="cite-wrap" data-cite-block>
-  <p class="cite-pick"><label for="${id}-style">Choose a style of citing</label> <select id="${id}-style" class="cite-select" data-cite-style autocomplete="off">${styles.map((x) => `<option value="${x.id}">${x.name}</option>`).join('')}</select></p>
+  <p class="cite-pick"><label for="${id}-style">Choose a citation style</label> <select id="${id}-style" class="cite-select" data-cite-style autocomplete="off">${styles.map((x) => `<option value="${x.id}">${x.name}</option>`).join('')}</select></p>
   <div class="cite" id="${id}">
     ${styles.map((x, i) => `<div class="cite-set" data-cite-set="${x.id}"${i ? ' hidden' : ''}>${x.groups.map((g) => `${g.head ? `<p class="label cite-style">${g.head}</p>` : ''}${g.rows.map(row).join('')}`).join('')}</div>`).join('')}
     <p class="soft cite-foot">The figures come from ${escapeHtml(src)}; when your argument rests on them, cite that source too. Licence: CC BY 4.0.</p>
