@@ -390,7 +390,8 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
                   <span class="cmp-metric-face" data-a-metric-face aria-hidden="true"></span>
                   <select id="a-metric" data-a-metric aria-label="Measure on the first map"></select>
                 </span>
-                <span class="label atlas-period" data-map-period-a></span>
+                <select class="cmp-year" data-year-a aria-label="Year on both maps" title="Only the years both datasets cover" hidden></select>
+                <span data-map-period-a hidden></span>
               </div>
               <div class="period-pick" data-period-pick>
                 <button type="button" class="atlas-compare period-btn" data-period-btn aria-expanded="false" aria-controls="period-pop" title="Show the average over a period of years you choose">
@@ -412,7 +413,7 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
                   </div>
                 </div>
               </div>
-              <button type="button" class="atlas-compare" data-split aria-pressed="false" title="Show a second map beside this one, to compare two measures for the same year">
+              <button type="button" class="atlas-compare" data-split aria-pressed="false" title="Show a second map beside this one, to compare two measures in the same year">
                 <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="2.5" x2="10" y2="17.5" stroke="currentColor" stroke-width="1.5"/></svg>
                 <span data-split-label>Compare with another map</span>
               </button>
@@ -435,7 +436,7 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
           <div class="atlas-mapcol atlas-mapcol--b" data-cmp-col hidden>
             <div class="atlas-maphead atlas-maphead--b">
               <div class="atlas-maptitle cmp-pick">
-                <span class="map-badge map-badge--b" aria-hidden="true" title="Map B: same year as map A, or its nearest year with data. Both maps pan and zoom together.">B</span>
+                <span class="map-badge map-badge--b" aria-hidden="true" title="Map B: always the same year as map A. Both maps pan and zoom together.">B</span>
                 <span class="visually-hidden" data-map-title-b></span>
                 <label class="visually-hidden" for="cmp-ds">Dataset on the second map</label>
                 <select id="cmp-ds" data-cmp-ds>
@@ -445,14 +446,15 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
                   <span class="cmp-metric-face" data-cmp-metric-face aria-hidden="true"></span>
                   <select id="cmp-metric" data-cmp-metric aria-label="Measure on the second map"></select>
                 </span>
-                <span class="label atlas-period" data-map-period-b></span>
+                <select class="cmp-year" data-year-b aria-label="Year on both maps" title="Only the years both datasets cover" hidden></select>
+                <span data-map-period-b hidden></span>
                 <button type="button" class="cmp-lock" data-sync-toggle aria-pressed="true" title="Maps move together. Click to move them separately.">
                   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7 13l6-6M5.5 9.5 3.8 11.2a2.5 2.5 0 0 0 3.5 3.5L9 13M11 7l1.7-1.7a2.5 2.5 0 0 1 3.5 3.5L14.5 10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
                   <span class="visually-hidden">Link the two maps</span>
                 </button>
                 <button type="button" class="cmp-close" data-split-close aria-label="Close the second map" title="Close the second map">×</button>
               </div>
-              <p class="visually-hidden" data-cmp-note hidden>Map B shows the same year as map A, or its nearest year with data. Both maps pan and zoom together.</p>
+              <p class="visually-hidden" data-cmp-note hidden>Both maps show the same year, chosen from the years both datasets cover. They pan and zoom together.</p>
             </div>
             <div class="atlas-mapwrap">
               <div class="atlas-map" data-map-b tabindex="-1" aria-label="Second map, for comparison"></div>
@@ -522,7 +524,7 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
       <div class="atlas-pane atlas-pane-table" data-pane="table"><div class="table-wrap" data-table-m></div></div>
     </div>
 
-    <!-- guide: opens on every visit for now, skippable, reopened from the toolbar -->
+    <!-- guide: one for the Atlas, one for comparing; skippable, reopened from the toolbar -->
     <div class="guide" data-guide hidden>
       <div class="guide-ring" data-guide-ring></div>
       <section class="guide-card" data-guide-card role="dialog" aria-modal="true" aria-labelledby="guide-h">
@@ -1431,7 +1433,27 @@ async function boot() {
     const centroids = Object.fromEntries(districts.map((d) => [d.lgd, [d.cx, d.cy]]));
     const lastYear = (ds) => stats.datasets.find((d) => d.slug === ds)?.last_year ?? 2024;
     const firstYear = (ds) => stats.datasets.find((d) => d.slug === ds)?.first_year ?? 1951;
+    /** The calendar years a dataset speaks for: its yearly records, or the whole span of a
+     *  long-term average (wind 2008–2017). A record by month has no years to share. */
+    const yearsCovered = (ds) => {
+        const d = dsOf(ds);
+        if (d.time === 'month')
+            return [];
+        if (d.yearLabels)
+            return Object.keys(d.yearLabels).map(Number);
+        const span = d.time === 'static' ? d.periodLabel?.match(/(\d{4})\D(\d{4})/) : null;
+        const [a, b] = span ? [+span[1], +span[2]] : [firstYear(ds), lastYear(ds)];
+        return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    };
+    const sharedYears = (a, b) => { const B = new Set(yearsCovered(b)); return yearsCovered(a).filter((y) => B.has(y)); };
+    /** A second dataset that shares years with this one: the closest match first, null if none does. */
+    const partnerFor = (ds) => [ds === 'rainfall' ? 'temperature' : 'rainfall', ...datasets.map((d) => d.slug).filter((x) => x !== ds)].find((x) => sharedYears(ds, x).length) ?? null;
     let s = fromURL(lastYear, new Set(Object.keys(byLgd)));
+    if (s.cmp && !sharedYears(s.dataset, s.cmp.dataset).length)
+        s.cmp = null;
+    if (s.cmp)
+        s.view = 'year';   // two maps are always compared in one year
+    let yearsOn = [];   // the years on the year bar: the record's own, or the shared ones when comparing
     let f;
     let shown = {};
     let colors = {};
@@ -1581,7 +1603,7 @@ async function boot() {
         const cat = metricById(s.metric).breaks === 'categorical';
         const views = viewsOf(s.dataset);
         $$('input[name="view"]').forEach((i) => { i.checked = i.value === s.view; i.disabled = cat && i.value !== 'year'; i.closest('label').hidden = !views.includes(i.value); });
-        $('[data-view-set]').hidden = views.length < 2;
+        $('[data-view-set]').hidden = views.length < 2 || !!s.cmp;   // comparing is one year at a time
         $('[data-view-year]').textContent = dsOf(s.dataset)?.time === 'date' ? 'Single date' : 'Single year';
         $('[data-change-periods]').hidden = s.view !== 'change';
         const [fa, la] = [firstYear(s.dataset), lastYear(s.dataset)];
@@ -1596,6 +1618,13 @@ async function boot() {
         $('[data-classes-note]').hidden = !(div || s.view === 'change');
         // second map
         const split = !!s.cmp;
+        // datasets with no year in common with map A cannot go on map B
+        for (const o of $('[data-cmp-ds]').options) {
+            o.disabled = !sharedYears(s.dataset, o.value).length;
+            o.textContent = dsOf(o.value).tab + (o.disabled ? ' (no shared years)' : '');
+        }
+        for (const o of $('[data-a-ds]').options)
+            o.disabled = !partnerFor(o.value);
         $('[data-cmp-ds]').value = s.cmp?.dataset ?? '';
         const cm = $('[data-cmp-metric]');
         $('[data-cmp-metric-wrap]').hidden = !split;
@@ -1606,7 +1635,7 @@ async function boot() {
             $('[data-cmp-metric-face]').textContent = cm.selectedOptions[0]?.text ?? '';
         }
         $('[data-split]').setAttribute('aria-pressed', String(split));
-        $('[data-split]').hidden = split;   // map B has its own close button
+        $('[data-split]').hidden = split || !partnerFor(s.dataset);   // map B has its own close button
         // map A mirrors map B's header: badge · dataset · year · tools, the measure underneath
         const pickA = $('[data-pick-a]'), titleA = $('.atlas-mapcol--a .atlas-maphead > .atlas-maptitle:not([data-pick-a])');
         pickA.hidden = !split;
@@ -1618,9 +1647,9 @@ async function boot() {
             am.innerHTML = metricsOf(s.dataset).map((x) => `<option value="${x.id}">${esc(x.label)}</option>`).join('');
             am.value = s.metric;
             $('[data-a-metric-face]').textContent = am.selectedOptions[0]?.text ?? '';
-            pickA.append($('[data-period-pick]'), $('[data-dash-link]'));
-        } else if ($('[data-period-pick]').parentElement === pickA) {
-            titleA.after($('[data-period-pick]'), $('[data-split]'), $('[data-dash-link]'));
+            pickA.append($('[data-dash-link]'));
+        } else if ($('[data-dash-link]').parentElement === pickA) {
+            $('[data-split]').after($('[data-dash-link]'));
         }
         $$('[data-toggle]').forEach((b) => { b.disabled = split; });   // sketch and table show one map
         root.classList.toggle('is-split', split);
@@ -1643,19 +1672,32 @@ async function boot() {
         f = await loadMetric(s.dataset, s.metric);
         if (ticket !== pending)
             return;
-        if (!f.years.includes(s.year))   // snap to the nearest year with data
-            s.year = f.years.reduce((b, v) => (Math.abs(v - s.year) < Math.abs(b - s.year) ? v : b), f.years[f.years.length - 1]);
+        const fB = s.cmp ? await loadMetric(s.cmp.dataset, s.cmp.metric) : null;
+        if (ticket !== pending)
+            return;
+        // comparing: only the years both records cover, and only one year at a time
+        yearsOn = fB ? sharedYears(s.dataset, s.cmp.dataset) : f.years;
+        const yearly = (x) => x.years.length > 1;
+        if (fB && !yearly(f) && !yearly(fB))
+            yearsOn = yearsOn.slice(-1);   // two single readings: no year to choose
+        if (!yearsOn.includes(s.year))   // snap to the nearest year with data
+            s.year = yearsOn.reduce((b, v) => (Math.abs(v - s.year) < Math.abs(b - s.year) ? v : b), yearsOn[yearsOn.length - 1]);
+        // a single reading (one year, or a long-term average) stands for every year it covers
+        const readingYear = (x) => (x.years.includes(s.year) ? s.year : x.years[x.years.length - 1]);
+        const sv = fB ? { ...s, view: 'year', year: readingYear(f) } : s;
         const dsm = dsOf(s.dataset);
         if (f.years.length > 1)
             s.p = clampRange(s.p, f);
-        root.classList.toggle('is-static', f.years.length === 1);
-        shown = viewValues(f, s);
+        root.classList.toggle('is-static', yearsOn.length === 1);
+        syncYear($('[data-year-a]'), !!fB, yearly(f), s.dataset);
+        syncYear($('[data-year-b]'), !!fB, !!fB && yearly(fB), s.cmp?.dataset);
+        shown = viewValues(f, sv);
         scale = scaleFor(f, m, s, shown);
         colors = Object.fromEntries(Object.entries(shown).map(([k, v]) => [k, v == null ? null : scale.color(v)]));
         const dotsA = !!dsm.points;
         atlas.setColors(dotsA ? clear(colors) : colors, reduce ? 0 : opts.fade ?? (opts.animate ? 350 : 0));
         atlas.setSelection(s.district, names, centroids);
-        const period = periodLabel(f, s);
+        const period = periodLabel(f, sv);
         $('[data-map-title]').textContent = dotsA ? dsm.mapTitle : s.view === 'change' ? `Change in ${m.label.replace(/ \(.*\)$/, '').toLowerCase()}` : m.label;
         $('[data-map-period]').textContent = s.view === 'decade' ? `${decadeLabel(s.year, f)} average` : period;
         $('[data-map-period-a]').textContent = $('[data-map-period]').textContent;
@@ -1667,8 +1709,9 @@ async function boot() {
         const ds = dsm;
         const source = `${ds.source}, ${recordLabel(f, s.dataset)}${ds.computed ? ` · ${ds.computed}` : ''}`;
         $('[data-caveat]').textContent = ds.caveat ?? '';
-        $('[data-source]').innerHTML = `Source: ${source} · ${(dotsA ? dsm.mapTitle : m.label)} · ${period} · <a href="${u(`/datasets/${s.dataset}`)}">Dataset</a>${dashboardURL(s) ? ` · <a href="${dashboardURL(s)}">DASHBOARD</a>` : ''}`;
-        ruler.set(s.year, f.state_mean, f.years, s.view === 'change', (y) => yearText(s.dataset, y), s.view === 'period' ? s.p : null);
+        $('[data-source]').innerHTML = `Source: ${source} · ${(dotsA ? dsm.mapTitle : m.label)} · ${period} · <a href="${u(`/datasets/${s.dataset}`)}">Dataset</a>${dashboardURL(sv) ? ` · <a href="${dashboardURL(sv)}">DASHBOARD</a>` : ''}`;
+        const fr = fB && !yearly(f) ? fB : f, dsR = fr === f ? s.dataset : s.cmp.dataset;   // the bar follows a map that has years
+        ruler.set(s.year, fB && fr.state_mean ? yearsOn.map((y) => fr.state_mean[fr.years.indexOf(y)] ?? null) : fr.state_mean, yearsOn, s.view === 'change', (y) => yearText(dsR, y), s.view === 'period' ? s.p : null);
         syncPeriodPick();
         // views
         const showSketch = s.sketch && !s.table;
@@ -1689,19 +1732,12 @@ async function boot() {
             renderTable($('[data-table-m]'), rows, m, s, scale.unit, colors, bl, select);
         if (!s.table && !showSketch)
             requestAnimationFrame(() => atlas.resize());
-        // second map: its own record, the same year (or its nearest), same view if it has one
+        // second map: its own record, in the same year
         cmpRow = null;
         if (s.cmp) {
             const mB = metricById(s.cmp.metric);
-            const fB = await loadMetric(s.cmp.dataset, s.cmp.metric);
-            if (ticket !== pending)
-                return;
             const dB = dsOf(s.cmp.dataset);
-            const nearestB = fB.years.reduce((b, v) => (Math.abs(v - s.year) < Math.abs(b - s.year) ? v : b), fB.years[fB.years.length - 1]);
-            const viewB = viewsOf(s.cmp.dataset).includes(s.view) ? s.view : 'year';
-            sB = { ...s, dataset: s.cmp.dataset, metric: s.cmp.metric, view: viewB, year: nearestB,
-                a: viewB === 'change' && s.cmp.dataset !== s.dataset ? [...(dB.periods?.a ?? s.a)] : s.a,
-                b: viewB === 'change' && s.cmp.dataset !== s.dataset ? [...(dB.periods?.b ?? s.b)] : s.b };
+            sB = { ...s, dataset: s.cmp.dataset, metric: s.cmp.metric, view: 'year', year: readingYear(fB) };
             shownB = viewValues(fB, sB);
             scaleB = scaleFor(fB, mB, sB, shownB);
             const colorsB = Object.fromEntries(Object.entries(shownB).map(([k, v]) => [k, v == null ? null : scaleB.color(v)]));
@@ -1711,12 +1747,12 @@ async function boot() {
             const dotsB = !!dB.points;
             B.setColors(dotsB ? clear(colorsB) : colorsB, reduce ? 0 : opts.fade ?? (opts.animate ? 350 : 0));
             B.setSelection(s.district, names, centroids);
-            const periodB = viewB === 'decade' ? `${decadeLabel(sB.year, fB)} average` : periodLabel(fB, sB);
-            $('[data-map-title-b]').textContent = dotsB ? dB.mapTitle : viewB === 'change' ? `Change in ${mB.label.replace(/ \(.*\)$/, '').toLowerCase()}` : mB.label;
+            const periodB = periodLabel(fB, sB);
+            $('[data-map-title-b]').textContent = dotsB ? dB.mapTitle : mB.label;
             $('[data-map-period-b]').textContent = periodB;
             if (dotsB)
                 $('[data-legend-b]').innerHTML = '';
-            else renderLegend($('[data-legend-b]'), `${viewB === 'change' ? 'Change' : mB.short}${scaleB.unit && scaleB.unit !== 'SPI' ? ' · ' + scaleB.unit : ''}`, scaleB, Object.values(colorsB).some((c) => c == null), dB.nodataLabel);
+            else renderLegend($('[data-legend-b]'), `${mB.short}${scaleB.unit && scaleB.unit !== 'SPI' ? ' · ' + scaleB.unit : ''}`, scaleB, Object.values(colorsB).some((c) => c == null), dB.nodataLabel);
             const srcB = `${dB.source}, ${recordLabel(fB, s.cmp.dataset)}${dB.computed ? ` · ${dB.computed}` : ''}`;
             $('[data-source-b]').innerHTML = `Second map: ${srcB} · ${(dotsB ? dB.mapTitle : mB.label)} · ${periodB} · <a href="${u(`/datasets/${s.cmp.dataset}`)}">Dataset</a>`;
             const cb = $('[data-caveat-b]');
@@ -1734,7 +1770,7 @@ async function boot() {
         await showPlants(ticket);
         await showLayer(ticket);
         const dl = $('[data-dash-link]');
-        const durl = dashboardURL(s);
+        const durl = dashboardURL(sv);
         dl.hidden = !durl;
         if (durl)
             dl.href = durl;
@@ -1743,7 +1779,7 @@ async function boot() {
         if (opts.panel !== false)
             await renderPanel($('[data-panel]'), {
                 cmpRow, extra: s.district ? plantList(s.district) : '',
-                s, m, f, unit: scale.unit, shown, districts, byLgd, source,
+                s: sv, m, f, unit: scale.unit, shown, districts, byLgd, source,
                 onClear: () => { s.district = null; commit({}); },
             });
         // screen-reader summary
@@ -1755,7 +1791,28 @@ async function boot() {
         window.__srT = setTimeout(() => { $('[data-sr]').textContent = sr; }, 400);
         toURL(s);
     }
-    function commit(opts = {}) { syncControls(); update(opts); }
+    function commit(opts = {}) { syncControls(); return update(opts); }
+    /** Comparing: the year box on each map. A dataset with yearly figures lists the shared years;
+     *  one without shows the years it covers, fixed, since there is nothing to choose. */
+    function syncYear(sel, on, yearly, ds) {
+        sel.hidden = !on;
+        if (!on)
+            return;
+        sel.disabled = !yearly;
+        sel.title = yearly ? 'Only the years both datasets cover' : `${dsOf(ds).tab} has one figure for each district, not one a year. It stays the same whichever year the other map shows.`;
+        if (!yearly) {
+            const ys = yearsCovered(ds);
+            sel.innerHTML = `<option>${esc(dsOf(ds).time === 'date' ? yearText(ds, ys[0]) : ys.length > 1 ? `${ys[0]}–${ys[ys.length - 1]}` : String(ys[0]))}</option>`;
+            sel.dataset.key = '';
+            return;
+        }
+        const key = `${ds}:${yearsOn.join()}`;
+        if (sel.dataset.key !== key) {
+            sel.innerHTML = [...yearsOn].reverse().map((y) => `<option value="${y}">${esc(yearText(ds, y))}</option>`).join('');
+            sel.dataset.key = key;
+        }
+        sel.value = String(s.year);
+    }
     function select(lgd) {
         s.district = lgd;
         if (lgd && mobile.matches)
@@ -1768,10 +1825,17 @@ async function boot() {
             if (b.dataset.ds === s.dataset)
                 return;
             const keep = { district: s.district, view: s.view, year: s.year, sketch: s.sketch, table: s.table, classes: s.classes, cmp: s.cmp };
+            if ((dsOf(s.dataset).time === 'month') !== (dsOf(b.dataset.ds).time === 'month'))
+                delete keep.year;   // a month is not a year: start at the latest one
             s = { ...defaults(b.dataset.ds, lastYear(b.dataset.ds)), ...keep };
             s.year = Math.min(s.year, lastYear(s.dataset));
             if (!viewsOf(s.dataset).includes(s.view))
                 s.view = 'year';
+            if (s.cmp && !sharedYears(s.dataset, s.cmp.dataset).length) {   // no year in common: change map B, or go back to one map
+                const was = dsOf(s.cmp.dataset).tab, now = partnerFor(s.dataset);
+                s.cmp = now ? { dataset: now, metric: dsOf(now).defaultMetric } : null;
+                toast(`${dsOf(s.dataset).tab} and ${was} share no years. ${now ? `Map B now shows ${dsOf(now).tab}.` : 'Back to one map.'}`, 5000);
+            }
             commit({ animate: true });
         });
         b.addEventListener('keydown', (e) => {
@@ -1788,6 +1852,12 @@ async function boot() {
         const t = e.target;
         if (t.matches('[data-cmp-ds], [data-cmp-metric]'))
             return;
+        if (t.matches('[data-year-a], [data-year-b]')) {   // one year for both maps
+            stopPlay();
+            s.year = Number(t.value);
+            commit({ animate: true });
+            return;
+        }
         if (t.matches('[data-a-ds]')) {   // map A's own pickers drive the panel controls
             $(`[data-ds="${t.value}"]`)?.click();
             return;
@@ -1828,7 +1898,6 @@ async function boot() {
         }
     });
     // side-by-side compare: pick a dataset (and measure) for the second map
-    const otherDataset = () => (s.dataset === 'rainfall' ? 'temperature' : 'rainfall');
     // ---- split view: drag the divider to resize the maps; lock or unlock their movement
     {
         const handle = $('[data-split-handle]');
@@ -1865,12 +1934,18 @@ async function boot() {
     }
     const setCmp = (ds, metric) => {
         s.cmp = ds ? { dataset: ds, metric: metric ?? dsOf(ds).defaultMetric } : null;
-        if (s.cmp) { s.sketch = false; s.table = false; }
-        commit({ animate: true });
+        if (s.cmp) {
+            s.sketch = false;
+            s.table = false;
+            if (s.view === 'period')
+                s.year = s.p[1];
+            s.view = 'year';
+        }
+        return commit({ animate: true });
     };
     $('[data-cmp-ds]').addEventListener('change', (e) => setCmp(e.target.value || null));
     $('[data-cmp-metric]').addEventListener('change', (e) => setCmp(s.cmp.dataset, e.target.value));
-    $('[data-split]').addEventListener('click', () => setCmp(s.cmp ? null : otherDataset()));
+    $('[data-split]').addEventListener('click', async () => { stopPlay(); await setCmp(partnerFor(s.dataset)); compareGuide(); });
     $('[data-split-close]').addEventListener('click', () => { setCmp(null); $('[data-split]').focus(); });
     // period picker, beside Compare
     const pPick = $('[data-period-pick]'), pBtn = $('[data-period-btn]'), pPop = $('[data-period-pop]');
@@ -1882,7 +1957,7 @@ async function boot() {
         commit({ animate: true });
     };
     function syncPeriodPick() {
-        const ok = viewsOf(s.dataset).includes('period') && metricById(s.metric).breaks !== 'categorical' && f?.years.length > 1;
+        const ok = viewsOf(s.dataset).includes('period') && metricById(s.metric).breaks !== 'categorical' && f?.years.length > 1 && !s.cmp;
         pPick.hidden = !ok;
         if (!ok)
             return closePeriod();
@@ -1993,18 +2068,18 @@ async function boot() {
             return stopPlay();
         if (s.view === 'change' || s.view === 'period')
             return;
-        if (f.years.length < 2)
+        if (yearsOn.length < 2)
             return;
-        if (s.year >= f.years[f.years.length - 1])
-            s.year = f.years[0];
+        if (s.year >= yearsOn[yearsOn.length - 1])
+            s.year = yearsOn[0];
         playUI(true);
         $('[data-ruler]').classList.add('is-playing');
         // one year about every 0.9 s; colours crossfade over most of each step so it reads as a glide
         timer = window.setInterval(() => {
-            const i = f.years.indexOf(s.year);
-            if (i < 0 || i >= f.years.length - 1)
+            const i = yearsOn.indexOf(s.year);
+            if (i < 0 || i >= yearsOn.length - 1)
                 return stopPlay();
-            s.year = f.years[i + 1];
+            s.year = yearsOn[i + 1];
             update({ panel: !!s.district, fade: reduce ? 0 : PLAY_FADE });
         }, PLAY_STEP);
     });
@@ -2036,7 +2111,7 @@ async function boot() {
     await update({});
 
     // ---- tools: share this view, full screen
-    const toast = (msg) => { root.querySelector('.atlas-hint')?.setAttribute('hidden', ''); const t = $('[data-toast]'); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, 2200); };
+    const toast = (msg, ms = 2200) => { root.querySelector('.atlas-hint')?.setAttribute('hidden', ''); const t = $('[data-toast]'); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, ms); };
     $('[data-share]').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(location.href); toast('Link copied'); }
         catch { toast('Copy the address bar to share'); }
@@ -2107,12 +2182,24 @@ async function boot() {
         { sel: '.ds-tabs', panel: 'l', t: 'Pick a dataset', b: 'Each tab is one dataset: temperature, rainfall, forests, fires, water, power and more.' },
         { sel: '[data-measure-set]', panel: 'l', t: 'Choose a measure', b: 'Most datasets hold several measures. The view below switches between one year, a decade, a period average or the change between two periods.' },
         { sel: '[data-layer-set]', panel: 'l', t: 'Layer datasets', b: 'Put a second dataset on top as circles, or the power plants as dots, to see two things at once.' },
-        { sel: '[data-map]', t: 'Read the map', b: 'Hover a district for its value. Click it to select it.' },
+        { sel: '[data-map]', open: true, t: 'Read the map', b: 'Hover a district for its value. Click it to select it.' },
         { sel: '.atlas-side', panel: 'r', t: 'The district panel', b: 'A selected district opens here: its full record and its rank. Search for any district at the top.' },
         { sel: '.atlas-rulerbar', t: 'Move through time', b: 'Drag along the year bar, or press play to watch the years go by.' },
-        { sel: '[data-split]', t: 'Compare two maps', b: 'Open a second map beside the first. Drag the divider to resize them; the chain button links or frees their movement.' },
+        { sel: '[data-split]', t: 'Compare two maps', b: 'Open a second map beside the first, to see two datasets in the same year. A short guide to comparing opens with it.' },
         { sel: '[data-dash-link]', t: 'Go deeper', b: 'The dashboard has the charts, rankings and trends for this dataset, opened at the same measure, year and district.' },
         { sel: '.atlas-toolbar', t: 'Tools', b: 'Sketch view, table, save as PNG, copy a link to this exact view, full screen, and this guide again.' },
+    ];
+    // comparing has its own guide: it opens the first time a visitor presses Compare, and from the ? tool while two maps are open
+    const COMPARE_STEPS = [
+        { t: 'Compare two maps', b: 'Two maps of Maharashtra, side by side, always in the same year. Look for districts that stand out on both.' },
+        { sel: '[data-pick-a]', t: 'Map A', b: 'The map you started with. Change its dataset or its measure here.' },
+        { sel: '.atlas-mapcol--b .cmp-pick', t: 'Map B', b: 'Choose what to compare it with. Datasets that share no years with map A cannot be picked.' },
+        { sel: '.cmp-year:enabled', t: 'Pick one year', b: 'The list holds only the years both datasets cover, and both maps change together. A dataset without yearly figures keeps its own years.' },
+        { sel: '.atlas-rulerbar', t: 'Or move through the years', b: 'The year bar runs over the same shared years. Drag along it, or press play and watch both maps.' },
+        { sel: '[data-map]', open: true, t: 'Read a district on both', b: 'Hover a district to see its value on both maps. Click it to select it on both.' },
+        { sel: '.split-handle span', t: 'Give one map more room', b: 'Drag this divider left or right. Double-click it to make the maps equal again.' },
+        { sel: '[data-sync-toggle]', t: 'Move together or apart', b: 'The maps pan and zoom together. Press the chain to move each one on its own.' },
+        { sel: '[data-split-close]', t: 'Back to one map', b: 'Close the second map here whenever you are done.' },
     ];
     // side panels: closed while the guide starts, opened by the steps that point into them
     const wide = matchMedia('(min-width: 900px)');
@@ -2123,20 +2210,28 @@ async function boot() {
         return true;
     };
     const g = $('[data-guide]'), card = $('[data-guide-card]'), ring = $('[data-guide-ring]');
-    let gi = 0, steps = STEPS;
+    let gi = 0, steps = STEPS, comparing = false;
     const visible = (el) => !!el && el.offsetParent !== null && el.getBoundingClientRect().width > 0;
     const place = () => {
         const st = steps[gi];
         const el = st.sel ? root.querySelector(st.sel) : null;
-        const pad = 6;
+        const pad = 10;
         if (el) {
-            const r = el.getBoundingClientRect();
+            let r = el.getBoundingClientRect();
+            const free = st.open && wide.matches;
+            if (free) {   // the map runs under the panels: light only its open part, between the headers and the year bar
+                const bar = $('.atlas-stage').getBoundingClientRect(), head = [...root.querySelectorAll('.atlas-maphead')].filter(visible).map((h) => h.getBoundingClientRect());
+                const l = panelOpen('l') ? $('.atlas-controls').getBoundingClientRect().right + 11 : bar.left + 11, rt = panelOpen('r') ? $('.atlas-side').getBoundingClientRect().left - 11 : bar.right - 11;
+                const t = Math.max(...head.map((h) => h.bottom)) + 18, rb = $('.atlas-rulerbar').getBoundingClientRect(), b = (rb.height ? rb.top : Math.min(bar.bottom, innerHeight)) - 18;
+                r = new DOMRect(l, t, rt - l, b - t);
+            }
             Object.assign(ring.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px` });
             ring.classList.remove('is-center');
             const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight;
             let x = r.right + 18, y = r.top;
             if (x + cw > vw - 12) x = r.left - cw - 18;
             if (x < 12) { x = Math.min(Math.max(12, r.left), vw - cw - 12); y = r.bottom + 18 > vh - ch - 12 ? r.top - ch - 18 : r.bottom + 18; }
+            if (free) { x = r.left + (r.width - cw) / 2; y = r.bottom - ch - 14; }
             card.style.left = `${Math.round(x)}px`;
             card.style.top = `${Math.round(Math.min(Math.max(12, y), vh - ch - 12))}px`;
         } else {
@@ -2147,22 +2242,35 @@ async function boot() {
     };
     const show = () => {
         const st = steps[gi];
-        $('[data-guide-step]').textContent = `Atlas guide · ${String(gi + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
+        $('[data-guide-step]').textContent = `${comparing ? 'Compare guide' : 'Atlas guide'} · ${String(gi + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
         $('[data-guide-title]').textContent = st.t;
         $('[data-guide-body]').textContent = st.b;
         $('[data-guide-dots]').innerHTML = steps.map((_, i) => `<i class="${i === gi ? 'on' : ''}"></i>`).join('');
         $('[data-guide-back]').disabled = gi === 0;
-        $('[data-guide-next-label]').textContent = gi === steps.length - 1 ? 'Start exploring' : 'Next';
+        $('[data-guide-next-label]').textContent = gi === steps.length - 1 ? (comparing ? 'Start comparing' : 'Start exploring') : 'Next';
         const moved = st.panel ? setPanel(st.panel, true) : false;
-        if (moved && !reduce) { card.style.visibility = 'hidden'; ring.style.visibility = 'hidden'; setTimeout(() => { place(); card.style.visibility = ''; ring.style.visibility = ''; }, 320); }
+        const at = st.sel && !st.panel ? root.querySelector(st.sel) : null, r = at?.getBoundingClientRect();
+        if (r && (r.top < 0 || r.top > innerHeight - 40))
+            at.scrollIntoView({ block: 'center' });   // small screens: the page is taller than the window
+        if (moved && !reduce) { card.style.visibility = 'hidden'; ring.style.visibility = 'hidden'; setTimeout(() => { place(); card.style.visibility = ''; ring.style.visibility = ''; $('[data-guide-next]').focus(); }, 320); }   // a hidden button cannot take focus
         else requestAnimationFrame(place);
         $('[data-guide-next]').focus();
     };
-    const close = () => { g.hidden = true; setPanel('l', true); setPanel('r', true); removeEventListener('resize', place); $('[data-guide-open]').focus(); };
+    const close = () => {
+        g.hidden = true;
+        removeEventListener('resize', place);
+        if (comparing) return $('[data-cmp-ds]').focus({ preventScroll: true });
+        setPanel('l', true);
+        setPanel('r', true);
+        $('[data-guide-open]').focus();
+    };
     const open = () => {
-        setPanel('l', false);
-        setPanel('r', false);
-        steps = STEPS.filter((st) => !st.sel || (st.panel && wide.matches) || visible(root.querySelector(st.sel)));
+        comparing = !!s.cmp;
+        if (!comparing) {
+            setPanel('l', false);
+            setPanel('r', false);
+        }
+        steps = (comparing ? COMPARE_STEPS : STEPS).filter((st) => !st.sel || (st.panel && wide.matches) || visible(root.querySelector(st.sel)));
         gi = 0; g.hidden = false; addEventListener('resize', place); show();
     };
     $('[data-guide-next]').addEventListener('click', () => { if (gi < steps.length - 1) { gi++; show(); } else close(); });
@@ -2174,6 +2282,12 @@ async function boot() {
         if (e.key === 'ArrowRight') $('[data-guide-next]').click();
         if (e.key === 'ArrowLeft') $('[data-guide-back]').click();
     });
+    const once = (key) => { try { const was = localStorage.getItem(key) === '1'; localStorage.setItem(key, '1'); return !was; } catch { return true; } };
+    function compareGuide() {
+        if (!s.cmp || guideOff || !once('bn-atlas-compare-guide-seen'))
+            return;
+        setTimeout(() => { if (s.cmp && g.hidden) open(); }, reduce ? 0 : 320);   // once the maps have made room
+    }
     // the guide opens by itself only on a visitor's first time; after that it is one click away
     // on the ? tool. ?guide=1 forces it open, ?guide=0 keeps it shut.
     const SEEN = 'bn-atlas-guide-seen';
@@ -2887,7 +3001,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .atlas-hint { position: fixed; z-index: 150; pointer-events: none; width: max-content; max-width: min(260px, calc(100vw - 16px)); white-space: normal; overflow-wrap: break-word; padding: 5px 9px; font-size: 0.68rem; line-height: 1.3; color: var(--paper); background: var(--ink); box-shadow: 2px 2px 0 var(--accent, var(--ink)); }
 .atlas-hint[hidden] { display: none; }
 .guide[hidden] { display: none; }
-.guide-ring { position: fixed; border: 2px solid var(--accent); box-shadow: 0 0 0 100vmax rgba(22, 24, 28, 0.5); pointer-events: none; transition: left 220ms var(--ease-out, ease), top 220ms var(--ease-out, ease), width 220ms var(--ease-out, ease), height 220ms var(--ease-out, ease); }
+.guide-ring { position: fixed; border: 2px solid var(--accent); border-radius: 28px; box-shadow: 0 0 0 100vmax rgba(22, 24, 28, 0.5); pointer-events: none; transition: left 220ms var(--ease-out, ease), top 220ms var(--ease-out, ease), width 220ms var(--ease-out, ease), height 220ms var(--ease-out, ease); }
 .guide-ring.is-center { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; border: 0; }
 .guide-card { position: fixed; width: min(360px, calc(100vw - 24px)); background: var(--paper-raised); border: var(--hair); box-shadow: 3px 3px 0 var(--ink); padding: var(--s-5); display: grid; gap: var(--s-3); color: var(--ink);
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.5px); background-size: var(--dot-gap, 20px) var(--dot-gap, 20px); }
@@ -3030,9 +3144,14 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .period-single { font: 500 0.8rem/1.2 var(--f-text); background: none; border: 0; padding: 4px 0; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
 .period-single[hidden] { display: none; }
 /* map B header: badge · dataset · year · link · close on one row, the measure on its own full-width row */
-.cmp-pick, .atlas.is-split .atlas-maptitle.cmp-pick { display: grid; grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto auto; align-items: center; gap: 6px 8px; }
+.cmp-pick, .atlas.is-split .atlas-maptitle.cmp-pick { display: grid; grid-template-columns: auto minmax(0, max-content) minmax(min-content, 1fr) auto auto; align-items: center; gap: 6px 8px; }
 .cmp-pick select { font: 600 var(--t-small)/1.2 var(--f-text); color: var(--ink); background: var(--paper); border: var(--hair); padding: 5px 6px; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .cmp-pick select[hidden] { display: none; }
+.cmp-pick .cmp-year { justify-self: start; }
+.cmp-pick .cmp-year:disabled { appearance: none; opacity: 1; color: var(--ink); cursor: default; padding-inline: 9px; }
+/* small laptops with both panels open: the years go on their own row, so the dataset name keeps its room */
+@media (min-width: 900px) and (max-width: 1240px) { .cmp-pick :is(.cmp-year:disabled, [data-year-b]) { grid-row: 3; grid-column: 1 / 4; } .cmp-pick:has(.cmp-year:disabled) [data-a-ds], .cmp-pick [data-cmp-ds] { grid-column: 2 / 4; } .cmp-pick .cmp-lock { grid-column: 4; } .cmp-pick .cmp-close { grid-column: 5; } }
+.cmp-pick :is([data-a-ds], [data-cmp-ds]) { width: 9.5rem; }   /* not as wide as its longest "no shared years" option */
 /* the measure: its full name wraps on a face; the real select sits invisibly on top and opens on click */
 .cmp-metric { grid-column: 1 / -1; grid-row: 2; position: relative; display: block; min-width: 0; border: var(--hair); background: var(--paper); }
 .cmp-metric[hidden] { display: none; }
@@ -3041,7 +3160,6 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .cmp-metric:hover { background: var(--accent-wash); }
 .cmp-metric:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 .cmp-pick .cmp-metric select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
-.cmp-pick .atlas-period { justify-self: start; white-space: nowrap; }
 .cmp-close { width: 30px; height: 30px; display: grid; place-items: center; font-size: 1.2rem; line-height: 1; background: none; border: var(--hair); color: var(--ink); cursor: pointer; }
 .cmp-close:hover { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .cmp-note { margin: 0; flex-basis: 100%; }
