@@ -1,6 +1,7 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import { DASHBOARD_NAMES } from '../dashboard/names';
 import aqiFile from '../data/aqi_days_above_100_pct.json';
 
 import fs from 'node:fs';
@@ -928,7 +929,11 @@ const button = (label: string, o: any = {}) => {
   return o.href ? `<a href="${escapeHtml(o.href)}" class="${cls}"${attrs}><span>${label}</span></a>` : `<button class="${cls}"${attrs}><span>${label}</span></button>`;
 };
 const panel = (title: string, rows: any[], o: any = {}) => `<section class="panel${o.class ? ' ' + o.class : ''}"${o.id ? ` id="${escapeHtml(o.id)}"` : ''} aria-label="${escapeHtml(title)}"${o.tone ? ` data-tone="${escapeHtml(o.tone)}"` : ''}><h3 class="label panel-title">${escapeHtml(title)}</h3><dl class="panel-rows">${rows.map((r) => `<div class="panel-row"><dt class="label soft">${escapeHtml(r.label)}</dt><dd class="panel-val num">${escapeHtml(r.value)}${r.note ? `<span class="label soft panel-note">${escapeHtml(r.note)}</span>` : ''}</dd></div>`).join('')}</dl>${o.foot ? `<p class="label soft panel-foot">${escapeHtml(o.foot)}</p>` : ''}</section>`;
-const ticker = (facts: string[], o: any = {}) => { const label = o.label ?? 'Latest readings', speed = o.speed ?? 90, dur = Math.round(facts.join('   ').length / 120 * speed); const list = facts.map((f) => `<li>${escapeHtml(f)}</li>`).join(''); return `<section class="ticker" aria-label="${escapeHtml(label)}" tabindex="0" style="--ticker-dur:${dur}s"><div class="ticker-track"><ul class="ticker-list label">${list}</ul><ul class="ticker-list label ticker-dup" aria-hidden="true">${list}</ul></div></section>`; };
+// Moving bar of links. The first list is the real one; the copies only keep the loop filled on wide screens.
+const linkTicker = (links: { text: string; href: string }[], label: string) => {
+  const list = (dup: boolean) => `<ul class="ticker-list label${dup ? ' ticker-dup' : ''}"${dup ? ' aria-hidden="true"' : ''}>${links.map((l) => `<li><a href="${escapeHtml(l.href)}"${dup ? ' tabindex="-1"' : ''}>${escapeHtml(l.text)}</a></li>`).join('')}</ul>`;
+  return `<nav class="ticker" aria-label="${escapeHtml(label)}"><div class="ticker-track">${[false, true, true, true, true, true].map(list).join('')}</div></nav>`;
+};
 const margin = (body: string, o: any = {}) => `<aside class="mnote${o.class ? ' ' + o.class : ''}"${o.to ? ` data-leader-to="${escapeHtml(o.to)}"` : ''}${o.at ? ` data-leader-at="${escapeHtml(o.at)}"` : ''}>${o.label ? `<span class="label mnote-label">${escapeHtml(o.label)}</span>` : ''}${body}</aside>`;
 // Stack of words that take turns in one place; the first is what shows without JavaScript.
 const flipWords = (words: string[]) => `<span class="flip" data-flip>${words.map((w, i) => `<span class="flip-w${i ? '' : ' is-on'}">${[...w].map((c, k) => `<span class="flip-c" style="--k:${k}">${escapeHtml(c)}</span>`).join('')}</span>`).join('')}</span>`;
@@ -1217,8 +1222,13 @@ const censusSlots: Record<string, string> = {
         </p>
       </div>
     </div>
-    <Fragment set:html={ticker((s.home_ticker ?? s.ticker).map((t) => t.text), {label:"Readings from our datasets", speed:30})} />
+    <Fragment set:html={linkTicker(Object.entries(DASHBOARD_NAMES).map(([id, text]) => ({ text, href: u(`/dashboard?d=${id}`) })), "Dashboards")} />
   </section>
+
+  <script is:inline>
+  // Coming back from a dashboard: let go of the clicked link, so the moving bar runs again
+  addEventListener('pageshow', () => { const a = document.activeElement; if (a?.closest?.('.ticker')) a.blur(); });
+  </script>
 
   <script is:inline>
   // Hero headline: the first and third lines each flip on their own clock. Holds while hovered.
@@ -1282,35 +1292,31 @@ const censusSlots: Record<string, string> = {
   })();
   </script>
 
-  <!-- ============================================ CH. I · THE MAP (pinned) -->
-  <section class="ch ch-three" data-sc-act="pin" data-sc-span="6" data-chapter={`CH. I · ${span} SUMMERS`} aria-labelledby="h-three">
-    <div class="sc-stage census-stage" data-sc-stage>
-      <div class="census-wrap">
-        <h2 id="h-three" class="display t-l census-title">
-          <span data-layer-title="temperature">See how India's heat has changed.</span>
-          <span data-layer-title="rainfall" hidden>See how India's rainfall has changed.</span>
-          <span data-layer-title="aqi" hidden>See how India's air quality has changed.</span>
-        </h2>
-        <Fragment set:html={census(censusSlots)} />
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================================================= CH. II · INDIA -->
-  <section class="ch ch-one ch-tint" data-sc-act="flow" data-chapter="CH. II · STATE BY STATE" aria-labelledby="h-india">
+  <!-- ======================================================= CH. I · INDIA -->
+  <section class="ch ch-one ch-tint" data-sc-act="flow" data-chapter="CH. I · STATE BY STATE" aria-labelledby="h-india">
     <div class="sheet one-sheet">
       <div class="one-text">
-        <p class="label one-eyebrow">India, state by state</p>
-        <h2 id="h-india" class="display t-xl">We start with one state.</h2>
-        <p class="t-lead measure">Before we say anything about India, we map one state properly. Maharashtra first, district by district, from the government's own daily records. Then the next state, with the same method.</p>
-        <p class="soft measure">Numbers rarely mean much in isolation. We are building one profile per Indian state, covering climate resilience, energy, macroeconomic health and market activity, designed to be explored rather than only read. Profiles roll out as they clear our data-verification standard, rather than all at once.</p>
+        <h2 id="h-india" class="display t-xl">Every state has its own story.</h2>
+        <p class="t-lead measure">Numbers rarely mean much in isolation.<br />We are building an individual profile for every Indian state, covering climate resilience, energy, macroeconomic health and market activity, designed to be explored together rather than in silos.</p>
+        <p class="t-lead measure">We are working on Maharashtra. Need another state or district?</p>
       </div>
       <figure class="one-map" data-sc-reveal="up" data-sc-reveal-at="0.04 0.3">
         <Fragment set:html={indiaSketch()} />
-        <div class="one-keys">
-          <p class="label soft">Inked = mapped · Outline = not yet mapped</p>
-        </div>
       </figure>
+    </div>
+  </section>
+
+  <!-- ============================================ CH. II · THE MAP (pinned) -->
+  <section class="ch ch-three" data-sc-act="pin" data-sc-span="6" data-chapter={`CH. II · ${span} SUMMERS`} aria-labelledby="h-three">
+    <div class="sc-stage census-stage" data-sc-stage>
+      <div class="census-wrap">
+        <h2 id="h-three" class="display t-l census-title">
+          <span data-layer-title="temperature">For example, see how Maharashtra's heat has changed.</span>
+          <span data-layer-title="rainfall" hidden>For example, see how Maharashtra's rainfall has changed.</span>
+          <span data-layer-title="aqi" hidden>For example, see how Maharashtra's air quality has changed.</span>
+        </h2>
+        <Fragment set:html={census(censusSlots)} />
+      </div>
     </div>
   </section>
 
@@ -3326,13 +3332,16 @@ p, li { text-wrap: pretty; }
   background: #458588;
   color: #FBF1C7;
   border-color: #076678;
-  padding: 10px 0 9px;
 }
 html[data-theme="dark"] .ticker { background: #076678; color: #EBDBB2; border-color: #458588; }
-.ticker-track { display: flex; width: max-content; animation: ticker var(--ticker-dur, 80s) linear infinite; }
-.ticker:hover .ticker-track, .ticker:focus .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+.ticker-track { display: flex; width: max-content; animation: ticker 130s linear infinite; }
+.ticker:hover .ticker-track, .ticker:has(a:focus-visible) .ticker-track { animation-play-state: paused; }
 .ticker-list { display: flex; gap: 0; padding: 0; margin: 0; list-style: none; white-space: nowrap; }
-.ticker-list li { padding: 0 var(--s-5); border-right: 1px solid rgba(251, 241, 199, 0.4); }
+.ticker-list li { position: relative; }
+.ticker-list li::after { content: ""; position: absolute; right: 0; top: 50%; height: 1.2em; translate: 0 -50%; border-right: 1px solid rgba(251, 241, 199, 0.4); }
+.ticker-list a { display: block; font-size: 14px; padding: 11px var(--s-5); color: inherit; text-decoration: none; }
+.ticker-list a:hover { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1.5px; }
+.ticker-list a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none; width: auto; }
@@ -3624,7 +3633,7 @@ html:root .ch-title {
 .ch-title .title-sub .t-lead { font-size: clamp(19.2px, 16.8px + 0.5vw, 23.2px); }
 .ch-title .title-sub .soft { font-size: 17px; }
 .ch-title .title-actions .btn { font-size: 16px; min-height: 44px; padding: 10px 18px; }
-.ch-title .ticker { font-size: 11.52px; margin-top: var(--s-6); }   /* sits a little lower under the hero */
+.ch-title .ticker { margin-top: var(--s-6); }   /* sits a little lower under the hero */
 .js .title-h1 .ln { animation: ln-rise 760ms var(--ease-out) both; }
 .js .title-h1 .ln:nth-of-type(3) { animation-delay: 90ms; }
 .js .title-h1 .ln:nth-of-type(4) { animation-delay: 180ms; }
@@ -3650,10 +3659,8 @@ html:root .ch-title {
 .ch-one { --draw: clamp(0, calc((var(--sc-p, 1) - 0.14) * 3.2), 1); }
 .one-sheet { align-items: start; }
 .one-text { grid-column: 1 / 6; display: grid; gap: var(--s-5); align-content: start; padding-top: var(--s-8); }
-.one-eyebrow { color: var(--ink-soft); }
 .one-notes { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
 .one-map { grid-column: 7 / 13; margin: 0; position: relative; }
-.one-keys { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: center; margin-top: var(--s-4); }
 .india { width: 100%; height: auto; overflow: visible; }
 .india-states path { fill: none; stroke: var(--ink-soft); stroke-width: 0.7; opacity: 0.55; stroke-linejoin: round; }
 .india-mh-fill path { fill: var(--lens-clm); stroke: none; opacity: calc(0.28 * var(--draw)); }

@@ -6,6 +6,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type { ComponentType, CSSProperties } from "react";
 import { lensOf, Loading, loadJSON, u, fmt, signed, mean, sum, MONTHS } from "./kit";
 import type { Entry } from "./kit";
+import { DASHBOARD_NAMES } from "./names";
 import "./kit/kit.css";
 
 export interface DashProps { entries: Entry[]; onBack: () => void }
@@ -25,42 +26,42 @@ type R = Record<string, string | number | null>;
 // Add a dashboard: a component in this folder, an entry here, and `dashboard: '<id>'`
 // on its datasets in CATALOG (src/config/data.mjs).
 const DASHBOARDS: DashDef[] = [
-  { id: "temperature", code: "BN-DASH-01", title: "Temperature & heat", theme: "Climate", primary: "temperature",
+  { id: "temperature", code: "BN-DASH-01", title: DASHBOARD_NAMES["temperature"], theme: "Climate", primary: "temperature",
     coverage: "35 districts · 1951–2024",
     line: "Hot days, heat waves and warm nights, every district, every year.",
     preview: async () => { const f = await metricFile("temperature", "days_tmax_above_p90"); const v = f.state_mean; return { values: v, kind: "line", figure: fmt(v[v.length - 1], 0), unit: "hot days", caption: `Maharashtra average, ${f.years[f.years.length - 1]}` }; },
     load: () => import("./Temperature") },
-  { id: "rainfall", code: "BN-DASH-02", title: "Rainfall & monsoon", theme: "Climate", primary: "rainfall",
+  { id: "rainfall", code: "BN-DASH-02", title: DASHBOARD_NAMES["rainfall"], theme: "Climate", primary: "rainfall",
     coverage: "35 districts · 1951–2025",
     line: "Monsoon departures, droughts, extreme rain and dry spells.",
     preview: async () => { const f = await metricFile("rainfall", "rainfall_jun_sep_departure_pct"); const v = f.state_mean; return { values: v.slice(-40), kind: "bars", figure: `${signed(v[v.length - 1], 0)}%`, unit: "monsoon vs normal", caption: `${f.years[f.years.length - 1]}, Maharashtra average` }; },
     load: () => import("./Rainfall") },
-  { id: "air-quality", code: "BN-DASH-03", title: "Air quality", theme: "Environment", primary: "air-quality",
+  { id: "air-quality", code: "BN-DASH-03", title: DASHBOARD_NAMES["air-quality"], theme: "Environment", primary: "air-quality",
     coverage: "25 districts · 2015–2026",
     line: "Days of good to severe air, by district with a CPCB monitor.",
     preview: async () => { const rs = await rowsOf<R>("air-quality", "ENV_aqi-days-by-category_2015-to-2026_MH_BNY_DIST"); const ys = [...new Set(rs.map((r) => +r.year!))].sort().filter((y) => y < 2026); const v = ys.map((y) => { const g = rs.filter((r) => +r.year! === y); const rep = sum(g.map((r) => r.city_days_reported as number)); return rep ? (sum(g.map((r) => r.city_days_aqi_above_100 as number)) / rep) * 100 : null; }); return { values: v, kind: "line", figure: `${fmt(v[v.length - 1], 0)}%`, unit: "days AQI above 100", caption: `${ys[ys.length - 1]}, all monitored cities in Maharashtra` }; },
     load: () => import("./AirQuality") },
-  { id: "power-stations", code: "BN-DASH-04", title: "Power stations & CO2", theme: "Energy", primary: "power-stations",
+  { id: "power-stations", code: "BN-DASH-04", title: DASHBOARD_NAMES["power-stations"], theme: "Energy", primary: "power-stations",
     coverage: "22 districts · 2017–2026",
     line: "Generation, CO2 and carbon intensity of every station.",
     preview: async () => { const rs = await rowsOf<R>("power-stations", "ENG_power-station-generation-co2_2017-18-to-2025-26_MH_BNY_DIST"); const fy = [...new Set(rs.map((r) => String(r.year)))].sort(); const v = fy.map((y) => sum(rs.filter((r) => r.year === y).map((r) => r.co2_emissions_t as number)) / 1e6); return { values: v, kind: "bars", figure: fmt(v[v.length - 1], 0), unit: "Mt CO2", caption: `FY${fy[fy.length - 1]}, ${rs.filter((r) => r.year === fy[fy.length - 1]).length} stations` }; },
     load: () => import("./PowerStations") },
-  { id: "electricity-supply", code: "BN-DASH-05", title: "Electricity demand & supply", theme: "Energy", primary: "electricity-supply",
+  { id: "electricity-supply", code: "BN-DASH-05", title: DASHBOARD_NAMES["electricity-supply"], theme: "Energy", primary: "electricity-supply",
     coverage: "State total · 2013–2026",
     line: "Monthly peak demand, energy supplied and shortages.",
     preview: async () => { const rs = await rowsOf<R>("electricity-supply", "ENG_electricity-demand-supply_2013-01-to-2026-08_MH_CEA"); const v = rs.map((r) => r.peak_demand_mw as number | null); return { values: v, kind: "line", figure: fmt(Math.max(...v.filter((x): x is number => x != null)) / 1000, 1), unit: "GW record peak", caption: `Monthly, ${String(rs[0].month).slice(0, 4)}–${String(rs[rs.length - 1].month).slice(0, 4)}` }; },
     load: () => import("./ElectricitySupply") },
-  { id: "energy-access", code: "BN-DASH-06", title: "Household energy access", theme: "Energy", primary: "household-energy",
+  { id: "energy-access", code: "BN-DASH-06", title: DASHBOARD_NAMES["energy-access"], theme: "Energy", primary: "household-energy",
     coverage: "35 districts · 2011",
     line: "Lighting and cooking fuel in every home, rural and urban.",
     preview: async () => { const f = await metricFile("household-energy", "cooking_fuel_lpg_png_pct"); const v = Object.values(f.values).map((x) => x[0]).filter((x): x is number => x != null).sort((a, b) => b - a); return { values: v, kind: "bars", figure: `${fmt(mean(v), 0)}%`, unit: "cook with LPG", caption: "Maharashtra district average, Census 2011" }; },
     load: () => import("./EnergyAccess") },
-  { id: "solar", code: "BN-DASH-07", title: "Solar potential", theme: "Energy", primary: "solar-pv-monthly",
+  { id: "solar", code: "BN-DASH-07", title: DASHBOARD_NAMES["solar"], theme: "Energy", primary: "solar-pv-monthly",
     coverage: "35 districts · 1999–2018",
     line: "PV output by district and month, and the monsoon dip.",
     preview: async () => { const f = await metricFile("solar-pv-monthly", "pvout_kwh_kwp_day"); const v = f.state_mean; const hi = Math.max(...(v as number[])), lo = Math.min(...(v as number[])); return { values: v, kind: "line", figure: `${fmt(hi, 1)} → ${fmt(lo, 1)}`, unit: "kWh/kWp/day", caption: `${MONTHS[v.indexOf(hi)]} best, ${MONTHS[v.indexOf(lo)]} worst` }; },
     load: () => import("./Solar") },
-  { id: "nifty-50", code: "BN-DASH-08", title: "NIFTY 50 market history", theme: "Finance", primary: "nifty-50",
+  { id: "nifty-50", code: "BN-DASH-08", title: DASHBOARD_NAMES["nifty-50"], theme: "Finance", primary: "nifty-50",
     coverage: "Dec 2016–Dec 2026", region: { pin: "IN", name: "India" },
     line: "Ten years of daily index levels: returns, drawdowns and volatility.",
     preview: async () => { const rs = await loadJSON<{ Date: string; Close: number }[]>(u("/data/nifty-50/NIFTY50_10Y_Master.json")); const v = rs.map((r) => r.Close); const l = rs[rs.length - 1]; return { values: v.filter((_, i) => i % 5 === 0 || i === v.length - 1), kind: "line", figure: fmt(l.Close, 0), unit: "NIFTY 50 close", caption: `${l.Date}, ten-year record` }; },
