@@ -1,16 +1,8 @@
 ---
-// Wordmark: always Bricolage Grotesque ExtraBold, whatever the heading font is
-import '@fontsource/bricolage-grotesque/800.css';
-// TRIAL (experiments branch): five heading fonts, a medium (sub-headings) and a bold (main headings, key figures)
-import '@fontsource/fraunces/500.css';
-import '@fontsource/fraunces/800.css';
-import '@fontsource/schibsted-grotesk/500.css';
-import '@fontsource/schibsted-grotesk/800.css';
-import '@fontsource/dm-serif-display/400.css';
-import '@fontsource/source-serif-4/500.css';
-import '@fontsource/source-serif-4/700.css';
+// Headings and the wordmark: Bricolage Grotesque, a medium (sub-headings) and an ExtraBold
 import '@fontsource/bricolage-grotesque/500.css';
 import '@fontsource/bricolage-grotesque/800.css';
+
 interface Props {
   code?: string;
   coordsText?: string;
@@ -74,16 +66,6 @@ const isCurrent = (href: string) => {
         <path fill="#fff" d="M259.5 207 346.5 207 390 282.3 346.5 357.7 303 282.3 216 433 172.5 508.4 129 433ZM216 433 303 433 346.5 357.7 390 433 346.5 508.4 259.5 508.4ZM433.5 207 520.5 207 564 282.3 520.5 357.7 477 282.3 390 433 346.5 357.7ZM390 433 477 433 520.5 357.7 564 433 520.5 508.4 433.5 508.4Z" />
       </svg></span>
 </div>
-<script is:inline>
-// TRIAL: apply the chosen font and background before the page paints
-(() => { try {
-  const q = new URLSearchParams(location.search), t = JSON.parse(localStorage.getItem('bn-trial') || '{}');
-  const F = ['fraunces','schibsted','dmserif','sourceserif','bricolage'], B = ['stone','mist','white','sage','fog'];
-  let f = q.get('font') || t.font, b = q.get('bg') || t.bg;
-  if (!F.includes(f)) f = 'fraunces'; if (!B.includes(b)) b = 'stone';
-  document.documentElement.dataset.font = f; document.documentElement.dataset.bg = b;
-} catch (e) {} })();
-</script>
 <header class="strip">
   <div class="lens-band" aria-hidden="true">
     <span></span>
@@ -188,28 +170,6 @@ const isCurrent = (href: string) => {
   </nav>
 </header>
 
-<!-- TRIAL (experiments branch only): switch heading font and background -->
-<aside class="trial" data-trial aria-label="Try fonts and backgrounds">
-  <button type="button" class="trial-toggle label" data-trial-toggle aria-expanded="true">Trial</button>
-  <div class="trial-body" data-trial-body>
-    <p class="trial-h label">Heading font</p>
-    <div class="trial-row" role="group" aria-label="Heading font">
-      <button type="button" data-trial-font="fraunces" style="font-family:'Fraunces';font-weight:800">1 Fraunces</button>
-      <button type="button" data-trial-font="schibsted" style="font-family:'Schibsted Grotesk';font-weight:800">2 Schibsted Grotesk</button>
-      <button type="button" data-trial-font="dmserif" style="font-family:'DM Serif Display'">3 DM Serif Display</button>
-      <button type="button" data-trial-font="sourceserif" style="font-family:'Source Serif 4';font-weight:700">4 Source Serif</button>
-      <button type="button" data-trial-font="bricolage" style="font-family:'Bricolage Grotesque';font-weight:800">5 Bricolage Grotesque</button>
-    </div>
-    <p class="trial-h label">Background</p>
-    <div class="trial-row" role="group" aria-label="Background">
-      <button type="button" data-trial-bg="stone"><i style="background:#ECEAE5"></i>1 Stone</button>
-      <button type="button" data-trial-bg="mist"><i style="background:#E6EDF3"></i>2 Mist blue</button>
-      <button type="button" data-trial-bg="white"><i style="background:#FAFAF8"></i>3 Paper white</button>
-      <button type="button" data-trial-bg="sage"><i style="background:#E5EAE2"></i>4 Sage</button>
-      <button type="button" data-trial-bg="fog"><i style="background:#E7E9EE"></i>5 Slate fog</button>
-    </div>
-  </div>
-</aside>
 
 <style is:global>
 /* ===== Site-wide scale (every page except the Atlas) =====
@@ -561,39 +521,9 @@ html body .btn--primary:hover, html body .btn--primary.is-hover { background: va
 :root { --f-brand: "Bricolage Grotesque", Arial, sans-serif; }
 .strip-mark { font-family: var(--f-brand) !important; font-weight: 800; letter-spacing: -0.01em !important; }
 
-/* ===== TRIAL (experiments branch): heading fonts and backgrounds =====
-   Remove this block, the panel and the two trial scripts once a pair is chosen. */
-html[data-font="fraunces"]    { --f-display: "Fraunces", Georgia, serif; }
-html[data-font="schibsted"]   { --f-display: "Schibsted Grotesk", Arial, sans-serif; }
-html[data-font="dmserif"]     { --f-display: "DM Serif Display", Georgia, serif; }
-html[data-font="sourceserif"] { --f-display: "Source Serif 4", Georgia, serif; }
-html[data-font="bricolage"]   { --f-display: "Bricolage Grotesque", Arial, sans-serif; }
-html:is([data-font="schibsted"], [data-font="bricolage"]) :is(.display, h1, h2) { letter-spacing: -0.02em; }
-/* their tabular figures widen the comma and full stop too */
-html:is([data-font="schibsted"], [data-font="bricolage"]) :is(.display, h1, h2, h3, h4) { font-variant-numeric: normal; }
-
-html[data-bg="stone"]:not([data-theme="dark"]) { --paper: #ECEAE5; --paper-raised: #F8F7F4; --paper-back: color-mix(in srgb, #ECEAE5 95%, #16181C); }
-html[data-bg="mist"]:not([data-theme="dark"])  { --paper: #E6EDF3; --paper-raised: #F7FAFC; --paper-back: color-mix(in srgb, #E6EDF3 95%, #16181C); }
-html[data-bg="white"]:not([data-theme="dark"]) { --paper: #FAFAF8; --paper-raised: #FFFFFF; --paper-back: color-mix(in srgb, #FAFAF8 94%, #16181C); }
-html[data-bg="sage"]:not([data-theme="dark"])  { --paper: #E5EAE2; --paper-raised: #F6F8F4; --paper-back: color-mix(in srgb, #E5EAE2 95%, #16181C); }
-html[data-bg="fog"]:not([data-theme="dark"])   { --paper: #E7E9EE; --paper-raised: #F7F8FA; --paper-back: color-mix(in srgb, #E7E9EE 95%, #16181C); }
-
-.trial { position: fixed; left: 12px; bottom: 12px; z-index: 2147483000; max-width: min(330px, calc(100vw - 24px));
-  background: #FFFFFF; color: #16181C; border: 1px solid #16181C; box-shadow: 3px 3px 0 #16181C;
-  font-family: Arial, sans-serif; font-size: 13px; line-height: 1.3; }
-.trial-toggle { display: block; width: 100%; text-align: left; padding: 7px 10px; background: #16181C; color: #FFFFFF; border: 0; cursor: pointer;
-  font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
-.trial-toggle::after { content: " ▾"; } .trial.is-closed .trial-toggle::after { content: " ▸"; }
-.trial.is-closed .trial-body { display: none; }
-.trial-body { padding: 8px 10px 10px; display: grid; gap: 6px; }
-.trial-h { margin: 4px 0 0; font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #4C535C; }
-.trial-row { display: flex; flex-wrap: wrap; gap: 4px; }
-.trial-row button { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 4px 8px; background: #FFFFFF; color: #16181C;
-  border: 1px solid rgba(22, 24, 28, 0.35); cursor: pointer; font-size: 15px; }
-[data-trial-bg] { font-family: Arial, sans-serif; font-size: 12px !important; }
-.trial-row button i { width: 14px; height: 14px; border: 1px solid rgba(22, 24, 28, 0.35); }
-.trial-row button[aria-pressed="true"] { border-color: #16181C; box-shadow: inset 0 0 0 1px #16181C; background: #EEF1FA; }
-@media print { .trial { display: none; } }
+/* Bricolage headings: a touch tighter, and proportional figures (its tabular ones widen the comma and full stop) */
+:is(.display, h1, h2) { letter-spacing: -0.02em; }
+:is(.display, h1, h2, h3, h4) { font-variant-numeric: normal; }
 
 /* ------------------------------------------------ loading screen (once per visit) */
 .boot { display: none; }
@@ -808,27 +738,3 @@ html.is-booting .boot *, html.is-booting .boot *::before { animation-play-state:
 
 </script>
 
-<script is:inline>
-// TRIAL: the switcher. Choice is kept per browser; ?font=…&bg=… in the URL also works.
-(() => {
-  const root = document.documentElement, box = document.querySelector('[data-trial]');
-  if (!box) return;
-  const save = () => { try { localStorage.setItem('bn-trial', JSON.stringify({ font: root.dataset.font, bg: root.dataset.bg, closed: box.classList.contains('is-closed') })); } catch (e) {} };
-  const sync = () => {
-    box.querySelectorAll('[data-trial-font]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.trialFont === root.dataset.font)));
-    box.querySelectorAll('[data-trial-bg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.trialBg === root.dataset.bg)));
-    const bg = getComputedStyle(root).getPropertyValue('--paper').trim(), m = document.querySelector('meta[name="theme-color"]');
-    if (m && bg && root.dataset.theme !== 'dark') m.setAttribute('content', bg);
-  };
-  try { if (JSON.parse(localStorage.getItem('bn-trial') || '{}').closed) box.classList.add('is-closed'); } catch (e) {}
-  box.querySelector('[data-trial-toggle]').setAttribute('aria-expanded', String(!box.classList.contains('is-closed')));
-  box.addEventListener('click', (e) => {
-    const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.trialFont) root.dataset.font = t.dataset.trialFont;
-    else if (t.dataset.trialBg) root.dataset.bg = t.dataset.trialBg;
-    else if (t.hasAttribute('data-trial-toggle')) { box.classList.toggle('is-closed'); t.setAttribute('aria-expanded', String(!box.classList.contains('is-closed'))); }
-    sync(); save();
-  });
-  sync();
-})();
-</script>

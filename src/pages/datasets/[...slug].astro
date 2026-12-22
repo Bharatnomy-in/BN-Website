@@ -1116,7 +1116,7 @@ const pageDescription = isIndex
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={u("/favicon.png")} type="image/png" />
     <link rel="apple-touch-icon" href={u("/apple-touch-icon.png")} />
-    <meta name="theme-color" content="#ECEAE5" />
+    <meta name="theme-color" content="#E5EAE2" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="" data-base={BASE}>
@@ -1859,9 +1859,9 @@ if (dsxQ) {
 /* DESIGN.md §2. Every colour, size and rhythm on the site comes from here. */
 :root {
   /* colour: one accent, by rule */
-  --paper: #ECEAE5;   /* trial backgrounds: see Navbar.astro */
-  --paper-raised: #FBFBF8;
-  --paper-back: color-mix(in srgb, #ECEAE5 96%, #16181C);   /* footer "back cover" */
+  --paper: #E5EAE2;   /* sage */
+  --paper-raised: #F6F8F4;
+  --paper-back: color-mix(in srgb, #E5EAE2 95%, #16181C);   /* footer "back cover" */
   --grid-minor: rgba(22, 24, 28, 0.02);
   --grid-major: rgba(22, 24, 28, 0.05); --dot: rgba(22, 24, 28, 0.20);
   --ink: #16181C;
@@ -1887,7 +1887,7 @@ if (dsxQ) {
   --tint-com: #EFE3ED;
 
   /* type */
-  --f-display: "Fraunces", Georgia, serif;   /* trial fonts: see Navbar.astro */
+  --f-display: "Bricolage Grotesque", Arial, sans-serif;
   --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -1999,7 +1999,7 @@ a.ext::after { content: " ↗"; font-family: var(--f-mono); font-size: 0.8em; }
   text-wrap: balance;
 }
 h3, h4 { font-family: var(--f-display); font-weight: 500; line-height: 1.15; text-wrap: balance; }
-/* each heading font loads only a medium and a bold: never fake one */
+/* Bricolage Grotesque loads a medium (sub-headings) and an ExtraBold (headings): never fake a bold */
 html { font-synthesis-weight: none; }
 p, li { text-wrap: pretty; }
 .t-mega { font-size: var(--t-mega); line-height: 0.86; letter-spacing: -0.02em; font-weight: 900; }
@@ -2354,7 +2354,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 
 /* ------------------------------------------------------------ datasets */
 .dsx-head { padding-block: var(--s-8) var(--s-6); align-items: end; }
-.dsx-title { grid-column: 1 / 7; font-size: clamp(4.5rem, 12vw, 11rem); line-height: 0.8; margin: 0 0 -0.06em -0.05em; }
+.dsx-title { grid-column: 1 / 7; font-size: clamp(3rem, 6.6vw, 7rem); line-height: 0.85; margin: 0 0 -0.06em -0.05em; }
 .dsx-intro { grid-column: 7 / 13; display: grid; gap: var(--s-4); justify-items: start; }
 .dsx-drawer { position: relative; padding-block: var(--s-6) var(--s-8); }
 .dsx-string { position: absolute; top: var(--s-6); left: 0; width: 100%; height: 24px; overflow: visible; grid-column: 1 / -1; }
@@ -2590,7 +2590,7 @@ html[data-theme="dark"] .dsx-graph { --g-bg: #2B4670; --g-major: rgba(255, 255, 
   .lab-head, .lab-main, .lab-side, .res-card, .res-sticker, .res-contents, .res-q, .res-notify,
   .spread-left, .spread-right, .howwe-text, .howwe-fig, .rules-toc, .rules-main, .job-card, .nf-text, .nf-map { grid-column: 1 / -1; grid-row: auto; }
   .dsx-tags { flex-direction: column; align-items: center; }
-  .dsx-title { font-size: 21vw; }
+  .dsx-title { font-size: 15vw; }
   .dsx-search { grid-template-columns: 1fr; }
   .dsx-autocomplete { grid-column: 1 / -1; }
   .dsx-cite-head { grid-column: 1 / -1; }

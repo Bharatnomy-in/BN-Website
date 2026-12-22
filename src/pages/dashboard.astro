@@ -24,7 +24,7 @@ const catalog = pageStats.catalog;
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={u('/favicon.png')} type="image/png" />
     <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
-    <meta name="theme-color" content="#ECEAE5" />
+    <meta name="theme-color" content="#E5EAE2" />
   </head>
   <body class="dashboard-page" data-base={BASE}>
     <a class="dashboard-skip" href="#main">Skip to content</a>
@@ -45,8 +45,8 @@ const catalog = pageStats.catalog;
 </html>
 <style is:global>
   :root {
-    --paper: #ECEAE5;   /* trial backgrounds: see Navbar.astro */
-    --paper-raised: #FBFBF8;
+    --paper: #E5EAE2;   /* sage */
+    --paper-raised: #F6F8F4;
     --ink: #16181C;
     --ink-soft: #4C535C;
     --ink-faint: rgba(22, 24, 28, 0.32);
@@ -58,7 +58,7 @@ const catalog = pageStats.catalog;
     --lens-com: #7D4E7A;
     --tint-eng: #F8EED2;
     --track-label: 0.08em;
-    --f-display: "Fraunces", Georgia, serif;   /* trial fonts: see Navbar.astro */
+    --f-display: "Bricolage Grotesque", Arial, sans-serif;
     --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
     --f-mono: 'Geist Mono', ui-monospace, monospace;
     --t-label: .72rem;
@@ -91,7 +91,7 @@ const catalog = pageStats.catalog;
   .bleed { box-shadow: 0 0 0 100vmax var(--bleed); clip-path: inset(0 -100vmax); background: var(--bleed); }
   .bleed-eng { --bleed: var(--tint-eng); }
   .dash-head { max-width: var(--page-max); margin-inline: auto; padding: var(--s-8) var(--gutter) var(--s-6); display: grid; grid-template-columns: auto 1fr; gap: var(--s-7); align-items: end; overflow: hidden; }
-  .dash-title { font-family: var(--f-display); font-weight: 900; font-size: clamp(4.5rem, 12vw, 11rem); line-height: 0.8; letter-spacing: -0.02em; margin: 0 0 -0.06em -0.05em; }
+  .dash-title { font-family: var(--f-display); font-weight: 900; font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.85; letter-spacing: -0.02em; margin: 0 0 -0.06em -0.05em; }
   .dash-intro { display: grid; gap: var(--s-3); justify-items: start; max-width: 60ch; padding-bottom: var(--s-2); }
   .dash-intro .t-lead { margin: 0; font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem); line-height: 1.45; }
   .dash-intro a { color: var(--accent); text-underline-offset: 3px; }
