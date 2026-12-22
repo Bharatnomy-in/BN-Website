@@ -19,7 +19,7 @@ const stampDate = (iso: string) => {
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
-  }).toUpperCase();
+  });
 };
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.startsWith('/') ? p : `/${p}`));
@@ -92,7 +92,7 @@ const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.s
 .back .back-group ul.mono { font-family: var(--f-mono); font-size: 1.0625rem; letter-spacing: 0; text-transform: none; }
 .back .back-text { font-family: var(--f-text); font-size: 0.9375rem; line-height: 1.6; }
 .back .back-text .mono { font-family: var(--f-mono); font-size: inherit; letter-spacing: 0; text-transform: none; }
-.back .label { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.back .label { font-family: var(--f-text); font-size: 0.84rem; letter-spacing: 0; }
 @media (max-width: 899px) {
   .back-inner { grid-template-columns: 1fr; padding-top: var(--s-7); }
   .back-cols { grid-column: 1; grid-template-columns: 1fr; gap: var(--s-6); }

@@ -31,7 +31,7 @@ const catalog = pageStats.catalog;
     <Navbar code="BN-DASH" />
     <main id="main">
       <header class="dash-head bleed bleed-eng" data-dash-head>
-        <h1 class="display dash-title">DASHBOARDS</h1>
+        <h1 class="display dash-title">Dashboards</h1>
         <div class="dash-intro">
           <p class="t-lead">Maps, trends and rankings built on our district datasets. Start from one, or from the <a href={u('/datasets')}>datasets</a>.</p>
         </div>
@@ -56,11 +56,11 @@ const catalog = pageStats.catalog;
     --lens-eqt: #3F5F8F;
     --lens-com: #7D4E7A;
     --tint-eng: #F8EED2;
-    --track-label: 0.08em;
+    --track-label: 0;
     --f-display: "Bricolage Grotesque", Arial, sans-serif;
     --f-text: Arial, "Helvetica Neue", Helvetica, sans-serif;
     --f-mono: 'Geist Mono', ui-monospace, monospace;
-    --t-label: .72rem;
+    --t-label: 0.84rem;
     --t-small: .9375rem;
     --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
     --s-7: 40px; --s-8: 56px; --s-9: 80px;
@@ -81,7 +81,7 @@ const catalog = pageStats.catalog;
   }
   .dashboard-skip { position: absolute; left: -999px; top: 8px; z-index: 100; padding: 10px 14px; background: var(--ink); color: white; }
   .dashboard-skip:focus { left: 8px; }
-  .label { font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: .08em; text-transform: uppercase; }
+  .label { font-family: var(--f-text); font-size: var(--t-label); letter-spacing: 0; }
   .soft { color: var(--ink-soft); }
   .num { font-variant-numeric: tabular-nums; }
   .display { font-family: var(--f-display); font-weight: 700; font-synthesis-weight: none; letter-spacing: -.012em; }
@@ -94,7 +94,7 @@ const catalog = pageStats.catalog;
   .dash-intro { display: grid; gap: var(--s-3); justify-items: start; max-width: 60ch; padding-bottom: var(--s-2); }
   .dash-intro .t-lead { margin: 0; font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem); line-height: 1.45; }
   .dash-intro a { color: var(--accent); text-underline-offset: 3px; }
-  .sticker { display: inline-block; font-family: var(--f-mono); font-size: var(--t-label); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; padding: 6px 10px 5px; border: var(--hair); background: var(--paper-raised); color: var(--ink); transform: rotate(var(--tilt, 0deg)); white-space: nowrap; }
+  .sticker { display: inline-block; font-family: var(--f-text); font-size: var(--t-label); font-weight: 500; letter-spacing: 0; line-height: 1.2; padding: 6px 10px 5px; border: var(--hair); background: var(--paper-raised); color: var(--ink); transform: rotate(var(--tilt, 0deg)); white-space: nowrap; }
   .sticker--ink { background: var(--ink); color: var(--paper); }
   body.dash-open [data-dash-head] { display: none; }
   @media (max-width: 899px) { .dash-head { grid-template-columns: 1fr; gap: var(--s-4); } }

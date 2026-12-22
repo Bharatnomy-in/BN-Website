@@ -61,7 +61,7 @@ const DASHBOARDS: DashDef[] = [
     preview: async () => { const f = await metricFile("solar-pv-monthly", "pvout_kwh_kwp_day"); const v = f.state_mean; const hi = Math.max(...(v as number[])), lo = Math.min(...(v as number[])); return { values: v, kind: "line", figure: `${fmt(hi, 1)} → ${fmt(lo, 1)}`, unit: "kWh/kWp/day", caption: `${MONTHS[v.indexOf(hi)]} best, ${MONTHS[v.indexOf(lo)]} worst` }; },
     load: () => import("./Solar") },
   { id: "nifty-50", code: "BN-DASH-08", title: "NIFTY 50 market history", theme: "Finance", primary: "nifty-50",
-    coverage: "NSE · Dec 2016–Dec 2026", region: { pin: "IN", name: "India" },
+    coverage: "Dec 2016–Dec 2026", region: { pin: "IN", name: "India" },
     line: "Ten years of daily index levels: returns, drawdowns and volatility.",
     preview: async () => { const rs = await loadJSON<{ Date: string; Close: number }[]>(u("/data/nifty-50/NIFTY50_10Y_Master.json")); const v = rs.map((r) => r.Close); const l = rs[rs.length - 1]; return { values: v.filter((_, i) => i % 5 === 0 || i === v.length - 1), kind: "line", figure: fmt(l.Close, 0), unit: "NIFTY 50 close", caption: `${l.Date}, ten-year record` }; },
     load: () => import("./Nifty50") },
@@ -126,11 +126,9 @@ function Spark({ p }: { p: Preview }) {
   </svg>;
 }
 
-function Card({ d, catalog, open }: { d: DashDef; catalog: Entry[]; open: (id: string) => void }) {
+function Card({ d, open }: { d: DashDef; open: (id: string) => void }) {
   const [p, setP] = useState<Preview | null>(null);
   useEffect(() => { let live = true; d.preview().then((x) => live && setP(x)).catch(() => undefined); return () => { live = false; }; }, [d]);
-  const entries = catalog.filter((c) => c.dashboard === d.id);
-  const onMap = entries.some((c) => c.atlas);
   const region = d.region ?? { pin: "MH", name: "Maharashtra" };
   return (
     <button type="button" className="dk-card" data-lens={lensOf(d.theme)} style={d.theme === "Finance" ? ({ "--lens": "#3d5f99" } as CSSProperties) : undefined} onClick={() => open(d.id)}>
@@ -145,10 +143,8 @@ function Card({ d, catalog, open }: { d: DashDef; catalog: Entry[]; open: (id: s
           <span className="label soft">{p?.caption ?? " "}</span>
         </span>
       </span>
-      <span className="foot label soft">
-        <span>{region.name} · {d.coverage}</span>
-        <span>{d.region ? "Daily market data" : `${entries.length} dataset${entries.length === 1 ? "" : "s"}${onMap ? " · Map" : ""}`}</span>
-      </span>
+      {/* footer: districts on the left, period on the right (just the period when there are no districts) */}
+      <span className="foot label soft">{d.coverage.split(" · ").map((x) => <span key={x}>{x}</span>)}</span>
     </button>
   );
 }
@@ -182,14 +178,13 @@ function Index({ catalog, open }: { catalog: Entry[]; open: (id: string) => void
           <p className="dk-none">No dashboard matches “{q}”. <button type="button" onClick={() => setQ("")}>Show all</button> or look in the <a href={u("/datasets")}>datasets</a>.</p>
         ) : null}
         <div className="dk-cards">
-          {shown.map((d) => <Card key={d.id} d={d} catalog={catalog} open={open} />)}
+          {shown.map((d) => <Card key={d.id} d={d} open={open} />)}
           {words.length ? null : <a className="dk-card dk-card--more" href={u("/datasets")}>
             <span className="tab label"><span>Datasets</span></span>
             <span className="body">
               <h3>{catalog.length - linked.length} more datasets</h3>
               <span className="line">{catalog.filter((c) => !c.dashboard).map((c) => c.title.replace(/ by district$/i, "")).join(" · ")}</span>
             </span>
-            <span className="foot label soft"><span>Datasets page</span></span>
           </a>}
         </div>
         <footer className="dk-index-foot">

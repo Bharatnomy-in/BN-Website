@@ -47,7 +47,7 @@ export function coords(lon: number, lat: number): string {
 /** "19 NOV 2026" from an ISO date. */
 export function stampDate(iso: string): string {
     const d = new Date(`${iso}T00:00:00Z`);
-    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 /** Remove em dashes from text we did not write (README titles etc.). */
 export function noEmDash(s: string): string {
@@ -456,7 +456,7 @@ export function renderTrend(o: TrendOpts): string {
     if (o.baseline) {
         const [a, b] = o.baseline;
         parts.push(`<rect class="trend-band" x="${x(Math.max(a, years[0])).toFixed(1)}" y="${m.t}" width="${(x(Math.min(b, years[years.length - 1])) - x(Math.max(a, years[0]))).toFixed(1)}" height="${H - m.b - m.t}"/>`);
-        parts.push(`<text class="trend-bandlabel" x="${(x(Math.max(a, years[0])) + 4).toFixed(1)}" y="${m.t + 10}">NORMAL ${a}–${b}</text>`);
+        parts.push(`<text class="trend-bandlabel" x="${(x(Math.max(a, years[0])) + 4).toFixed(1)}" y="${m.t + 10}">Normal ${a}–${b}</text>`);
     }
     // y grid + ticks
     for (const t of yt) {
@@ -472,7 +472,7 @@ export function renderTrend(o: TrendOpts): string {
         parts.push(`<text class="trend-tick" x="${x(t).toFixed(1)}" y="${H - m.b + 15}" text-anchor="middle">${t}</text>`);
     }
     if (o.unit)
-        parts.push(`<text class="trend-tick trend-unit" x="0" y="10">${escTrend(o.unit.toUpperCase())}</text>`);
+        parts.push(`<text class="trend-tick trend-unit" x="0" y="10">${escTrend(o.unit)}</text>`);
     // highlight year
     if (o.highlight != null && years.includes(o.highlight)) {
         const hx = x(o.highlight).toFixed(1);

@@ -20,7 +20,7 @@ import type { DashProps } from "./home";
 const DATA_URL = u("/data/nifty-50/NIFTY50_10Y_Master.json");
 const TITLE = "NIFTY 50 – Historical Market Dashboard";
 const SUBTITLE = "Ten Years of Indian Equity Market Performance";
-const BRAND = "BHARATNOMY · MARKET DATA · NSE";
+const BRAND = "Bharatnomy · Market data · NSE";
 const TRADING_DAYS = 252;
 
 const RANGES = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "10Y", "ALL"] as const;

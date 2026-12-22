@@ -114,7 +114,6 @@ const round = (v, d) => (v == null || Number.isNaN(v) ? null : Math.round(v * 10
 const mean = (xs) => { const v = xs.filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 const quantile = (sorted, p) => { const i = (sorted.length - 1) * p; const lo = Math.floor(i); return sorted[lo] + (sorted[Math.ceil(i)] - sorted[lo]) * (i - lo); };
 const fmt = (v, d) => v.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
-const upper = (s) => s.toUpperCase();
 
 // --------------------------------------------------------- Palghar -> Thane
 // The map uses 2011 boundaries, when Thane still included Palghar (split off in
@@ -423,29 +422,29 @@ function buildStats(temp, rain, frames, districts, stamp) {
 
   // Ticker facts: each names a district (or says "35 districts") and a year.
   const ticker = [];
-  const add = (lgd, y, text) => ticker.push({ lgd, year: y, text: `${upper(lgd ? name[lgd] : `${districts.length} DISTRICTS`)} · ${y} · ${text}` });
+  const add = (lgd, y, text) => ticker.push({ lgd, year: y, text: `${lgd ? name[lgd] : `${districts.length} districts`} · ${y} · ${text}` });
   let r;
-  r = top(tRows, 'tmax_highest_c'); add(r.lgd_district_code, tY, `HOTTEST DAY ${fmt(+r.tmax_highest_c, 1)} °C`);
-  r = top(tRows, 'days_tmax_above_p90'); add(r.lgd_district_code, tY, `${r.days_tmax_above_p90} UNUSUALLY HOT DAYS, MOST IN THE STATE`);
-  r = top(tRows, 'nights_tmin_above_p90'); add(r.lgd_district_code, tY, `${r.nights_tmin_above_p90} UNUSUALLY WARM NIGHTS`);
-  r = top(tRows, 'days_tmax_40c_or_more'); add(r.lgd_district_code, tY, `${r.days_tmax_40c_or_more} DAYS AT 40 °C OR MORE`);
-  r = top(tRows, 'tmax_mean_anomaly_c'); add(r.lgd_district_code, tY, `AVERAGE MAXIMUM ${(+r.tmax_mean_anomaly_c >= 0 ? '+' : '')}${fmt(+r.tmax_mean_anomaly_c, 2)} °C VS 1981–2010`);
+  r = top(tRows, 'tmax_highest_c'); add(r.lgd_district_code, tY, `hottest day ${fmt(+r.tmax_highest_c, 1)} °C`);
+  r = top(tRows, 'days_tmax_above_p90'); add(r.lgd_district_code, tY, `${r.days_tmax_above_p90} unusually hot days, most in the state`);
+  r = top(tRows, 'nights_tmin_above_p90'); add(r.lgd_district_code, tY, `${r.nights_tmin_above_p90} unusually warm nights`);
+  r = top(tRows, 'days_tmax_40c_or_more'); add(r.lgd_district_code, tY, `${r.days_tmax_40c_or_more} days at 40 °C or more`);
+  r = top(tRows, 'tmax_mean_anomaly_c'); add(r.lgd_district_code, tY, `average maximum ${(+r.tmax_mean_anomaly_c >= 0 ? '+' : '')}${fmt(+r.tmax_mean_anomaly_c, 2)} °C vs 1981–2010`);
   // Monsoon: 35-district average rainfall against the 35-district average normal
   // (normal recovered from each district's departure). Unweighted; labelled so.
   const mm = mean(rRows.map((x) => +x.rainfall_jun_sep_mm));
   const normal = mean(rRows.map((x) => +x.rainfall_jun_sep_mm / (1 + +x.rainfall_jun_sep_departure_pct / 100)));
   const dep = (mm / normal - 1) * 100;
   stats.monsoon_latest_avg_departure_pct = round(dep, 1);
-  add(null, rY, `MONSOON ${dep >= 0 ? '+' : ''}${fmt(dep, 0)}% VS 1971–2020 (DISTRICT AVERAGE)`);
+  add(null, rY, `monsoon ${dep >= 0 ? '+' : ''}${fmt(dep, 0)}% vs 1971–2020 (district average)`);
   const deficient = rRows.filter((x) => /deficient/.test(x.monsoon_category)).length;
   const excess = rRows.filter((x) => /excess/.test(x.monsoon_category)).length;
   stats.monsoon_latest_deficient = deficient;
   stats.monsoon_latest_excess = excess;
-  add(null, rY, `${deficient} DEFICIENT AND ${excess} EXCESS MONSOONS`);
-  r = top(rRows, 'rx1day_mm'); add(r.lgd_district_code, rY, `WETTEST DAY ${fmt(+r.rx1day_mm, 1)} MM`);
-  r = top(rRows, 'monsoon_longest_dry_spell_days'); add(r.lgd_district_code, rY, `LONGEST MONSOON DRY SPELL ${r.monsoon_longest_dry_spell_days} DAYS`);
-  r = top(rRows, 'heavy_rain_days_64_5mm'); add(r.lgd_district_code, rY, `${r.heavy_rain_days_64_5mm} HEAVY RAIN DAYS`);
-  r = top(rRows, 'rainfall_annual_mm'); add(r.lgd_district_code, rY, `WETTEST DISTRICT, ${fmt(+r.rainfall_annual_mm, 0)} MM IN THE YEAR`);
+  add(null, rY, `${deficient} deficient and ${excess} excess monsoons`);
+  r = top(rRows, 'rx1day_mm'); add(r.lgd_district_code, rY, `wettest day ${fmt(+r.rx1day_mm, 1)} mm`);
+  r = top(rRows, 'monsoon_longest_dry_spell_days'); add(r.lgd_district_code, rY, `longest monsoon dry spell ${r.monsoon_longest_dry_spell_days} days`);
+  r = top(rRows, 'heavy_rain_days_64_5mm'); add(r.lgd_district_code, rY, `${r.heavy_rain_days_64_5mm} heavy rain days`);
+  r = top(rRows, 'rainfall_annual_mm'); add(r.lgd_district_code, rY, `wettest district, ${fmt(+r.rainfall_annual_mm, 0)} mm in the year`);
 
   // Centroid of the state (for the instrument strip on the home page).
   stats.state_centroid = [round(mean(districts.map((d) => d.cx)), 2), round(mean(districts.map((d) => d.cy)), 2)];
@@ -484,29 +483,29 @@ function buildHomeTicker(catalog) {
   const best = (rows, col, dir = 1) => rows.filter((r) => n(r[col]) != null).sort((a, b) => dir * (n(b[col]) - n(a[col])))[0];
   const latest = (rows, key) => rows.filter((r) => String(r[key]) === String([...new Set(rows.map((x) => String(x[key])))].sort().at(-1)));
   const out = [];
-  const add = (place, when, text) => out.push({ text: `${upper(place)} · ${when} · ${text}` });
+  const add = (place, when, text) => out.push({ text: `${place} · ${when} · ${text}` });
   try {
     const el = rowsOf('electricity-supply');
     const rec = best(el, 'peak_demand_mw');
-    add(STATE.name, new Date(`${rec.month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase(), `RECORD PEAK DEMAND ${fmt(n(rec.peak_demand_mw) / 1000, 1)} GW`);
+    add(STATE.name, new Date(`${rec.month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }), `record peak demand ${fmt(n(rec.peak_demand_mw) / 1000, 1)} GW`);
     const ps = rowsOf('power-stations'); const fy = latest(ps, 'year');
-    add(STATE.name, `FY${fy[0].year}`, `POWER STATIONS EMITTED ${fmt(fy.reduce((a, r) => a + (n(r.co2_emissions_t) ?? 0), 0) / 1e6, 0)} MT CO2`);
+    add(STATE.name, `FY${fy[0].year}`, `power stations emitted ${fmt(fy.reduce((a, r) => a + (n(r.co2_emissions_t) ?? 0), 0) / 1e6, 0)} Mt CO2`);
     const big = best(fy, 'co2_emissions_t');
-    add(big.district, `FY${big.year}`, `${big.station}, ${fmt(n(big.co2_emissions_t) / 1e6, 1)} MT CO2, LARGEST EMITTER`);
+    add(big.district, `FY${big.year}`, `${big.station.replace(/[A-Z]{4,}/g, (w) => w[0] + w.slice(1).toLowerCase())}, ${fmt(n(big.co2_emissions_t) / 1e6, 1)} Mt CO2, largest emitter`);
     const aq = latest(rowsOf('air-quality').filter((r) => +r.year < 2026), 'year'); const worst = best(aq, 'city_days_aqi_above_100_pct');
-    add(worst.district, worst.year, `AQI ABOVE 100 ON ${fmt(n(worst.city_days_aqi_above_100_pct), 0)}% OF DAYS`);
+    add(worst.district, worst.year, `AQI above 100 on ${fmt(n(worst.city_days_aqi_above_100_pct), 0)}% of days`);
     const fo = rowsOf('forest-cover'); const green = best(fo, 'forest_cover_pct_of_area');
-    add(green.district, 2023, `${fmt(n(green.forest_cover_pct_of_area), 0)}% FOREST COVER, MOST IN THE STATE`);
+    add(green.district, 2023, `${fmt(n(green.forest_cover_pct_of_area), 0)}% forest cover, most in the state`);
     const tw = rowsOf('rural-tap-water'); const hh = tw.reduce((a, r) => a + (n(r.total_households) ?? 0), 0), tap = tw.reduce((a, r) => a + (n(r.households_with_tap) ?? 0), 0);
-    add(STATE.name, 'OCT 2026', `${fmt((tap / hh) * 100, 0)}% OF RURAL HOMES HAVE A TAP`);
+    add(STATE.name, 'Oct 2026', `${fmt((tap / hh) * 100, 0)}% of rural homes have a tap`);
     const so = rowsOf('solar-resource'); const sun = best(so, 'pvout_kwh_kwp_day');
-    add(sun.district, '1999–2018', `SUNNIEST FOR SOLAR, ${fmt(n(sun.pvout_kwh_kwp_day), 2)} KWH/KWP A DAY`);
+    add(sun.district, '1999–2018', `sunniest for solar, ${fmt(n(sun.pvout_kwh_kwp_day), 2)} kWh/kWp a day`);
     const fi = latest(rowsOf('active-fires'), 'year'); const fire = best(fi, 'fire_detections');
-    add(fire.district, fire.year, `${fmt(n(fire.fire_detections), 0)} SATELLITE FIRE DETECTIONS, MOST IN THE STATE`);
+    add(fire.district, fire.year, `${fmt(n(fire.fire_detections), 0)} satellite fire detections, most in the state`);
     const he = rowsOf('household-energy').filter((r) => r.residence === 'Total'); const wood = best(he, 'cooking_fuel_fire_wood_pct');
-    add(wood.district, 2011, `${fmt(n(wood.cooking_fuel_fire_wood_pct), 0)}% OF HOMES COOKED ON FIREWOOD`);
+    add(wood.district, 2011, `${fmt(n(wood.cooking_fuel_fire_wood_pct), 0)}% of homes cooked on firewood`);
     const od = latest(rowsOf('odf-plus-villages'), 'date'); const tv = od.reduce((a, r) => a + (n(r.total_villages) ?? 0), 0), ov = od.reduce((a, r) => a + (n(r.odf_plus_villages) ?? 0), 0);
-    add(STATE.name, 'NOV 2026', `${fmt((ov / tv) * 100, 0)}% OF VILLAGES ODF PLUS`);
+    add(STATE.name, 'Nov 2026', `${fmt((ov / tv) * 100, 0)}% of villages ODF Plus`);
   } catch (e) { fail(`home ticker: ${e.message}`); }
   return out;
 }

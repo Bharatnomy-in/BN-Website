@@ -230,7 +230,7 @@ const button = (label: string, o: any = {}) => {
   const attrs = `${o.id ? ` id="${escapeHtml(o.id)}"` : ''}${o.download ? ' download' : ''}${o.type ? ` type="${escapeHtml(o.type)}"` : ''}${o.disabled ? ' disabled' : ''}`;
   return o.href ? `<a href="${escapeHtml(o.href)}" class="${cls}"${attrs}><span>${label}</span></a>` : `<button class="${cls}"${attrs}><span>${label}</span></button>`;
 };
-const panel = (title: string, rows: any[], o: any = {}) => `<section class="panel${o.class ? ' ' + o.class : ''}"${o.id ? ` id="${escapeHtml(o.id)}"` : ''} aria-label="${escapeHtml(title)}"${o.tone ? ` data-tone="${escapeHtml(o.tone)}"` : ''}><span class="panel-plus" aria-hidden="true">+</span><h3 class="label panel-title">${escapeHtml(title)}</h3><dl class="panel-rows">${rows.map((r) => `<div class="panel-row"><dt class="label soft">${escapeHtml(r.label)}</dt><dd class="panel-val num">${escapeHtml(r.value)}${r.note ? `<span class="label soft panel-note">${escapeHtml(r.note)}</span>` : ''}</dd></div>`).join('')}</dl>${o.foot ? `<p class="label soft panel-foot">${escapeHtml(o.foot)}</p>` : ''}</section>`;
+const panel = (title: string, rows: any[], o: any = {}) => `<section class="panel${o.class ? ' ' + o.class : ''}"${o.id ? ` id="${escapeHtml(o.id)}"` : ''} aria-label="${escapeHtml(title)}"${o.tone ? ` data-tone="${escapeHtml(o.tone)}"` : ''}><h3 class="label panel-title">${escapeHtml(title)}</h3><dl class="panel-rows">${rows.map((r) => `<div class="panel-row"><dt class="label soft">${escapeHtml(r.label)}</dt><dd class="panel-val num">${escapeHtml(r.value)}${r.note ? `<span class="label soft panel-note">${escapeHtml(r.note)}</span>` : ''}</dd></div>`).join('')}</dl>${o.foot ? `<p class="label soft panel-foot">${escapeHtml(o.foot)}</p>` : ''}</section>`;
 const ticker = (facts: string[], o: any = {}) => { const label = o.label ?? 'Latest readings', speed = o.speed ?? 90, dur = Math.round(facts.join('   ').length / 120 * speed); const list = facts.map((f) => `<li>${escapeHtml(f)}</li>`).join(''); return `<section class="ticker" aria-label="${escapeHtml(label)}" tabindex="0" style="--ticker-dur:${dur}s"><div class="ticker-track"><ul class="ticker-list label">${list}</ul><ul class="ticker-list label ticker-dup" aria-hidden="true">${list}</ul></div></section>`; };
 const margin = (body: string, o: any = {}) => `<aside class="mnote${o.class ? ' ' + o.class : ''}"${o.to ? ` data-leader-to="${escapeHtml(o.to)}"` : ''}${o.at ? ` data-leader-at="${escapeHtml(o.at)}"` : ''}>${o.label ? `<span class="label mnote-label">${escapeHtml(o.label)}</span>` : ''}${body}</aside>`;
 const highlighter = (text: string, seed = 'hl') => {
@@ -241,22 +241,22 @@ const highlighter = (text: string, seed = 'hl') => {
 const indexCard = (body: string, o: any = {}) => { const seed = o.seed ?? o.title ?? 'card', tiltDeg = tilt(seed, o.max ?? 0.8), Tag = o.as ?? 'article', H = o.titleTag ?? 'h3'; return `<${Tag} class="card${o.class ? ' ' + escapeHtml(o.class) : ''}" data-tone="${escapeHtml(o.tone ?? '')}" style="--tilt:${tiltDeg}deg">${o.tape ? '<span class="tape tape--card" aria-hidden="true"></span>' : ''}${o.title ? `<${H} class="display card-title">${escapeHtml(o.title)}</${H}>` : ''}${o.meta ? `<p class="label card-meta">${escapeHtml(o.meta)}</p>` : ''}<div class="card-body">${body}</div></${Tag}>`; };
 const lensTab = (o: any) => { const first = o.name.split(' ')[0].replace(/&$/, ''); return `<article class="lens lens--${o.lens}${o.class ? ' ' + o.class : ''}" style="--tab-offset:${(o.n - 1) * 19}%"><div class="lens-tab"><span class="lens-tab-name">${escapeHtml(first)}</span></div><div class="lens-page">${sticker(o.status, { tone: o.n === 1 ? o.lens : 'paper', seed: `lens-${o.n}`, class: 'lens-status' })}<h3 class="display t-l lens-name">${escapeHtml(o.name)}</h3><p class="lens-line">${escapeHtml(o.line)}</p><ul class="lens-focus label">${o.focus.map((f: string) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div></article>`; };
 const folio = (o: any) => `<p class="folio label${o.sticky ? ' folio--sticky' : ''}${o.class ? ' ' + o.class : ''}"><span>${escapeHtml(o.code)}</span>${o.chapter ? `<span class="folio-sep" aria-hidden="true">·</span><span>CH. ${escapeHtml(o.chapter)}</span>` : ''}<span class="folio-sep" aria-hidden="true">·</span><span>${escapeHtml(o.title)}</span></p>`;
-const legend = (o: any) => { const gaps = [12,8,5.5,3.6,2.5]; return `<figure class="legend${o.class ? ' ' + o.class : ''}" style="--tilt:${tilt(o.seed ?? o.title, 0)}deg"><figcaption class="label legend-title">${escapeHtml(o.title)}</figcaption>${o.hachure ? `<div class="legend-hatch"><svg viewBox="0 0 150 22" width="150" height="22" aria-hidden="true">${gaps.map((g,i)=>`<svg x="${i*30}" y="0" width="28" height="22" viewBox="0 0 28 22">${Array.from({length:Math.ceil(50/g)+1},(_,k)=>`<line x1="${k*g-20}" y1="22" x2="${k*g}" y2="0" stroke="currentColor" stroke-width="0.7"/>`).join('')}<rect x="0.5" y="0.5" width="27" height="21" fill="none" stroke="currentColor" stroke-width="0.75"/></svg>`).join('')}</svg><p class="label"><span>SPARSE = FEW HOT DAYS</span><span>DENSE = MANY</span></p>${o.range ? `<p class="mono legend-range">${escapeHtml(o.range)}</p>` : ''}</div>` : `<ul class="legend-list">${(o.entries ?? []).map((e:any)=>`<li><span class="legend-swatch" style="background:${escapeHtml(e.color)}"></span><span class="mono">${escapeHtml(e.label)}</span></li>`).join('')}${o.nodata ? '<li><span class="legend-swatch legend-swatch--nodata"></span><span class="mono">no data</span></li>' : ''}</ul>`}</figure>`; };
-const trendFigure = (o: any) => `<figure class="trendfig${o.class ? ' ' + o.class : ''}">${o.caption ? `<p class="label trendfig-cap">${escapeHtml(o.caption)}</p>` : ''}<div class="trendfig-plot">${renderTrend(o)}</div><figcaption class="source label">SOURCE: ${escapeHtml(o.source)}${o.href ? ` · <a href="${escapeHtml(o.href)}">OPEN IN ATLAS</a>` : ''}</figcaption></figure>`;
-const specimenTag = (o: any) => { const d=o.dataset, key=o.seed ?? d?.code ?? o.planned ?? 'tag'; const dg=tilt(key,1), drop=Math.round(rng(key+'drop')()*20), H=o.headingTag??'h3'; const basePath=d?u(`/data/${d.slug}/${d.folder}`):''; return `<article class="tag${d?'':' tag--planned'}${o.class?' '+o.class:''}" style="--tilt:${dg}deg; --drop:${drop}px"><span class="tag-string" aria-hidden="true"></span><span class="tag-hole" aria-hidden="true"></span>${d?`<p class="label tag-code">${escapeHtml(String(d.theme ?? d.lens ?? '').toUpperCase())}</p><${H} class="display tag-title"><a href="${u(`/datasets/${d.slug}`)}">${escapeHtml(d.title)}</a></${H}><p class="label tag-cover">${escapeHtml(o.state??'Maharashtra').toUpperCase()} · ${d.districts} DISTRICTS · ${d.first_year}–${d.last_year}</p><dl class="tag-facts label"><div><dt>Columns</dt><dd class="num">${d.columns}</dd></div><div><dt>Rows</dt><dd class="num">${d.rows.toLocaleString('en-IN')}</dd></div><div><dt>Formats</dt><dd>CSV · JSON</dd></div><div><dt>Size</dt><dd class="num">${d.csv_kb} KB CSV</dd></div></dl><p class="tag-dl"><a href="${basePath}.csv" download>CSV</a><a href="${basePath}.json" download>JSON</a><a href="${u(`/datasets/${d.slug}`)}">Dataset page</a></p>`:`<p class="label tag-code">COMING</p><${H} class="display tag-title">${escapeHtml(o.planned)}</${H}>${o.note?`<p class="tag-note">${escapeHtml(o.note)}</p>`:''}`}</article>`; };
+const legend = (o: any) => { const gaps = [12,8,5.5,3.6,2.5]; return `<figure class="legend${o.class ? ' ' + o.class : ''}" style="--tilt:${tilt(o.seed ?? o.title, 0)}deg"><figcaption class="label legend-title">${escapeHtml(o.title)}</figcaption>${o.hachure ? `<div class="legend-hatch"><svg viewBox="0 0 150 22" width="150" height="22" aria-hidden="true">${gaps.map((g,i)=>`<svg x="${i*30}" y="0" width="28" height="22" viewBox="0 0 28 22">${Array.from({length:Math.ceil(50/g)+1},(_,k)=>`<line x1="${k*g-20}" y1="22" x2="${k*g}" y2="0" stroke="currentColor" stroke-width="0.7"/>`).join('')}<rect x="0.5" y="0.5" width="27" height="21" fill="none" stroke="currentColor" stroke-width="0.75"/></svg>`).join('')}</svg><p class="label"><span>Sparse = few hot days</span><span>Dense = many</span></p>${o.range ? `<p class="mono legend-range">${escapeHtml(o.range)}</p>` : ''}</div>` : `<ul class="legend-list">${(o.entries ?? []).map((e:any)=>`<li><span class="legend-swatch" style="background:${escapeHtml(e.color)}"></span><span class="mono">${escapeHtml(e.label)}</span></li>`).join('')}${o.nodata ? '<li><span class="legend-swatch legend-swatch--nodata"></span><span class="mono">no data</span></li>' : ''}</ul>`}</figure>`; };
+const trendFigure = (o: any) => `<figure class="trendfig${o.class ? ' ' + o.class : ''}">${o.caption ? `<p class="label trendfig-cap">${escapeHtml(o.caption)}</p>` : ''}<div class="trendfig-plot">${renderTrend(o)}</div><figcaption class="source label">Source: ${escapeHtml(o.source)}${o.href ? ` · <a href="${escapeHtml(o.href)}">Open in Atlas</a>` : ''}</figcaption></figure>`;
+const specimenTag = (o: any) => { const d=o.dataset, key=o.seed ?? d?.code ?? o.planned ?? 'tag'; const dg=tilt(key,1), drop=Math.round(rng(key+'drop')()*20), H=o.headingTag??'h3'; const basePath=d?u(`/data/${d.slug}/${d.folder}`):''; return `<article class="tag${d?'':' tag--planned'}${o.class?' '+o.class:''}" style="--tilt:${dg}deg; --drop:${drop}px"><span class="tag-string" aria-hidden="true"></span><span class="tag-hole" aria-hidden="true"></span>${d?`<p class="label tag-code">${escapeHtml(String(d.theme ?? d.lens ?? ''))}</p><${H} class="display tag-title"><a href="${u(`/datasets/${d.slug}`)}">${escapeHtml(d.title)}</a></${H}><p class="label tag-cover">${escapeHtml(o.state??'Maharashtra')} · ${d.districts} districts · ${d.first_year}–${d.last_year}</p><dl class="tag-facts label"><div><dt>Columns</dt><dd class="num">${d.columns}</dd></div><div><dt>Rows</dt><dd class="num">${d.rows.toLocaleString('en-IN')}</dd></div><div><dt>Formats</dt><dd>CSV · JSON</dd></div><div><dt>Size</dt><dd class="num">${d.csv_kb} KB CSV</dd></div></dl><p class="tag-dl"><a href="${basePath}.csv" download>CSV</a><a href="${basePath}.json" download>JSON</a><a href="${u(`/datasets/${d.slug}`)}">Dataset page</a></p>`:`<p class="label tag-code">Coming</p><${H} class="display tag-title">${escapeHtml(o.planned)}</${H}>${o.note?`<p class="tag-note">${escapeHtml(o.note)}</p>`:''}`}</article>`; };
 const sketchMap = (o: any) => { const fc=districtsGeo(); const fitTo=o.extend?{type:'FeatureCollection',features:[...fc.features,{type:'Feature',properties:{},geometry:{type:'MultiPoint',coordinates:[[o.extend[0],o.extend[1]],[o.extend[2],o.extend[3]]]}}]}:stateGeo(); const frame=frameFor(fitTo,o.width??640,o.height??470,o.pad??14); const ds=sketchDistricts(fc,{frame,values:o.values,range:o.range,seedSalt:o.seedSalt??0}); const pts=(o.waypoints??[]).map((w:any,i:number)=>{let x:number,y:number;if(w.lgd){const d=ds.find((q:any)=>q.lgd===w.lgd)!;x=d.x;y=d.y;}else [x,y]=frame.project([w.lon,w.lat]);return {...w,x,y,n:String(i+1).padStart(2,'0'),ring:roughCircle(x,y,22,900+i)};}); const route=pts.length>1?'M'+pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L'):''; return `<svg class="sketch${o.colors?' sketch--color':''}${o.class?' '+o.class:''}" viewBox="0 0 ${o.width??640} ${o.height??470}" role="img" aria-label="${escapeHtml(o.title)}">${o.desc?`<desc>${escapeHtml(o.desc)}</desc>`:''}<g class="sketch-districts">${ds.map((d:any)=>`<g class="sk-d${d.lgd===o.selected?' is-selected':''}" data-lgd="${d.lgd}" data-name="${escapeHtml(d.name)}"><path class="sk-hit" d="${d.plain}"${o.colors?.[d.lgd]?` style="fill:${o.colors[d.lgd]}"`:''}/>${d.hatch.length?`<path class="sk-hatch" d="${d.hatch.join(' ')}"/>`:''}<path class="sk-line" d="${d.outline.join(' ')}"/><title>${escapeHtml(d.name)}${o.values?`: ${o.values[d.lgd]==null?'no data':fmt(o.values[d.lgd],0)}${o.unit?' '+o.unit:''}`:''}</title></g>`).join('')}</g>${route?`<path class="wp-route" d="${route}"/>`:''}${pts.map(p=>`<g class="wp" transform-origin="${p.x} ${p.y}"><circle cx="${p.x}" cy="${p.y}" r="11" class="wp-fill"/><path d="${p.ring}" class="wp-ring"/><text x="${p.x}" y="${p.y+3.5}" text-anchor="middle" class="wp-n">${p.n}</text><text x="${p.x+16}" y="${p.y+4}" class="wp-label">${escapeHtml(p.label)}</text></g>`).join('')}</svg>`; };
 const indiaSketch = (o:any={}) => { const width=o.width??620,height=o.height??700,cls=o.class??'',thaneId=o.thaneId??'sk-thane',mhId=o.mhId??'sk-mh';const india=indiaGeo(),frame=frameFor(india,width,height,8),states=sketchOutlines(india,frame,{roughness:.55}),mh=districtsGeo(),uniform=Object.fromEntries(mh.features.map((f:any)=>[String(f.properties.lgd),1])),ds=sketchDistricts(mh,{frame,values:uniform,range:[0,1],gap:[4.2,4.2],roughness:.5,hatchWeight:.5}),thane=ds.find((d:any)=>d.name==='Thane'),mhState=states.find((s:any)=>s.props.mapped),cx=ds.reduce((a:number,d:any)=>a+d.x,0)/ds.length,cy=ds.reduce((a:number,d:any)=>a+d.y,0)/ds.length,ring=roughCircle(cx,cy,22,4242);return `<svg class="india ${cls}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Map of India by state. Maharashtra is inked in with its 35 districts; other states are outlines, not yet mapped."><g class="india-states">${states.filter((s:any)=>!s.props.mapped).map((s:any)=>`<path d="${s.d}"><title>${escapeHtml(s.props.name)}: not yet mapped</title></path>`).join('')}</g><g class="india-mh" id="${mhId}"><g class="india-mh-fill">${ds.map((d:any)=>`<path d="${d.plain}"/>`).join('')}</g><g class="india-mh-hatch">${ds.map((d:any)=>`<path d="${d.hatch.join(' ')}"/>`).join('')}</g><g class="india-mh-lines">${ds.map((d:any)=>`<path class="draw" pathLength="1" d="${d.outline.join(' ')}"${d.name==='Thane'?` id="${thaneId}"`:''}><title>${escapeHtml(d.name)}</title></path>`).join('')}</g>${mhState?`<path class="india-mh-edge" d="${mhState.d}"/>`:''}</g><g class="india-wp" id="sk-mh-pt"><circle cx="${cx}" cy="${cy}" r="11" class="wp-fill"/><path d="${ring}" class="wp-ring"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" class="wp-n">01</text></g>${thane?`<circle cx="${thane.x}" cy="${thane.y}" r="1" fill="none" id="${thaneId}-pt"/>`:''}</svg>`; };
 const census = (slotHtml: string, o:any={}) => {
   const width=o.width??640,height=o.height??470,s=stats(),fc=districtsGeo(),frame=frameFor(stateGeo(),width,height,10),df=decadeFrames();
   const idx=df.decades.map((d:any,i:number)=>({...d,i})).filter((d:any,k:number,all:any[])=>d.complete||k===all.length-1).filter((d:any)=>d.start>=1960);
-  const frames=idx.map((d:any)=>({label:d.complete?d.label:`${d.first}–${d.last} · PARTIAL`,first:d.first,last:d.last,i:d.i,values:Object.fromEntries(Object.entries(df.values).map(([k,v]:any)=>[k,v[d.i]]))}));
+  const frames=idx.map((d:any)=>({label:d.complete?d.label:`${d.first}–${d.last} · partial`,first:d.first,last:d.last,i:d.i,values:Object.fromEntries(Object.entries(df.values).map(([k,v]:any)=>[k,v[d.i]]))}));
   const all=frames.flatMap((f:any)=>Object.values(f.values) as number[]).filter((v:any)=>v!=null).sort((a:number,b:number)=>a-b),q=(p:number)=>all[Math.round((all.length-1)*p)],range:[number,number]=[q(.05),q(.95)];
   const outline=sketchDistricts(fc,{frame,roughness:.7}),shaded=frames.map((f:any)=>sketchDistricts(fc,{frame,values:f.values,range,seedSalt:f.first,roughness:.7}));
   const cls=classify({kind:'warm',breaks:'quantile',values:all,decimals:0,unit:'days'}),colors=Object.fromEntries(outline.map((d:any)=>[d.lgd,frames.map((f:any)=>cls.color(f.values[d.lgd])??'none')]));
   const iFirst=frames.findIndex((f:any)=>f.label===s.decade_first),iLast=frames.findIndex((f:any)=>f.label===s.decade_last),m=metricFile('temperature','days_tmax_above_p90');
   const SW=1200,SH=150,pad={l:44,r:16,t:18,b:26},x=scaleLinear().domain([m.years[0],m.years[m.years.length-1]]).range([pad.l,SW-pad.r]),ymax=Math.max(...(m.state_mean as number[])),y=scaleLinear().domain([0,ymax*1.08]).range([SH-pad.b,pad.t]).nice(3),pts=m.years.map((yr:number,i:number)=>[x(yr),y(m.state_mean![i] as number)] as [number,number]),pen=roughLine(pts,1951,.35),decadesTicks=m.years.filter((yr:number)=>yr%10===0),penData={years:m.years,mean:m.state_mean,x0:pad.l,x1:SW-pad.r,y0:y.domain()[0],y1:y.domain()[1],top:pad.t,bottom:SH-pad.b},frameMeta=frames.map((f:any)=>({label:f.label,first:f.first,last:f.last})),tally=Object.fromEntries(outline.map((d:any)=>[d.lgd,{name:d.name,a:frames[iFirst]?.values[d.lgd],b:frames[iLast]?.values[d.lgd]}]));
   const legendHtml=legend({class:'census-legend',title:'Unusually hot days a year · decade average',entries:cls.legend,seed:'census'});
-  return `<div class="census" data-census data-colors='${JSON.stringify(colors)}' data-frames='${JSON.stringify(frameMeta)}' data-pen='${JSON.stringify(penData)}' data-tally='${JSON.stringify(tally)}' data-labels="${s.decade_first}|${s.decade_last}"><div class="census-map"><p class="census-decade display" aria-live="off" data-decade></p><svg class="sketch census-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Maharashtra's districts shaded by unusually hot days, decade by decade from ${frames[0].label} to ${frames[frames.length-1].label}. Darker colour and denser shading mean more hot days."><g class="census-fill">${outline.map((d:any)=>`<path data-lgd="${d.lgd}" d="${d.plain}"/>`).join('')}</g>${shaded.map((ds:any[],k:number)=>`<g class="census-frame" data-frame="${k}"><g id="cf-${k}">${ds.map((d:any)=>d.hatch.length?`<path class="sk-hatch" d="${d.hatch.join(' ')}"/>`:'').join('')}</g></g>`).join('')}<g class="census-outline" id="census-outline">${outline.map((d:any)=>`<g class="sk-d" data-lgd="${d.lgd}"><path class="sk-hit" d="${d.plain}"/><path class="sk-line" d="${d.outline.join(' ')}"/></g>`).join('')}</g></svg><div class="census-tally label" data-tally-card hidden></div><div class="census-ruler"><label class="label" for="census-slider">Decade</label><input id="census-slider" type="range" min="0" max="${frames.length-1}" step="1" value="0" data-slider aria-valuetext="${escapeHtml(frames[0].label)}"/><ol class="census-ticks label" aria-hidden="true">${frames.map((f:any)=>`<li>${escapeHtml(f.label.replace(' · PARTIAL',''))}</li>`).join('')}</ol></div>${legendHtml}</div><div class="census-lines">${slotHtml}</div><figure class="census-strip"><svg viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" role="img" aria-label="Unusually hot days, 35-district average, ${m.years[0]} to ${m.years[m.years.length-1]}."><defs><clipPath id="pen-clip"><rect x="0" y="0" width="${SW}" height="${SH}" data-pen-clip/></clipPath></defs><rect class="strip-band" x="${x(1991)}" y="${pad.t}" width="${x(2020)-x(1991)}" height="${SH-pad.t-pad.b}"/>${y.ticks(3).map((t:number)=>`<g><line class="trend-grid" x1="${pad.l}" x2="${SW-pad.r}" y1="${y(t)}" y2="${y(t)}"/><text class="trend-tick" x="${pad.l-8}" y="${y(t)+3}" text-anchor="end">${t}</text></g>`).join('')}<line class="trend-axis" x1="${pad.l}" x2="${SW-pad.r}" y1="${SH-pad.b}" y2="${SH-pad.b}"/>${decadesTicks.map((t:number)=>`<g><line class="trend-axis" x1="${x(t)}" x2="${x(t)}" y1="${SH-pad.b}" y2="${SH-pad.b+5}"/><text class="trend-tick" x="${x(t)}" y="${SH-6}" text-anchor="middle">${t}</text></g>`).join('')}<path class="strip-pen" d="${pen}" clip-path="url(#pen-clip)"/><g class="strip-nib" data-pen-nib><circle r="4"/><line x1="0" y1="-5" x2="7" y2="-16"/></g></svg><figcaption class="label soft">Days a year above the 1991–2020 90th percentile · 35-district average · shaded band = 1991–2020 normal</figcaption></figure></div>`;
+  return `<div class="census" data-census data-colors='${JSON.stringify(colors)}' data-frames='${JSON.stringify(frameMeta)}' data-pen='${JSON.stringify(penData)}' data-tally='${JSON.stringify(tally)}' data-labels="${s.decade_first}|${s.decade_last}"><div class="census-map"><p class="census-decade display" aria-live="off" data-decade></p><svg class="sketch census-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Maharashtra's districts shaded by unusually hot days, decade by decade from ${frames[0].label} to ${frames[frames.length-1].label}. Darker colour and denser shading mean more hot days."><g class="census-fill">${outline.map((d:any)=>`<path data-lgd="${d.lgd}" d="${d.plain}"/>`).join('')}</g>${shaded.map((ds:any[],k:number)=>`<g class="census-frame" data-frame="${k}"><g id="cf-${k}">${ds.map((d:any)=>d.hatch.length?`<path class="sk-hatch" d="${d.hatch.join(' ')}"/>`:'').join('')}</g></g>`).join('')}<g class="census-outline" id="census-outline">${outline.map((d:any)=>`<g class="sk-d" data-lgd="${d.lgd}"><path class="sk-hit" d="${d.plain}"/><path class="sk-line" d="${d.outline.join(' ')}"/></g>`).join('')}</g></svg><div class="census-tally label" data-tally-card hidden></div><div class="census-ruler"><label class="label" for="census-slider">Decade</label><input id="census-slider" type="range" min="0" max="${frames.length-1}" step="1" value="0" data-slider aria-valuetext="${escapeHtml(frames[0].label)}"/><ol class="census-ticks label" aria-hidden="true">${frames.map((f:any)=>`<li>${escapeHtml(f.label.replace(' · partial',''))}</li>`).join('')}</ol></div>${legendHtml}</div><div class="census-lines">${slotHtml}</div><figure class="census-strip"><svg viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" role="img" aria-label="Unusually hot days, 35-district average, ${m.years[0]} to ${m.years[m.years.length-1]}."><defs><clipPath id="pen-clip"><rect x="0" y="0" width="${SW}" height="${SH}" data-pen-clip/></clipPath></defs><rect class="strip-band" x="${x(1991)}" y="${pad.t}" width="${x(2020)-x(1991)}" height="${SH-pad.t-pad.b}"/>${y.ticks(3).map((t:number)=>`<g><line class="trend-grid" x1="${pad.l}" x2="${SW-pad.r}" y1="${y(t)}" y2="${y(t)}"/><text class="trend-tick" x="${pad.l-8}" y="${y(t)+3}" text-anchor="end">${t}</text></g>`).join('')}<line class="trend-axis" x1="${pad.l}" x2="${SW-pad.r}" y1="${SH-pad.b}" y2="${SH-pad.b}"/>${decadesTicks.map((t:number)=>`<g><line class="trend-axis" x1="${x(t)}" x2="${x(t)}" y1="${SH-pad.b}" y2="${SH-pad.b+5}"/><text class="trend-tick" x="${x(t)}" y="${SH-6}" text-anchor="middle">${t}</text></g>`).join('')}<path class="strip-pen" d="${pen}" clip-path="url(#pen-clip)"/><g class="strip-nib" data-pen-nib><circle r="4"/><line x1="0" y1="-5" x2="7" y2="-16"/></g></svg><figcaption class="label soft">Days a year above the 1991–2020 90th percentile · 35-district average · shaded band = 1991–2020 normal</figcaption></figure></div>`;
 };
 const pageStats = stats();
 // BN-DASH: the Atlas (MAP.md). Controls on the left page, the map in the
@@ -285,12 +285,12 @@ const pageDescription = "District-level climate records for Maharashtra: pick a 
   </head>
   <body class="atlas-page" data-base={BASE}>
     <a class="skip" href="#main">Skip to content</a>
-    <Navbar code="BN-ATLAS" coordsText={coords(s.state_centroid[0], s.state_centroid[1])} coordsLabel="STATE 01 · MAHARASHTRA" />
+    <Navbar code="BN-ATLAS" coordsText={coords(s.state_centroid[0], s.state_centroid[1])} coordsLabel="STATE 01 · Maharashtra" />
     <main id="main">
 
   <div class="atlas is-hide-l is-hide-r" data-atlas data-tab="measure" data-metrics={JSON.stringify(METRICS)} data-datasets={JSON.stringify(DATASETS.map((d) => ({ ...d, dashboard: s.catalog.find((c) => c.slug === d.slug)?.dashboard ?? null })))}>
     <header class="atlas-head bleed bleed-clm">
-      <h1 class="display t-mega atlas-title">ATLAS</h1>
+      <h1 class="display t-mega atlas-title">Atlas</h1>
       <div class="atlas-intro">
         <p class="t-lead">District-level records for Maharashtra: climate, forests, fires, wind and water. Pick a dataset and a measure, move through the years, open any district.</p>
         <p class="soft atlas-india">India, state by state: Maharashtra is the first state in the Atlas. More states join as their data clears our verification standard.</p>
@@ -581,7 +581,6 @@ function dashboardURL(s) {
     else if (s.view === 'decade') { const y0 = Math.floor(s.year / 10) * 10; q.set('range', `${y0}-${y0 + 9}`); }
     else q.set('year', String(s.year));
     if (s.district) q.set('district', s.district);
-    if (s.compare?.length) q.set('compare', s.compare.join(','));
     return u(`/dashboard?${q}`);
 }
 function defaults(ds = 'temperature', lastYear = 2024) {
@@ -590,7 +589,7 @@ function defaults(ds = 'temperature', lastYear = 2024) {
         dataset: ds, metric: d.defaultMetric, view: 'year', year: lastYear,
         a: d.periods ? [...d.periods.a] : [lastYear, lastYear], b: d.periods ? [...d.periods.b] : [lastYear, lastYear],
         p: [lastYear - 4, lastYear],   // the chosen period for the Period view
-        district: null, compare: [], classes: 'quantile', sketch: false, table: false, cmp: null,
+        district: null, classes: 'quantile', sketch: false, table: false, cmp: null,
     };
 }
 const period = (s) => {
@@ -619,7 +618,6 @@ function fromURL(lastYearOf, districts) {
     const d = q.get('district');
     if (d && districts.has(d))
         s.district = d;
-    s.compare = (q.get('compare') ?? '').split(',').filter((c) => districts.has(c) && c !== s.district).slice(0, 3);
     if (q.get('classes') === 'equal')
         s.classes = 'equal';
     s.sketch = q.get('sketch') === '1';
@@ -648,8 +646,6 @@ function toURL(s) {
         q.set('year', String(s.year));
     if (s.district)
         q.set('district', s.district);
-    if (s.compare.length)
-        q.set('compare', s.compare.join(','));
     if (s.classes !== 'quantile')
         q.set('classes', s.classes);
     if (s.sketch)
@@ -757,7 +753,7 @@ function loadPlants() {
 }
 /** A points dataset (power plants) is drawn as dots only: districts stay unshaded. */
 const clear = (colors) => Object.fromEntries(Object.keys(colors).map((k) => [k, 'rgba(0,0,0,0)']));
-const plantText = (p) => [p.name, p.fuel, `${Number(p.mw).toLocaleString('en-IN', { maximumFractionDigits: 1 })} MW`, p.year ? `since ${Math.round(p.year)}` : null, p.district].filter(Boolean).join(' · ').toUpperCase();
+const plantText = (p) => [p.name, p.fuel, `${Number(p.mw).toLocaleString('en-IN', { maximumFractionDigits: 1 })} MW`, p.year ? `since ${Math.round(p.year)}` : null, p.district].filter(Boolean).join(' · ');
 /** Fuel key and size note, added under the map legend while the dots are on. */
 function plantKey(fc) {
     const n = (fuel) => fc.features.filter((f) => f.properties.fuel === fuel).length;
@@ -845,7 +841,6 @@ function createMap(el, districts, state, opts) {
             layers: [
                 { id: 'fill', type: 'fill', source: 'districts', paint: { 'fill-color': ['coalesce', ['feature-state', 'color'], 'rgba(0,0,0,0)'], 'fill-color-transition': { duration: 250 } } },
                 { id: 'line', type: 'line', source: 'districts', paint: { 'line-color': INK, 'line-width': 0.75 } },
-                { id: 'compare', type: 'line', source: 'districts', paint: { 'line-color': INK, 'line-width': 1.75, 'line-dasharray': [2, 1.5], 'line-opacity': ['case', ['boolean', ['feature-state', 'compare'], false], 1, 0] } },
                 { id: 'hover', type: 'line', source: 'districts', paint: { 'line-color': INK, 'line-width': 1.75, 'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0] } },
                 { id: 'state', type: 'line', source: 'state', paint: { 'line-color': INK, 'line-width': 1.5 } },
                 { id: 'selected', type: 'line', source: 'districts', paint: { 'line-color': ACCENT, 'line-width': 2.5, 'line-opacity': ['case', ['boolean', ['feature-state', 'selected'], false], 1, 0] } },
@@ -944,7 +939,7 @@ function createMap(el, districts, state, opts) {
                 opts.onClick(f ? String(f.id) : null);
             });
             let markers = [];
-            let lastSel = null, lastCmp = [];
+            let lastSel = null;
             const api = {
                 map,
                 setColors(colors, fadeMs) {
@@ -952,19 +947,16 @@ function createMap(el, districts, state, opts) {
                     for (const [id, c] of Object.entries(colors))
                         map.setFeatureState({ source: 'districts', id }, { color: c ?? 'rgba(0,0,0,0)', nodata: c == null });
                 },
-                setSelection(selected, compare, names, centroids) {
+                setSelection(selected, names, centroids) {
                     if (lastSel)
                         map.setFeatureState({ source: 'districts', id: lastSel }, { selected: false });
-                    lastCmp.forEach((id) => map.setFeatureState({ source: 'districts', id }, { compare: false }));
                     if (selected)
                         map.setFeatureState({ source: 'districts', id: selected }, { selected: true });
-                    compare.forEach((id) => map.setFeatureState({ source: 'districts', id }, { compare: true }));
                     lastSel = selected;
-                    lastCmp = [...compare];
                     markers.forEach((m) => m.remove());
-                    markers = [selected, ...compare].filter(Boolean).map((id, i) => {
+                    markers = [selected].filter(Boolean).map((id) => {
                         const d = document.createElement('span');
-                        d.className = `atlas-maplabel${i === 0 && selected ? ' is-sel' : ''}`;
+                        d.className = 'atlas-maplabel is-sel';
                         d.textContent = names[id];
                         return new maplibregl.Marker({ element: d, anchor: 'bottom', offset: [0, -6] }).setLngLat(centroids[id]).addTo(map);
                     });
@@ -1141,7 +1133,7 @@ function renderLegend(el, title, c, hasNoData, noDataLabel = 'no data') {
 }
 /* ------------------------------------------------------- sketch view ---- */
 let sketchCache = null;
-function renderSketch(el, fc, state, shown, colors, selected, compare, onPick) {
+function renderSketch(el, fc, state, shown, colors, selected, onPick) {
     const W = 760, H = 560;
     if (!sketchCache || sketchCache.fc !== fc)
         sketchCache = { fc, frame: frameFor(state, W, H, 16) };
@@ -1150,7 +1142,7 @@ function renderSketch(el, fc, state, shown, colors, selected, compare, onPick) {
     const vals = Object.fromEntries(Object.entries(shown).map(([k, v]) => [k, typeof v === 'number' ? (range && range[0] < 0 ? Math.abs(v) : v) : v == null ? null : 0.5]));
     const absRange = range ? (range[0] < 0 ? [0, Math.max(Math.abs(range[0]), Math.abs(range[1]))] : range) : undefined;
     const ds = sketchDistricts(fc, { frame: sketchCache.frame, values: vals, range: absRange ?? [0, 1], roughness: 0.7 });
-    el.innerHTML = `<svg class="sketch sketch--color atlas-sketch-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sketch view of the current map. Hachure density and colour encode the values.">${ds.map((d) => `<g class="sk-d${d.lgd === selected ? ' is-selected' : ''}${compare.includes(d.lgd) ? ' is-compare' : ''}" data-lgd="${d.lgd}" tabindex="-1"><path class="sk-hit" d="${d.plain}" style="fill:${colors[d.lgd] ?? 'url(#sk-nodata)'}"/>${d.hatch.length ? `<path class="sk-hatch" d="${d.hatch.join(' ')}"/>` : ''}<path class="sk-line" d="${d.outline.join(' ')}"/><title>${esc(d.name)}</title></g>`).join('')}<defs><pattern id="sk-nodata" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#4C535C" stroke-width="1"/></pattern></defs></svg>`;
+    el.innerHTML = `<svg class="sketch sketch--color atlas-sketch-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sketch view of the current map. Hachure density and colour encode the values.">${ds.map((d) => `<g class="sk-d${d.lgd === selected ? ' is-selected' : ''}" data-lgd="${d.lgd}" tabindex="-1"><path class="sk-hit" d="${d.plain}" style="fill:${colors[d.lgd] ?? 'url(#sk-nodata)'}"/>${d.hatch.length ? `<path class="sk-hatch" d="${d.hatch.join(' ')}"/>` : ''}<path class="sk-line" d="${d.outline.join(' ')}"/><title>${esc(d.name)}</title></g>`).join('')}<defs><pattern id="sk-nodata" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#4C535C" stroke-width="1"/></pattern></defs></svg>`;
     el.querySelectorAll('.sk-d').forEach((g) => g.addEventListener('click', () => onPick(g.dataset.lgd)));
 }
 /* -------------------------------------------------------- table view ---- */
@@ -1241,18 +1233,18 @@ async function savePNG(panels, source) {
         g.fillStyle = '#16181C';
         g.font = `400 64px ${getComputedStyle(document.documentElement).getPropertyValue('--f-display').trim()}`;
         g.fillText(p.title, 60, 100);
-        g.font = '500 20px "Geist Mono", monospace';
+        g.font = '500 20px Arial, sans-serif';
         g.fillStyle = '#4C535C';
-        g.fillText(p.subtitle.toUpperCase(), 60, 140);
+        g.fillText(p.subtitle, 60, 140);
         let y = 220;
         g.fillStyle = '#16181C';
-        g.font = '500 16px "Geist Mono", monospace';
-        g.fillText(p.legendTitle.toUpperCase(), 1200, y);
+        g.font = '500 16px Arial, sans-serif';
+        g.fillText(p.legendTitle, 1200, y);
         y += 20;
         for (const e of legendRows(p)) {
             g.fillStyle = e.color; g.fillRect(1200, y, 36, 20);
             g.strokeStyle = '#16181C'; g.strokeRect(1200.5, y + 0.5, 36, 20);
-            g.fillStyle = '#16181C'; g.font = '400 16px "Geist Mono", monospace';
+            g.fillStyle = '#16181C'; g.font = '400 16px Arial, sans-serif';
             g.fillText(e.label, 1250, y + 15);
             y += 30;
         }
@@ -1264,30 +1256,30 @@ async function savePNG(panels, source) {
             const x = 60 + i * (colW + gap);
             if (i) { g.strokeStyle = '#16181C'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - gap / 2, 40); g.lineTo(x - gap / 2, 1040); g.stroke(); g.lineWidth = 1; }
             g.fillStyle = '#16181C';
-            g.font = '800 22px "Geist Mono", monospace';
+            g.font = '800 22px Arial, sans-serif';
             g.fillText(i ? 'B' : 'A', x, 64);
             const ty = wrap(p.title, x + 34, 68, colW - 34, 44, `400 40px ${getComputedStyle(document.documentElement).getPropertyValue('--f-display').trim()}`);
             g.fillStyle = '#4C535C';
-            g.font = '500 16px "Geist Mono", monospace';
-            g.fillText(p.subtitle.toUpperCase(), x, ty + 2);
+            g.font = '500 16px Arial, sans-serif';
+            g.fillText(p.subtitle, x, ty + 2);
             fit(imgs[i], { x, y: 170, w: colW, h: 600 });
             let y = 800;
             g.fillStyle = '#16181C';
-            g.font = '500 14px "Geist Mono", monospace';
-            g.fillText(p.legendTitle.toUpperCase(), x, y);
+            g.font = '500 14px Arial, sans-serif';
+            g.fillText(p.legendTitle, x, y);
             y += 14;
             const rows = legendRows(p), perCol = Math.ceil(rows.length / 2);
             rows.forEach((e, j) => {
                 const lx = x + (j >= perCol ? colW / 2 : 0), ly = y + (j % perCol) * 26;
                 g.fillStyle = e.color; g.fillRect(lx, ly, 30, 18);
                 g.strokeStyle = '#16181C'; g.strokeRect(lx + 0.5, ly + 0.5, 30, 18);
-                g.fillStyle = '#16181C'; g.font = '400 14px "Geist Mono", monospace';
+                g.fillStyle = '#16181C'; g.font = '400 14px Arial, sans-serif';
                 g.fillText(e.label, lx + 40, ly + 14);
             });
         });
     }
     g.fillStyle = '#4C535C';
-    wrap(source.toUpperCase(), 60, H - 90, 1300, 22, '400 14px "Geist Mono", monospace');
+    wrap(source, 60, H - 90, 1300, 22, '400 14px Arial, sans-serif');
     g.fillStyle = '#16181C';
     g.font = `800 24px ${getComputedStyle(document.documentElement).getPropertyValue('--f-brand').trim() || 'sans-serif'}`;
     g.fillText('bharatnomy', W - 60 - g.measureText('bharatnomy').width, H - 30);
@@ -1305,7 +1297,6 @@ const RELATED = {
     temperature: ['tmax_highest_c', 'days_tmax_40c_or_more', 'tmax_mean_anomaly_c'],
     rainfall: ['rainfall_jun_sep_mm', 'rainfall_jun_sep_departure_pct', 'rx1day_mm'],
 };
-const DASHES = ['', '6 3', '2 3', '9 3 2 3'];
 /** A range of years kept inside the record. */
 function clampRange([a, b], f) {
     const lo = f.years[0], hi = f.years[f.years.length - 1];
@@ -1345,7 +1336,7 @@ async function renderPanel(el, ctx) {
         rankLine = `${ordinal(r)} ${word} of ${sorted.length}`;
     }
     // readings: the active metric plus related ones (same period)
-    const rows = [{ label: m.short, value: fmtVal(v, m, s, unit), note: rankLine.toUpperCase() }];
+    const rows = [{ label: m.short, value: fmtVal(v, m, s, unit), note: rankLine }];
     if (s.view !== 'change') {
         for (const id of (RELATED[m.dataset] ?? metricsOf(m.dataset).map((x) => x.id)).filter((x) => x !== m.id).slice(0, 3)) {
             const rm = metricById(id);
@@ -1359,7 +1350,7 @@ async function renderPanel(el, ctx) {
     if (ctx.cmpRow)
         rows.push(ctx.cmpRow);
     const period = periodLabel(f, s);
-    // trend: selected + compared districts, whole record
+    // trend: the selected district, whole record
     let chart = '';
     if (m.breaks === 'categorical') {
         const stops = STOPS.category, cats = m.categories;
@@ -1369,51 +1360,36 @@ async function renderPanel(el, ctx) {
         }).join('')}</div><p class="label soft cat-axis"><span>${f.years[0]}</span><span>${f.years[f.years.length - 1]}</span></p>`;
     }
     else if (f.years.length === 1) {
-        chart = `<p class="soft dp-single">One reading per district (${esc(recordLabel(f, m.dataset))}), so there is no line over time. Compare districts on the map or in the table.</p>`;
+        chart = `<p class="soft dp-single">One reading per district (${esc(recordLabel(f, m.dataset))}), so there is no line over time. See every district on the map or in the table.</p>`;
     }
     else {
-        const ids = [s.district, ...s.compare];
-        const dark = m.scale === 'wet' || m.scale === 'wetdry' ? STOPS.wet : m.scale === 'dry' ? STOPS.dry : STOPS.warm;
-        const series = ids.map((id, i) => ({ label: byLgd[id].name, values: f.values[id], style: (i === 0 ? 'ink' : 'ink'), dash: DASHES[i] || undefined, color: i === 0 ? undefined : dark[4 - (i - 1)] }));
+        const series = [{ label: d.name, values: f.values[s.district], style: 'ink' }];
         chart = renderTrend({
             years: f.years, series, width: 440, height: 200, unit, decimals: m.decimals,
             baseline: baselineOf(m.dataset), highlight: s.view === 'year' ? s.year : undefined,
-            rolling: ids.length === 1 && f.years.length >= 15 ? 10 : undefined, zeroLine: m.breaks !== 'quantile',
-            title: `${m.label}, ${ids.map((i) => byLgd[i].name).join(', ')}`,
+            rolling: f.years.length >= 15 ? 10 : undefined, zeroLine: m.breaks !== 'quantile',
+            title: `${m.label}, ${d.name}`,
         });
     }
-    const key = [s.district, ...s.compare].map((id, i) => `<li><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="${i === 0 ? '#16181C' : 'currentColor'}" stroke-width="1.5" stroke-dasharray="${DASHES[i]}"/></svg>${esc(byLgd[id].name)}${i > 0 ? ` <button type="button" class="chip-x" data-remove="${id}" aria-label="Remove ${esc(byLgd[id].name)} from compare">×</button>` : ''}</li>`).join('');
-    const options = ctx.districts.filter((x) => x.lgd !== s.district && !s.compare.includes(x.lgd)).map((x) => `<option value="${x.lgd}">${esc(x.name)}</option>`).join('');
     el.innerHTML = `
     <div class="dp-head">
       <h2 class="display dp-name">${esc(d.name)}</h2>
       <button type="button" class="label dp-clear" data-clear>Clear</button>
     </div>
-    <p class="label soft">LGD ${d.lgd} · CENSUS 2011 BOUNDARY${d.name === 'Thane' ? ' · INCLUDES PALGHAR' : ''}</p>
-    <section class="panel dp-readings" aria-label="Readings"><span class="panel-plus" aria-hidden="true">+</span>
-      <h3 class="label panel-title">${esc(d.name.toUpperCase())} · ${esc(period.toUpperCase())}</h3>
+    <p class="label soft">LGD ${d.lgd} · Census 2011 boundary${d.name === 'Thane' ? ' · includes Palghar' : ''}</p>
+    <section class="panel dp-readings" aria-label="Readings">
+      <h3 class="label panel-title">${esc(d.name)} · ${esc(period)}</h3>
       <dl class="panel-rows">${rows.map((r) => `<div class="panel-row"><dt class="label soft">${esc(r.label)}</dt><dd class="panel-val num">${esc(r.value)}${r.note ? `<span class="label soft panel-note">${esc(r.note)}</span>` : ''}</dd></div>`).join('')}</dl>
     </section>
     <figure class="dp-trend">
       <p class="label">${esc(m.short)} · ${esc(recordLabel(f, m.dataset))}</p>
       ${chart}
-      <ul class="dp-key mono">${key}</ul>
-      <figcaption class="source label">SOURCE: ${esc(ctx.source.toUpperCase())}${m.breaks !== 'categorical' && baselineOf(m.dataset) ? ` · SHADED BAND = ${baselineOf(m.dataset).join('–')} NORMAL` : ''}${m.breaks !== 'categorical' && !s.compare.length && f.years.length >= 15 ? ' · BLUE = 10-YEAR ROLLING MEAN' : ''}</figcaption>
+      <figcaption class="source label">Source: ${esc(ctx.source)}${m.breaks !== 'categorical' && baselineOf(m.dataset) ? ` · Shaded band = ${baselineOf(m.dataset).join('–')} normal` : ''}${m.breaks !== 'categorical' && f.years.length >= 15 ? ' · Blue = 10-year rolling mean' : ''}</figcaption>
     </figure>
     ${ctx.extra ?? ''}
-    <div class="dp-compare">
-      <label class="label" for="dp-add">Compare with (up to 3)</label>
-      <select id="dp-add" ${s.compare.length >= 3 ? 'disabled' : ''}><option value="">Add a district…</option>${options}</select>
-    </div>
     ${dashboardURL(s) ? `<p><a class="btn btn--primary" href="${dashboardURL(s)}"><span>Dashboard</span></a></p>` : ''}
     <p><button type="button" class="btn" data-dl><span>Download ${esc(d.name)} rows (CSV)</span></button></p>`;
     el.querySelector('[data-clear]').addEventListener('click', ctx.onClear);
-    el.querySelector('#dp-add').addEventListener('change', (e) => {
-        const v = e.target.value;
-        if (v)
-            ctx.onCompare(v, null);
-    });
-    el.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => ctx.onCompare(null, b.dataset.remove)));
     el.querySelector('[data-dl]').addEventListener('click', () => downloadDistrict(m.dataset, s.district, d.name));
 }
 const csvCache = new Map();
@@ -1493,13 +1469,13 @@ async function boot() {
             return;
         }
         const m = metricById(s.metric);
-        let text = `${names[lgd].toUpperCase()} · ${m.short.toUpperCase()} ${fmtVal(shown[lgd] ?? null, m, s, scale?.unit ?? m.unit).toUpperCase()}`;
+        let text = `${names[lgd]} · ${m.short} ${fmtVal(shown[lgd] ?? null, m, s, scale?.unit ?? m.unit)}`;
         if (s.cmp && shownB) {
             const mB = metricById(s.cmp.metric);
-            text += ` · ${mB.short.toUpperCase()} ${fmtVal(shownB[lgd] ?? null, mB, sB, scaleB?.unit ?? mB.unit).toUpperCase()}`;
+            text += ` · ${mB.short} ${fmtVal(shownB[lgd] ?? null, mB, sB, scaleB?.unit ?? mB.unit)}`;
         }
         if (overlay)
-            text += ` · ○ ${overlay.m.short.toUpperCase()} ${fmtVal(overlay.vals[lgd] ?? null, overlay.m, { ...s, view: 'year' }, overlay.m.unit).toUpperCase()}`;
+            text += ` · ○ ${overlay.m.short} ${fmtVal(overlay.vals[lgd] ?? null, overlay.m, { ...s, view: 'year' }, overlay.m.unit)}`;
         tipEl.textContent = text;
         tipEl.hidden = false;
         tipEl.style.transform = `translate(${Math.round(x + 14)}px, ${Math.round(y - 30)}px)`;
@@ -1678,12 +1654,12 @@ async function boot() {
         colors = Object.fromEntries(Object.entries(shown).map(([k, v]) => [k, v == null ? null : scale.color(v)]));
         const dotsA = !!dsm.points;
         atlas.setColors(dotsA ? clear(colors) : colors, reduce ? 0 : opts.fade ?? (opts.animate ? 350 : 0));
-        atlas.setSelection(s.district, s.compare, names, centroids);
+        atlas.setSelection(s.district, names, centroids);
         const period = periodLabel(f, s);
         $('[data-map-title]').textContent = dotsA ? dsm.mapTitle : s.view === 'change' ? `Change in ${m.label.replace(/ \(.*\)$/, '').toLowerCase()}` : m.label;
         $('[data-map-period]').textContent = s.view === 'decade' ? `${decadeLabel(s.year, f)} average` : period;
         $('[data-map-period-a]').textContent = $('[data-map-period]').textContent;
-        const legendTitle = `${s.view === 'change' ? 'Change' : m.short}${scale.unit && scale.unit !== 'SPI' ? ' · ' + scale.unit.toUpperCase() : ''}`;
+        const legendTitle = `${s.view === 'change' ? 'Change' : m.short}${scale.unit && scale.unit !== 'SPI' ? ' · ' + scale.unit : ''}`;
         if (dotsA)
             $('[data-legend]').innerHTML = '';   // the fuel key is added by showPlants
         else
@@ -1691,7 +1667,7 @@ async function boot() {
         const ds = dsm;
         const source = `${ds.source}, ${recordLabel(f, s.dataset)}${ds.computed ? ` · ${ds.computed}` : ''}`;
         $('[data-caveat]').textContent = ds.caveat ?? '';
-        $('[data-source]').innerHTML = `SOURCE: ${source.toUpperCase()} · ${(dotsA ? dsm.mapTitle : m.label).toUpperCase()} · ${period.toUpperCase()} · <a href="${u(`/datasets/${s.dataset}`)}">DATASET</a>${dashboardURL(s) ? ` · <a href="${dashboardURL(s)}">DASHBOARD</a>` : ''}`;
+        $('[data-source]').innerHTML = `Source: ${source} · ${(dotsA ? dsm.mapTitle : m.label)} · ${period} · <a href="${u(`/datasets/${s.dataset}`)}">Dataset</a>${dashboardURL(s) ? ` · <a href="${dashboardURL(s)}">DASHBOARD</a>` : ''}`;
         ruler.set(s.year, f.state_mean, f.years, s.view === 'change', (y) => yearText(s.dataset, y), s.view === 'period' ? s.p : null);
         syncPeriodPick();
         // views
@@ -1700,7 +1676,7 @@ async function boot() {
         $('[data-sketch]').hidden = !showSketch;
         $('[data-table]').hidden = !s.table;
         if (showSketch)
-            renderSketch($('[data-sketch]'), geo, stateGeo, shown, colors, s.district, s.compare, select);
+            renderSketch($('[data-sketch]'), geo, stateGeo, shown, colors, s.district, select);
         const rows = districts.map((d) => {
             const v = shown[d.lgd];
             const b = s.view !== 'change' && typeof v === 'number' && baselineOf(s.dataset) ? baselineMean(f, d.lgd, s.dataset) : null;
@@ -1734,20 +1710,20 @@ async function boot() {
                 return;
             const dotsB = !!dB.points;
             B.setColors(dotsB ? clear(colorsB) : colorsB, reduce ? 0 : opts.fade ?? (opts.animate ? 350 : 0));
-            B.setSelection(s.district, s.compare, names, centroids);
+            B.setSelection(s.district, names, centroids);
             const periodB = viewB === 'decade' ? `${decadeLabel(sB.year, fB)} average` : periodLabel(fB, sB);
             $('[data-map-title-b]').textContent = dotsB ? dB.mapTitle : viewB === 'change' ? `Change in ${mB.label.replace(/ \(.*\)$/, '').toLowerCase()}` : mB.label;
             $('[data-map-period-b]').textContent = periodB;
             if (dotsB)
                 $('[data-legend-b]').innerHTML = '';
-            else renderLegend($('[data-legend-b]'), `${viewB === 'change' ? 'Change' : mB.short}${scaleB.unit && scaleB.unit !== 'SPI' ? ' · ' + scaleB.unit.toUpperCase() : ''}`, scaleB, Object.values(colorsB).some((c) => c == null), dB.nodataLabel);
+            else renderLegend($('[data-legend-b]'), `${viewB === 'change' ? 'Change' : mB.short}${scaleB.unit && scaleB.unit !== 'SPI' ? ' · ' + scaleB.unit : ''}`, scaleB, Object.values(colorsB).some((c) => c == null), dB.nodataLabel);
             const srcB = `${dB.source}, ${recordLabel(fB, s.cmp.dataset)}${dB.computed ? ` · ${dB.computed}` : ''}`;
-            $('[data-source-b]').innerHTML = `SECOND MAP: ${srcB.toUpperCase()} · ${(dotsB ? dB.mapTitle : mB.label).toUpperCase()} · ${periodB.toUpperCase()} · <a href="${u(`/datasets/${s.cmp.dataset}`)}">DATASET</a>`;
+            $('[data-source-b]').innerHTML = `Second map: ${srcB} · ${(dotsB ? dB.mapTitle : mB.label)} · ${periodB} · <a href="${u(`/datasets/${s.cmp.dataset}`)}">Dataset</a>`;
             const cb = $('[data-caveat-b]');
             cb.hidden = s.cmp.dataset === s.dataset || !dB.caveat;
             cb.textContent = ` Second map: ${dB.caveat ?? ''}`;
             if (s.district)
-                cmpRow = { label: `${mB.short} · ${periodB}`, value: fmtVal(shownB[s.district] ?? null, mB, sB, scaleB.unit), note: 'SECOND MAP' };
+                cmpRow = { label: `${mB.short} · ${periodB}`, value: fmtVal(shownB[s.district] ?? null, mB, sB, scaleB.unit), note: 'Second map' };
             requestAnimationFrame(() => { atlas.resize(); B.resize(); });
         }
         else {
@@ -1768,14 +1744,7 @@ async function boot() {
             await renderPanel($('[data-panel]'), {
                 cmpRow, extra: s.district ? plantList(s.district) : '',
                 s, m, f, unit: scale.unit, shown, districts, byLgd, source,
-                onCompare: (add, remove) => {
-                    if (add && !s.compare.includes(add) && s.compare.length < 3)
-                        s.compare.push(add);
-                    if (remove)
-                        s.compare = s.compare.filter((c) => c !== remove);
-                    commit({ panel: true });
-                },
-                onClear: () => { s.district = null; s.compare = []; commit({}); },
+                onClear: () => { s.district = null; commit({}); },
             });
         // screen-reader summary
         const ranked = Object.entries(shown).filter(([, v]) => typeof v === 'number').sort((a, b) => b[1] - a[1]);
@@ -1789,8 +1758,6 @@ async function boot() {
     function commit(opts = {}) { syncControls(); update(opts); }
     function select(lgd) {
         s.district = lgd;
-        if (lgd)
-            s.compare = s.compare.filter((c) => c !== lgd);
         if (lgd && mobile.matches)
             setTab('district');
         commit({});
@@ -1800,7 +1767,7 @@ async function boot() {
         b.addEventListener('click', () => {
             if (b.dataset.ds === s.dataset)
                 return;
-            const keep = { district: s.district, compare: s.compare, view: s.view, year: s.year, sketch: s.sketch, table: s.table, classes: s.classes, cmp: s.cmp };
+            const keep = { district: s.district, view: s.view, year: s.year, sketch: s.sketch, table: s.table, classes: s.classes, cmp: s.cmp };
             s = { ...defaults(b.dataset.ds, lastYear(b.dataset.ds)), ...keep };
             s.year = Math.min(s.year, lastYear(s.dataset));
             if (!viewsOf(s.dataset).includes(s.view))
@@ -2141,7 +2108,7 @@ async function boot() {
         { sel: '[data-measure-set]', panel: 'l', t: 'Choose a measure', b: 'Most datasets hold several measures. The view below switches between one year, a decade, a period average or the change between two periods.' },
         { sel: '[data-layer-set]', panel: 'l', t: 'Layer datasets', b: 'Put a second dataset on top as circles, or the power plants as dots, to see two things at once.' },
         { sel: '[data-map]', t: 'Read the map', b: 'Hover a district for its value. Click it to select it.' },
-        { sel: '.atlas-side', panel: 'r', t: 'The district panel', b: 'A selected district opens here: its full record, its rank, and up to three districts to compare. Search for any district at the top.' },
+        { sel: '.atlas-side', panel: 'r', t: 'The district panel', b: 'A selected district opens here: its full record and its rank. Search for any district at the top.' },
         { sel: '.atlas-rulerbar', t: 'Move through time', b: 'Drag along the year bar, or press play to watch the years go by.' },
         { sel: '[data-split]', t: 'Compare two maps', b: 'Open a second map beside the first. Drag the divider to resize them; the chain button links or frees their movement.' },
         { sel: '[data-dash-link]', t: 'Go deeper', b: 'The dashboard has the charts, rankings and trends for this dataset, opened at the same measure, year and district.' },
@@ -2180,7 +2147,7 @@ async function boot() {
     };
     const show = () => {
         const st = steps[gi];
-        $('[data-guide-step]').textContent = `BN-ATLAS · GUIDE · ${String(gi + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
+        $('[data-guide-step]').textContent = `Atlas guide · ${String(gi + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
         $('[data-guide-title]').textContent = st.t;
         $('[data-guide-body]').textContent = st.b;
         $('[data-guide-dots]').innerHTML = steps.map((_, i) => `<i class="${i === gi ? 'on' : ''}"></i>`).join('');
@@ -2381,11 +2348,11 @@ initLeaders();
   --t-m: clamp(1.35rem, 1.15rem + 0.6vw, 1.9rem);
   --t-body: 1.0625rem;
   --t-small: 0.9375rem;
-  --t-label: 0.72rem;
+  --t-label: 0.84rem;
   --measure: 62ch;
 
   --track-display: -0.012em;
-  --track-label: 0.08em;
+  --track-label: 0;
 
   /* rhythm: 4px base; the paper grid is 8px minor / 40px major */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px;
@@ -2493,14 +2460,13 @@ p, li { text-wrap: pretty; }
 .t-lead { font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem); line-height: 1.45; }
 .measure { max-width: var(--measure); }
 .label, .mono {
-  font-family: var(--f-mono);
+  font-family: var(--f-text);
   font-size: var(--t-label);
   font-weight: 500;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
+  letter-spacing: 0;
   line-height: 1.4;
 }
-.mono { text-transform: none; letter-spacing: 0; font-size: 0.8125rem; font-weight: 400; }
+.mono { font-family: var(--f-mono); text-transform: none; letter-spacing: 0; font-size: 0.8125rem; font-weight: 400; }
 .soft { color: var(--ink-soft); }
 .accent { color: var(--accent); }
 .num { font-variant-numeric: tabular-nums; }
@@ -2564,11 +2530,10 @@ p, li { text-wrap: pretty; }
 .sticker {
   position: relative;
   display: inline-block;
-  font-family: var(--f-mono);
+  font-family: var(--f-text);
   font-size: var(--t-label);
   font-weight: 500;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
+  letter-spacing: 0;
   line-height: 1.2;
   padding: 6px 10px 5px;
   border: var(--hair);
@@ -2627,7 +2592,6 @@ p, li { text-wrap: pretty; }
   max-width: 340px;
 }
 .panel[data-tone] { background: var(--tint); } .panel[data-tone="clm"] { --tint: var(--tint-clm); } .panel[data-tone="eng"] { --tint: var(--tint-eng); } .panel[data-tone="mac"] { --tint: var(--tint-mac); } .panel[data-tone="eqt"] { --tint: var(--tint-eqt); }
-.panel-plus { position: absolute; top: 2px; right: 8px; font-family: var(--f-mono); font-size: 1rem; line-height: 1; }
 .panel-title { margin-bottom: var(--s-3); padding-bottom: var(--s-2); border-bottom: var(--hair); padding-right: var(--s-5); }
 .panel-rows { display: grid; gap: var(--s-2); }
 .panel-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: var(--s-4); border-bottom: 1px dotted var(--ink-faint); padding-bottom: var(--s-1); }
@@ -2664,7 +2628,7 @@ p, li { text-wrap: pretty; }
   display: flex; align-items: center; gap: var(--s-2);
   padding: 0 var(--s-4);
   border: var(--hair); border-bottom: 0;
-  font-family: var(--f-mono); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--f-text); font-weight: 500; font-size: 0.84rem; letter-spacing: 0;
 }
 .lens-page {
   position: relative;
@@ -2771,7 +2735,7 @@ p, li { text-wrap: pretty; }
 .wp-fill { fill: var(--paper-raised); }
 .wp-ring { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 .wp-n { font-family: var(--f-mono); font-size: 9.5px; font-weight: 500; fill: var(--ink); }
-.wp-label { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.wp-label { font-family: var(--f-text); font-size: 11.5px; letter-spacing: 0; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
 
 /* ------------------------------------------------------------- TrendChart */
 .trendfig { margin: 0; }
@@ -2782,7 +2746,7 @@ p, li { text-wrap: pretty; }
 .trend-zero { stroke: var(--ink); stroke-width: 0.75; }
 .trend-tick { font-family: var(--f-mono); font-size: 10px; fill: var(--ink-soft); }
 .trend-band { fill: var(--accent-wash); opacity: 0.6; }
-.trend-bandlabel { font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.06em; fill: var(--ink-soft); }
+.trend-bandlabel { font-family: var(--f-text); font-size: 10.5px; letter-spacing: 0; fill: var(--ink-soft); }
 .trend-ink { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; }
 .trend-faint { fill: none; stroke: var(--ink-soft); stroke-width: 1; stroke-linejoin: round; }
 .trend-pen { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
@@ -2791,7 +2755,7 @@ p, li { text-wrap: pretty; }
 .trend-hllabel { font-family: var(--f-mono); font-size: 10px; fill: var(--accent); font-weight: 500; }
 .trend-dot { fill: var(--paper-raised); stroke: var(--accent); stroke-width: 2; }
 
-.source { color: var(--ink-soft); margin-top: var(--s-2); font-size: 0.66rem; line-height: 1.5; text-transform: uppercase; }
+.source { color: var(--ink-soft); margin-top: var(--s-2); font-size: 0.78rem; line-height: 1.5; }
 .source a { color: var(--accent); }
 
 /* ------------------------------------------------------------------ Legend */
@@ -2816,7 +2780,7 @@ p, li { text-wrap: pretty; }
 .table-wrap { overflow-x: auto; border: var(--hair); background: var(--paper-raised); }
 table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
 .dense th, .dense td, .md-table th, .md-table td { text-align: left; padding: 8px 12px; border-bottom: var(--hair-soft); vertical-align: top; }
-.dense thead th, .md-table thead th { font-family: var(--f-mono); font-size: var(--t-label); font-weight: 500; letter-spacing: var(--track-label); text-transform: uppercase; border-bottom: var(--hair); background: var(--paper); position: sticky; top: 0; }
+.dense thead th, .md-table thead th { font-family: var(--f-text); font-size: var(--t-label); font-weight: 500; letter-spacing: 0; border-bottom: var(--hair); background: var(--paper); position: sticky; top: 0; }
 .dense th button { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
 .dense th button::after { content: "↕"; color: var(--ink-faint); }
 .dense th[aria-sort="ascending"] button::after { content: "↑"; color: var(--accent); }
@@ -2863,12 +2827,12 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .atlas-controls { display: grid; gap: var(--s-5); align-content: start; }
 .ctl { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-2); min-width: 0; }
 .ctl legend { padding: 0; margin-bottom: var(--s-2); }
-.ctl select, .atlas-search input, .periods input, .dp-compare select {
+.ctl select, .atlas-search input, .periods input {
   font: inherit; font-size: var(--t-small); background: var(--paper-raised); border: var(--hair); border-radius: 0; padding: 7px 9px; width: 100%; color: var(--ink);
 }
 .ctl select:disabled { color: var(--ink-soft); }
 .ds-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--ink-faint); border: var(--hair); }
-.ds-tab { font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; padding: 9px 6px; background: var(--paper-raised); border: 0; cursor: pointer; color: var(--ink); }
+.ds-tab { font-family: var(--f-text); font-size: var(--t-label); letter-spacing: 0; padding: 9px 6px; background: var(--paper-raised); border: 0; cursor: pointer; color: var(--ink); }
 /* one reading per district: no year ruler, no play */
 .atlas.is-static .atlas-rulerbar { display: none; }
 .dp-single { margin: var(--s-2) 0; }
@@ -2960,7 +2924,6 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .atlas-sketch-svg { width: 100%; height: 100%; }
 .atlas-sketch .sk-d { cursor: pointer; }
 .atlas-sketch .sk-d:hover .sk-line { stroke-width: 1.8; }
-.atlas-sketch .sk-d.is-compare .sk-line { stroke-dasharray: 5 3; stroke-width: 1.6; }
 .atlas-tablewrap { overflow: auto; border: 0; }
 .atlas-tip { position: absolute; top: 0; left: 0; z-index: 4; pointer-events: none; background: var(--paper-raised); border: var(--hair); padding: 4px 8px; white-space: nowrap; transform-origin: 0 0; }
 .atlas-legend { position: absolute; right: var(--s-3); bottom: var(--s-3); z-index: 3; max-width: 290px; transform: none; }
@@ -2976,7 +2939,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .dp-plant-list li { display: grid; grid-template-columns: 10px 1fr; column-gap: 8px; align-items: center; padding: 5px 0; border-bottom: var(--hair-soft); }
 .dp-plant-list .mono { grid-column: 2; font-size: 0.68rem; }
 .dp-plant-name { font-size: var(--t-small); }
-.atlas-maplabel { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; background: var(--paper-raised); border: 1px solid var(--ink); padding: 2px 5px; white-space: nowrap; pointer-events: none; }
+.atlas-maplabel { font-family: var(--f-text); font-size: 11.5px; letter-spacing: 0; background: var(--paper-raised); border: 1px solid var(--ink); padding: 2px 5px; white-space: nowrap; pointer-events: none; }
 .atlas-maplabel.is-sel { border-color: var(--accent); color: var(--accent); border-width: 1.5px; }
 .atlas-caveat { max-width: 70ch; }
 
@@ -3000,10 +2963,6 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .dp .panel { max-width: none; background: var(--paper); }
 .dp-trend { margin: 0; display: grid; gap: var(--s-2); }
 .dp-trend svg { width: 100%; height: auto; overflow: visible; }
-.dp-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: 0.75rem; color: #6B1F1D; }
-.dp-key li { display: flex; align-items: center; gap: var(--s-2); color: var(--ink); }
-.chip-x { border: var(--hair-soft); background: var(--paper); cursor: pointer; line-height: 1; padding: 1px 5px; }
-.dp-compare { display: grid; gap: var(--s-2); }
 .dp .btn { width: 100%; justify-content: space-between; font-size: var(--t-small); }
 .cat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(3px, 1fr)); height: 26px; border: var(--hair); }
 .cat-strip span.is-year { outline: 2px solid var(--accent); outline-offset: -1px; position: relative; z-index: 1; }
@@ -3251,7 +3210,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
   .atlas-caveat, .atlas-stage .source { font-size: 0.8rem; }
   .atlas-rulerbar { order: 3; position: sticky; top: 0; z-index: 6; background: var(--paper); margin-top: 0; padding-bottom: var(--s-2); }
   .atlas-tabs { order: 4; display: grid; grid-template-columns: repeat(3, 1fr); border: var(--hair); margin-top: var(--s-4); position: sticky; top: 88px; z-index: 5; background: var(--paper-raised); }
-  .atlas-tabs button { font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; padding: 12px 4px; border: 0; background: none; cursor: pointer; color: var(--ink); }
+  .atlas-tabs button { font-family: var(--f-text); font-size: var(--t-label); letter-spacing: 0; padding: 12px 4px; border: 0; background: none; cursor: pointer; color: var(--ink); }
   .atlas-tabs button + button { border-left: var(--hair); }
   .atlas-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
   .atlas-pane { order: 5; display: none; border: var(--hair); border-top: 0; padding: var(--s-4); background: var(--paper-raised); }

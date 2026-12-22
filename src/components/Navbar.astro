@@ -1,5 +1,6 @@
 ---
-// Headings and the wordmark: Bricolage Grotesque, a medium (sub-headings) and an ExtraBold
+// Headings and the wordmark: Bricolage Grotesque, a regular (nav), a medium (sub-headings) and an ExtraBold
+import '@fontsource/bricolage-grotesque/400.css';
 import '@fontsource/bricolage-grotesque/500.css';
 import '@fontsource/bricolage-grotesque/800.css';
 
@@ -83,7 +84,6 @@ const isCurrent = (href: string) => {
           <li>
             <a
               href={item.href}
-              class="label"
               aria-current={isCurrent(item.href) ? 'page' : undefined}
             >
               <span class="nav-roll" data-text={item.label}><span>{item.label}</span></span>
@@ -175,7 +175,7 @@ html:not(:has([data-atlas])):root {
   --page-max: 1320px;
 }
 /* the strip itself is pinned in px so it looks the same on every page, Atlas included */
-.strip, .strip * { --t-label: 10.8px; }
+.strip, .strip * { --t-label: 13px; }
 
 
 /* -------------------------------------------------------
@@ -242,7 +242,7 @@ html[data-theme="dark"] .back .back-mark { color: #DDE4F2; }
 /* ===== Dark mode polish (all pages) =====
    Hard offset shadows are drawn in a soft blue instead of the (now white) ink,
    and data colours are dimmed a touch so the pale classes don't glare. */
-html[data-theme="dark"] :is(.census-map, .dsx-search, .guide-card, .dk-tip, .split-handle span, .five-stats) { box-shadow: 4px 4px 0 rgba(157, 178, 255, 0.22); }
+html[data-theme="dark"] :is(.census-map, .dsx-search, .guide-card, .dk-tip, .split-handle span) { box-shadow: 4px 4px 0 rgba(157, 178, 255, 0.22); }
 html[data-theme="dark"] :is(.btn:hover, .btn.is-hover, .dk-card:hover, .layer-btn:hover, .tag:hover) { box-shadow: 3px 3px 0 rgba(157, 178, 255, 0.35); }
 html[data-theme="dark"] .layer-btn[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--accent); }
 html[data-theme="dark"] :is(svg.sketch, .census-svg .census-fill, .census-svg .census-frame, .dk-map, .dk-maplegend b, .lt-sw, .atlas-map canvas, .legend-swatch, .dk-stripes) { filter: brightness(0.86) saturate(1.05); }
@@ -352,6 +352,10 @@ html body .btn--primary:hover, html body .btn--primary.is-hover { background: va
   position: relative;
   color: var(--ink);
   text-decoration: none;
+  font-family: var(--f-brand);
+  font-weight: 400;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
   padding: 12px 2px;
 }
 
@@ -359,26 +363,28 @@ html body .btn--primary:hover, html body .btn--primary.is-hover { background: va
   color: var(--accent);
 }
 
-/* Hover: the name rolls up and a fresh copy slides in from below, while a
+/* Hover: the name rolls up and a bold copy slides in from below, while a
    hand-drawn line draws itself in under it (and draws out to the right on leave).
    The current page keeps its line; on hover it gives a small wiggle. */
 .strip-nav li { display: flex; align-items: center; }
 .strip-nav a { display: inline-flex; align-items: center; }
 .nav-roll {
-  position: relative;
-  display: block;
+  /* both copies share one cell, so the bold one sets the width and nothing shifts */
+  display: grid;
+  justify-items: center;
   overflow: hidden;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .nav-roll > span,
 .nav-roll::after {
-  display: block;
+  grid-area: 1 / 1;
+  white-space: nowrap;
   transition: transform 420ms cubic-bezier(0.65, 0, 0.25, 1);
 }
 .nav-roll::after {
   content: attr(data-text);
-  position: absolute;
-  inset: 0;
+  content: attr(data-text) / "";
+  font-weight: 800;
   transform: translateY(105%);
 }
 .strip-nav a:hover .nav-roll > span,
@@ -403,8 +409,6 @@ html body .btn--primary:hover, html body .btn--primary.is-hover { background: va
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-roll > span, .nav-roll::after, .strip-underline path { transition: none; }
-  .strip-nav a:hover .nav-roll > span { transform: none; }
-  .strip-nav a:hover .nav-roll::after { transform: translateY(105%); }
   .strip-nav a[aria-current="page"]:hover .strip-underline { animation: none; }
 }
 
@@ -585,7 +589,7 @@ html[data-theme="dark"] {
   --lift-hover: 0 2px 4px rgba(0, 0, 0, 0.45), 0 16px 36px -12px rgba(0, 0, 0, 0.7);
   --lift-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 3px 10px -4px rgba(0, 0, 0, 0.5);
 }
-html body :is(.census-map, .legend, .five-stats, .dsx-search, .table-wrap, .cite, .panel, .lab-go,
+html body :is(.census-map, .legend, .dsx-search, .table-wrap, .cite, .panel, .lab-go,
   .dk-search, .dk-card, .dk-panel, .dk-controls, .dk-stats, .dk-facts, .dk-tip, .census-tally,
   .guide-card, .atlas-notes, .atlas-rulerbar, .maplibregl-ctrl-group, .atlas-maptitle, .metric-pick, .ds-tabs) {
   border-color: transparent !important;
@@ -618,7 +622,20 @@ html[data-theme="dark"] body :is(.dsx-kbd, .dsx-try-word, .dk-try-word, .dsx-bad
 html body :is(.dsx-try-word, .dk-try-word):hover { background-color: rgba(22, 24, 28, 0.11); }
 /* the Atlas dataset grid: separate tiles with a small gap, not ruled lines */
 html body .ds-tabs { background: transparent !important; gap: 4px !important; box-shadow: none !important; }
-html body .ds-tabs .ds-tab { box-shadow: var(--lift-sm); }
+html body .ds-tabs .ds-tab { box-shadow: var(--lift-btn-sm); }
+/* the Atlas side buttons: a clearer shadow so they stand off the paper. The tool
+   stack casts one shadow as a block, with faint rules between its buttons. */
+:root { --lift-btn: 0 1px 3px rgba(22, 24, 28, 0.26), 0 6px 16px -3px rgba(22, 24, 28, 0.34); --lift-btn-sm: 0 1px 3px rgba(22, 24, 28, 0.22), 0 3px 8px -2px rgba(22, 24, 28, 0.22); }
+html[data-theme="dark"] { --lift-btn: 0 1px 3px rgba(0, 0, 0, 0.7), 0 6px 18px -3px rgba(0, 0, 0, 0.9); --lift-btn-sm: 0 1px 3px rgba(0, 0, 0, 0.6), 0 3px 8px -2px rgba(0, 0, 0, 0.7); }
+html body :is(.atlas-toolbar, .panel-tab, .atlas-map .maplibregl-ctrl-group) { box-shadow: var(--lift-btn) !important; }
+html body .atlas-toolbar .tool { box-shadow: none !important; }
+/* the Atlas dropdowns lift like its buttons (an open list stays with its own panel shadow) */
+html body .atlas :is(select, .metric-pick, .cmp-metric):not([hidden]) { border-color: transparent !important; box-shadow: var(--lift-btn-sm) !important; }
+html body .atlas-toolbar .tool + .tool { border-top: 1px solid rgba(22, 24, 28, 0.12) !important; }
+/* a shadow barely reads on the dark ground: lift the buttons with a lighter fill too, and flip MapLibre's black icons */
+html[data-theme="dark"] body :is(.atlas-toolbar .tool:not(:hover, [aria-pressed="true"]), .panel-tab:not(:hover), .atlas-map .maplibregl-ctrl-group) { background-color: #2B353F; }
+html[data-theme="dark"] body .atlas-toolbar .tool + .tool { border-top-color: rgba(240, 242, 243, 0.14) !important; }
+html[data-theme="dark"] body .atlas-map .maplibregl-ctrl-icon { filter: invert(1); }
 /* the "Try the map" note on the home map */
 html body .try-map { border-color: transparent !important; box-shadow: var(--lift) !important; }
 html body .try-count { border-color: transparent !important; background-color: rgba(22, 24, 28, 0.07); }

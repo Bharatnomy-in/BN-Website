@@ -41,11 +41,11 @@
   --t-m: clamp(1.35rem, 1.15rem + 0.6vw, 1.9rem);
   --t-body: 1.0625rem;
   --t-small: 0.9375rem;
-  --t-label: 0.72rem;
+  --t-label: 0.84rem;
   --measure: 62ch;
 
   --track-display: -0.012em;
-  --track-label: 0.08em;
+  --track-label: 0;
 
   /* rhythm: 4px base; the paper grid is 8px minor / 40px major */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px;
@@ -87,7 +87,7 @@ body.dashboard-page {
 :where(.dk) :where(.display, h1, h2) { font-family: var(--f-display); font-weight: 700; letter-spacing: var(--track-display); line-height: 1.02; text-wrap: balance; }
 :where(.dk) h3 { font-family: var(--f-display); font-weight: 500; font-size: 1.3rem; line-height: 1.15; }
 :where(.dk) { font-synthesis-weight: none; }
-.dk .label { font-family: var(--f-mono); font-size: var(--t-label); font-weight: 500; letter-spacing: var(--track-label); text-transform: uppercase; line-height: 1.4; }
+.dk .label { font-family: var(--f-text); font-size: var(--t-label); font-weight: 500; letter-spacing: 0; line-height: 1.4; }
 .dk .soft { color: var(--ink-soft); }
 .dk .num { font-variant-numeric: tabular-nums; }
 
@@ -118,7 +118,7 @@ body.dashboard-page {
 .dk-head h1 { font-size: var(--t-l); }
 /* Maharashtra on the dashboard cards: every dashboard is for one state */
 .dk-pin { display: inline-grid; place-items: center; min-width: 2.1em; height: 1.5em; padding: 0 0.3em; margin-right: 0.4em; font-family: var(--f-mono); font-size: 0.42em; font-weight: 500; letter-spacing: 0.04em; color: var(--paper); background: var(--ink); }
-.dk-card-state { display: flex; align-items: center; font-family: var(--f-display); font-weight: 900; font-size: 1.15rem; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; }
+.dk-card-state { display: flex; align-items: center; font-family: var(--f-text); font-weight: 700; font-size: 1.05rem; line-height: 1; letter-spacing: 0; }
 .dk-card-state .dk-pin { font-size: 0.6rem; vertical-align: 0; height: 1.7em; }
 .dk-card-state { color: var(--ink); }
 .dk-card-state .dk-pin { background: var(--lens); color: var(--lens-ink, var(--paper)); }
@@ -136,7 +136,7 @@ body.dashboard-page {
   appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
   background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
 .dk-seg { display: inline-flex; border: var(--hair); background: var(--paper); }
-.dk-seg button { border: 0; border-right: var(--hair); background: none; padding: 8px 12px; cursor: pointer; font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; }
+.dk-seg button { border: 0; border-right: var(--hair); background: none; padding: 8px 12px; cursor: pointer; font-family: var(--f-text); font-size: var(--t-label); letter-spacing: 0; }
 .dk-seg button:last-child { border-right: 0; }
 .dk-seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .dk-range { display: flex; gap: var(--s-3); align-items: center; }
@@ -182,7 +182,9 @@ body.dashboard-page {
 /* map */
 .dk-map path.d { stroke: var(--ink); stroke-width: .75; cursor: pointer; transition: opacity 120ms linear; }
 .dk-map path.d:hover { stroke-width: 1.6; }
-.dk-map path.d.is-sel { stroke: var(--accent); stroke-width: 2.4; }
+/* the picked (or keyboard-focused) district: a slightly heavier ink line, no blue, no focus box */
+.dk-map path.d.is-sel, .dk-map path.d:focus-visible { stroke-width: 1.6; }
+.dk-map path.d:focus { outline: none; }
 .dk-map path.d.is-nodata { fill: url(#dk-nodata); }
 .dk-maplegend { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-top: var(--s-3); }
 .dk-maplegend div { display: grid; gap: 4px; }
@@ -203,7 +205,7 @@ body.dashboard-page {
 /* tables */
 .dk-table-wrap { overflow: auto; max-height: 460px; border-top: var(--hair-soft); }
 .dk-table { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
-.dk-table th { position: sticky; top: 0; background: var(--paper-raised); text-align: left; font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; font-weight: 500; padding: 8px; border-bottom: var(--hair); white-space: nowrap; }
+.dk-table th { position: sticky; top: 0; background: var(--paper-raised); text-align: left; font-family: var(--f-text); font-size: var(--t-label); letter-spacing: 0; font-weight: 500; padding: 8px; border-bottom: var(--hair); white-space: nowrap; }
 .dk-table td { padding: 6px 8px; border-bottom: var(--hair-soft); }
 .dk-table td.r, .dk-table th.r { text-align: right; font-variant-numeric: tabular-nums; }
 .dk-table tr.is-sel td { background: var(--accent-wash); }
@@ -233,7 +235,7 @@ body.dashboard-page {
 .dk-card .fig b { font-family: var(--f-display); font-weight: 800; font-size: 2rem; line-height: 1; }
 .dk-card .fig small { font-family: var(--f-mono); font-size: 11px; color: var(--ink-soft); }
 .dk-card .fig .label { grid-column: 1 / -1; margin-top: 2px; }
-.dk-card .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s-3); padding: var(--s-2) var(--s-4); border-top: var(--hair-soft); font-size: 10px; }
+.dk-card .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s-3); padding: var(--s-2) var(--s-4); border-top: var(--hair-soft); font-size: 12px; }
 .dk-index-head h1 { font-size: var(--t-xl); line-height: .9; font-weight: 900; letter-spacing: -.02em; margin-top: var(--s-3); }
 .dk-folio { display: flex; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-3); border-bottom: var(--hair-soft); margin-top: var(--s-6); }
 .dk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-5); padding-block: var(--s-5); }
@@ -287,7 +289,7 @@ html[data-theme="dark"] .dk-rank .bar.neg { background: #5D6672; }
 html[data-theme="dark"] .dk-heat .cell { filter: brightness(0.88); }
 html[data-theme="dark"] .dk-heat .row.head .cell, html[data-theme="dark"] .dk-heat .hd { filter: none; color: var(--ink-soft); }
 html[data-theme="dark"] .dk-map path.d { stroke: rgba(17, 20, 24, 0.8); }
-html[data-theme="dark"] .dk-map path.d.is-sel { stroke: var(--accent); }
+html[data-theme="dark"] .dk-map path.d:is(.is-sel, :focus-visible) { stroke: var(--ink); }
 html[data-theme="dark"] .dk-legend i, html[data-theme="dark"] .dk-maplegend b, html[data-theme="dark"] .dk-stackrows .stack { border-color: rgba(240, 242, 243, 0.3); }
 html[data-theme="dark"] .dk-card--more { border-color: var(--ink-faint); }
 html[data-theme="dark"] .dk-chart .zero { stroke: var(--ink-soft); }

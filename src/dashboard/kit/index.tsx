@@ -262,7 +262,7 @@ export function DistrictMap({ values, scale, selected, onSelect, label, format, 
               onMouseLeave={tip.hide} />
           );
         })}
-        {paths.filter((p) => p.lgd === selected).map((p) => <path key="sel" d={p.d} fill="none" stroke="var(--accent)" strokeWidth={2.4} pointerEvents="none" />)}
+        {paths.filter((p) => p.lgd === selected).map((p) => <path key="sel" d={p.d} fill="none" stroke="var(--ink)" strokeWidth={1.6} pointerEvents="none" />)}
       </svg>
       {tip.node}
       <div className="dk-maplegend" aria-label="Map legend">
