@@ -1,5 +1,5 @@
 ---
-// "How the datasets connect": a node-link graph of every dataset, drawn from the catalog.
+// "How the datasets connect": a node-link diagram of every dataset, drawn from the catalog.
 interface Props { catalog: { slug: string; title: string; code: string; theme: string; period?: string; source: string }[] }
 const { catalog } = Astro.props;
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
