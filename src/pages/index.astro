@@ -1048,9 +1048,9 @@ const tryMap = (L: any) => {
   return `<aside class="try-map" data-try-map aria-label="Three things to try on the map">`
     + `<p class="label try-head"><span>Try the map</span><span class="try-count" data-try-count>0 / 3</span></p>`
     + `<ol class="try-steps">`
-    + step('scroll', 'Scroll to play the years', `${escapeHtml(f0.tick)} → ${escapeHtml(fN.tick)}, one frame per step`, `<span class="try-bar" aria-hidden="true"><i data-try-bar></i></span><span class="try-mouse" aria-hidden="true"><i></i></span>`)
-    + step('district', '<span data-try-hover>Hover</span> a district', '<span data-try-hover-sub>Read its own tally, then and now</span>')
-    + step('layer', 'Switch the layer', 'Rainfall and air quality are one click away')
+    + step('scroll', 'Scroll down to play the years', `${escapeHtml(f0.tick)} → ${escapeHtml(fN.tick)}, one frame per step`, `<span class="try-bar" aria-hidden="true"><i data-try-bar></i></span><span class="try-mouse" aria-hidden="true"><i></i></span>`)
+    + step('district', '<span data-try-hover>Hover over</span> a district', '<span data-try-hover-sub>Read its own tally, then and now</span>')
+    + step('layer', 'Try switching to another layer', 'Rainfall and air quality are one click away')
     + `</ol>`
     + `<p class="try-done" data-try-done hidden><span class="label">All three done.</span> <a href="${u('/atlas')}">Every measure, every year, in the Atlas →</a></p>`
     + `</aside>`;
@@ -1215,7 +1215,6 @@ const censusSlots: Record<string, string> = {
       </h1>
       <div class="title-sub">
         <p class="t-lead">Bharatnomy is an independent research firm studying India's economy layer by layer and piecing together the larger story.</p>
-        <p class="soft">We combine economics, finance, law, and policy into a single research method. Every claim we publish will carry a citation, and every dataset will be open.</p>
         <p class="title-actions">
           <Fragment set:html={button("Explore the dashboards", {href:u("/dashboard"), primary:true})} />
         </p>
@@ -1355,7 +1354,7 @@ const censusSlots: Record<string, string> = {
         <Fragment set:html={lensTab({class:"rail-item",n:4,lens:"eqt",name:"Equity markets",line:"What is actually moving Indian capital markets, and why, separated from market narrative.",focus:['Capital markets','Market drivers','Investor behaviour']})} />
         <Fragment set:html={lensTab({class:"rail-item",n:5,lens:"com",name:"Commodity markets",line:"The real-economy forces behind commodity prices, not the headline number alone.",focus:['Price formation','Supply dynamics','The real economy']})} />
         <div class="rail-item rail-head">
-          <p class="t-lead">The same district looks different through each lens. We read all five, and the links between them.</p>
+          <p class="t-lead">The same district looks different through each lens. We look at all five and the links between them.</p>
         </div>
       </div>
     </div>
@@ -3631,7 +3630,6 @@ html:root .ch-title {
   font-size: 17px;
 }
 .ch-title .title-sub .t-lead { font-size: clamp(19.2px, 16.8px + 0.5vw, 23.2px); }
-.ch-title .title-sub .soft { font-size: 17px; }
 .ch-title .title-actions .btn { font-size: 16px; min-height: 44px; padding: 10px 18px; }
 .ch-title .ticker { margin-top: var(--s-6); }   /* sits a little lower under the hero */
 .js .title-h1 .ln { animation: ln-rise 760ms var(--ease-out) both; }
