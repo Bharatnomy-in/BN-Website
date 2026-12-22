@@ -942,9 +942,9 @@ const lensTab = (o: any) => { const first = o.name.split(' ')[0].replace(/&$/, '
 const folio = (o: any) => `<p class="folio label${o.sticky ? ' folio--sticky' : ''}${o.class ? ' ' + o.class : ''}"><span>${escapeHtml(o.code)}</span>${o.chapter ? `<span class="folio-sep" aria-hidden="true">·</span><span>CH. ${escapeHtml(o.chapter)}</span>` : ''}<span class="folio-sep" aria-hidden="true">·</span><span>${escapeHtml(o.title)}</span></p>`;
 const legend = (o: any) => { const gaps = [12,8,5.5,3.6,2.5]; return `<figure class="legend${o.class ? ' ' + o.class : ''}" style="--tilt:${tilt(o.seed ?? o.title, 0)}deg"><figcaption class="label legend-title">${escapeHtml(o.title)}</figcaption>${o.hachure ? `<div class="legend-hatch"><svg viewBox="0 0 150 22" width="150" height="22" aria-hidden="true">${gaps.map((g,i)=>`<svg x="${i*30}" y="0" width="28" height="22" viewBox="0 0 28 22">${Array.from({length:Math.ceil(50/g)+1},(_,k)=>`<line x1="${k*g-20}" y1="22" x2="${k*g}" y2="0" stroke="currentColor" stroke-width="0.7"/>`).join('')}<rect x="0.5" y="0.5" width="27" height="21" fill="none" stroke="currentColor" stroke-width="0.75"/></svg>`).join('')}</svg><p class="label"><span>SPARSE = FEW HOT DAYS</span><span>DENSE = MANY</span></p>${o.range ? `<p class="mono legend-range">${escapeHtml(o.range)}</p>` : ''}</div>` : `<ul class="legend-list">${(o.entries ?? []).map((e:any)=>`<li><span class="legend-swatch" style="background:${escapeHtml(e.color)}"></span><span class="mono">${escapeHtml(e.label)}</span></li>`).join('')}${o.nodata ? `<li><span class="legend-swatch legend-swatch--nodata"></span><span class="mono">${escapeHtml(o.nodataLabel || 'no data')}</span></li>` : ''}</ul>`}</figure>`; };
 const trendFigure = (o: any) => `<figure class="trendfig${o.class ? ' ' + o.class : ''}">${o.caption ? `<p class="label trendfig-cap">${escapeHtml(o.caption)}</p>` : ''}<div class="trendfig-plot">${renderTrend(o)}</div><figcaption class="source label">SOURCE: ${escapeHtml(o.source)}${o.href ? ` · <a href="${escapeHtml(o.href)}">OPEN IN ATLAS</a>` : ''}</figcaption></figure>`;
-const specimenTag = (o: any) => { const d=o.dataset, key=o.seed ?? d?.code ?? o.planned ?? 'tag'; const dg=tilt(key,1), drop=Math.round(rng(key+'drop')()*20), H=o.headingTag??'h3'; const basePath=d?u(`/data/${d.slug}/${d.folder}`):''; return `<article class="tag${d?'':' tag--planned'}${o.class?' '+o.class:''}" style="--tilt:${dg}deg; --drop:${drop}px"><span class="tag-string" aria-hidden="true"></span><span class="tag-hole" aria-hidden="true"></span>${d?`<p class="label tag-code">${escapeHtml(d.code)}</p><${H} class="display tag-title"><a href="${u(`/datasets/${d.slug}`)}">${escapeHtml(d.title)}</a></${H}><p class="label tag-cover">${escapeHtml(o.state??'Maharashtra').toUpperCase()} · ${d.districts} DISTRICTS · ${d.first_year}–${d.last_year}</p><dl class="tag-facts label"><div><dt>Columns</dt><dd class="num">${d.columns}</dd></div><div><dt>Rows</dt><dd class="num">${d.rows.toLocaleString('en-IN')}</dd></div><div><dt>Formats</dt><dd>CSV · JSON</dd></div><div><dt>Size</dt><dd class="num">${d.csv_kb} KB CSV</dd></div></dl><p class="tag-dl"><a href="${basePath}.csv" download>CSV</a><a href="${basePath}.json" download>JSON</a><a href="${u(`/datasets/${d.slug}`)}">Dataset page</a></p>`:`<p class="label tag-code">COMING</p><${H} class="display tag-title">${escapeHtml(o.planned)}</${H}>${o.note?`<p class="tag-note">${escapeHtml(o.note)}</p>`:''}`}</article>`; };
+const specimenTag = (o: any) => { const d=o.dataset, key=o.seed ?? d?.code ?? o.planned ?? 'tag'; const dg=tilt(key,1), drop=Math.round(rng(key+'drop')()*20), H=o.headingTag??'h3'; const basePath=d?u(`/data/${d.slug}/${d.folder}`):''; return `<article class="tag${d?'':' tag--planned'}${o.class?' '+o.class:''}" style="--tilt:${dg}deg; --drop:${drop}px"><span class="tag-string" aria-hidden="true"></span><span class="tag-hole" aria-hidden="true"></span>${d?`<p class="label tag-code">${escapeHtml(String(d.theme ?? d.lens ?? '').toUpperCase())}</p><${H} class="display tag-title"><a href="${u(`/datasets/${d.slug}`)}">${escapeHtml(d.title)}</a></${H}><p class="label tag-cover">${escapeHtml(o.state??'Maharashtra').toUpperCase()} · ${d.districts} DISTRICTS · ${d.first_year}–${d.last_year}</p><dl class="tag-facts label"><div><dt>Columns</dt><dd class="num">${d.columns}</dd></div><div><dt>Rows</dt><dd class="num">${d.rows.toLocaleString('en-IN')}</dd></div><div><dt>Formats</dt><dd>CSV · JSON</dd></div><div><dt>Size</dt><dd class="num">${d.csv_kb} KB CSV</dd></div></dl><p class="tag-dl"><a href="${basePath}.csv" download>CSV</a><a href="${basePath}.json" download>JSON</a><a href="${u(`/datasets/${d.slug}`)}">Dataset page</a></p>`:`<p class="label tag-code">COMING</p><${H} class="display tag-title">${escapeHtml(o.planned)}</${H}>${o.note?`<p class="tag-note">${escapeHtml(o.note)}</p>`:''}`}</article>`; };
 // Dataset tag from the live catalog (Datasets page entries), with its dashboard when it has one.
-const catTag = (c: any) => { const dg = tilt(c.code, 1), drop = Math.round(rng(c.code + 'drop')() * 20); const cover = c.level === 'state' ? 'MAHARASHTRA · STATE TOTAL' : `MAHARASHTRA · ${c.districts} DISTRICTS`; return `<article class="tag" style="--tilt:${dg}deg; --drop:${drop}px"><span class="tag-string" aria-hidden="true"></span><span class="tag-hole" aria-hidden="true"></span><p class="label tag-code">${escapeHtml(c.code)} · ${escapeHtml(c.theme.toUpperCase())}</p><h3 class="display tag-title"><a href="${u(`/datasets/${c.slug}`)}">${escapeHtml(c.title)}</a></h3><p class="label tag-cover">${cover} · ${escapeHtml((c.period ?? '').replace(/ to /g, '–'))}</p><dl class="tag-facts label"><div><dt>Rows</dt><dd class="num">${c.rows.toLocaleString('en-IN')}</dd></div><div><dt>Columns</dt><dd class="num">${c.columns}</dd></div><div><dt>Formats</dt><dd>CSV · JSON</dd></div><div><dt>Zip</dt><dd class="num">${c.zip_kb} KB</dd></div></dl><p class="tag-dl"><a href="${u(`/data/${c.slug}/${c.folder}.zip`)}" download>Download</a><a href="${u(`/datasets/${c.slug}`)}">Dataset</a>${c.dashboard ? `<a href="${u(`/dashboard?d=${c.dashboard}`)}">Dashboard</a>` : ''}</p></article>`; };
+const catTag = (c: any) => { const dg = tilt(c.code, 1), drop = Math.round(rng(c.code + 'drop')() * 20); const cover = c.level === 'state' ? 'MAHARASHTRA · STATE TOTAL' : `MAHARASHTRA · ${c.districts} DISTRICTS`; return `<article class="tag" style="--tilt:${dg}deg; --drop:${drop}px"><span class="tag-string" aria-hidden="true"></span><span class="tag-hole" aria-hidden="true"></span><p class="label tag-code">${escapeHtml(c.theme.toUpperCase())}</p><h3 class="display tag-title"><a href="${u(`/datasets/${c.slug}`)}">${escapeHtml(c.title)}</a></h3><p class="label tag-cover">${cover} · ${escapeHtml((c.period ?? '').replace(/ to /g, '–'))}</p><dl class="tag-facts label"><div><dt>Rows</dt><dd class="num">${c.rows.toLocaleString('en-IN')}</dd></div><div><dt>Columns</dt><dd class="num">${c.columns}</dd></div><div><dt>Formats</dt><dd>CSV · JSON</dd></div><div><dt>Zip</dt><dd class="num">${c.zip_kb} KB</dd></div></dl><p class="tag-dl"><a href="${u(`/data/${c.slug}/${c.folder}.zip`)}" download>Download</a><a href="${u(`/datasets/${c.slug}`)}">Dataset</a>${c.dashboard ? `<a href="${u(`/dashboard?d=${c.dashboard}`)}">Dashboard</a>` : ''}</p></article>`; };
 const sketchMap = (o: any) => { const fc=districtsGeo(); const fitTo=o.extend?{type:'FeatureCollection',features:[...fc.features,{type:'Feature',properties:{},geometry:{type:'MultiPoint',coordinates:[[o.extend[0],o.extend[1]],[o.extend[2],o.extend[3]]]}}]}:stateGeo(); const frame=frameFor(fitTo,o.width??640,o.height??470,o.pad??14); const ds=sketchDistricts(fc,{frame,values:o.values,range:o.range,seedSalt:o.seedSalt??0}); const pts=(o.waypoints??[]).map((w:any,i:number)=>{let x:number,y:number;if(w.lgd){const d=ds.find((q:any)=>q.lgd===w.lgd)!;x=d.x;y=d.y;}else [x,y]=frame.project([w.lon,w.lat]);return {...w,x,y,n:String(i+1).padStart(2,'0'),ring:roughCircle(x,y,22,900+i)};}); const route=pts.length>1?'M'+pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L'):''; return `<svg class="sketch${o.colors?' sketch--color':''}${o.class?' '+o.class:''}" viewBox="0 0 ${o.width??640} ${o.height??470}" role="img" aria-label="${escapeHtml(o.title)}">${o.desc?`<desc>${escapeHtml(o.desc)}</desc>`:''}<g class="sketch-districts">${ds.map((d:any)=>`<g class="sk-d${d.lgd===o.selected?' is-selected':''}" data-lgd="${d.lgd}" data-name="${escapeHtml(d.name)}"><path class="sk-hit" d="${d.plain}"${o.colors?.[d.lgd]?` style="fill:${o.colors[d.lgd]}"`:''}/>${d.hatch.length?`<path class="sk-hatch" d="${d.hatch.join(' ')}"/>`:''}<path class="sk-line" d="${d.outline.join(' ')}"/><title>${escapeHtml(d.name)}${o.values?`: ${o.values[d.lgd]==null?'no data':fmt(o.values[d.lgd],0)}${o.unit?' '+o.unit:''}`:''}</title></g>`).join('')}</g>${route?`<path class="wp-route" d="${route}"/>`:''}${pts.map(p=>`<g class="wp" transform-origin="${p.x} ${p.y}"><circle cx="${p.x}" cy="${p.y}" r="11" class="wp-fill"/><path d="${p.ring}" class="wp-ring"/><text x="${p.x}" y="${p.y+3.5}" text-anchor="middle" class="wp-n">${p.n}</text><text x="${p.x+16}" y="${p.y+4}" class="wp-label">${escapeHtml(p.label)}</text></g>`).join('')}</svg>`; };
 const indiaSketch = (o:any={}) => { const width=o.width??620,height=o.height??700,cls=o.class??'',thaneId=o.thaneId??'sk-thane',mhId=o.mhId??'sk-mh';const india=indiaGeo(),frame=frameFor(india,width,height,8),states=sketchOutlines(india,frame,{roughness:.55}),mh=districtsGeo(),uniform=Object.fromEntries(mh.features.map((f:any)=>[String(f.properties.lgd),1])),ds=sketchDistricts(mh,{frame,values:uniform,range:[0,1],gap:[4.2,4.2],roughness:.5,hatchWeight:.5}),thane=ds.find((d:any)=>d.name==='Thane'),mhState=states.find((s:any)=>s.props.mapped),cx=ds.reduce((a:number,d:any)=>a+d.x,0)/ds.length,cy=ds.reduce((a:number,d:any)=>a+d.y,0)/ds.length,ring=roughCircle(cx,cy,22,4242);return `<svg class="india ${cls}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Map of India by state. Maharashtra is inked in with its 35 districts; other states are outlines, not yet mapped."><g class="india-states">${states.filter((s:any)=>!s.props.mapped).map((s:any)=>`<path d="${s.d}"><title>${escapeHtml(s.props.name)}: not yet mapped</title></path>`).join('')}</g><g class="india-mh" id="${mhId}"><g class="india-mh-fill">${ds.map((d:any)=>`<path d="${d.plain}"/>`).join('')}</g><g class="india-mh-hatch">${ds.map((d:any)=>`<path d="${d.hatch.join(' ')}"/>`).join('')}</g><g class="india-mh-lines">${ds.map((d:any)=>`<path class="draw" pathLength="1" d="${d.outline.join(' ')}"${d.name==='Thane'?` id="${thaneId}"`:''}><title>${escapeHtml(d.name)}</title></path>`).join('')}</g>${mhState?`<path class="india-mh-edge" d="${mhState.d}"/>`:''}</g><g class="india-wp" id="sk-mh-pt"><circle cx="${cx}" cy="${cy}" r="11" class="wp-fill"/><path d="${ring}" class="wp-ring"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" class="wp-n">01</text></g>${thane?`<circle cx="${thane.x}" cy="${thane.y}" r="1" fill="none" id="${thaneId}-pt"/>`:''}</svg>`; };
 // ===== Ch. III map layers: temperature, rainfall, air quality =====
@@ -1034,7 +1034,6 @@ const layerFacts = (L: any[]) => {
 };
 
 // The hint: a hand-drawn arrow at the layer buttons, shown on the first scroll steps of the act
-const mapHint = () => `<div class="map-hint" data-map-hint aria-hidden="true"><span class="map-hint-text">Switch layers to compare rainfall and air quality</span><svg class="map-hint-arrow" viewBox="0 0 96 70" width="96" height="70"><path class="map-hint-shaft" pathLength="1" d="M6,62 C18,60 34,54 46,42 C58,30 66,20 78,9"/><path class="map-hint-head" pathLength="1" d="M64,8.5 C69,8 74,7.6 79.5,7.2 C78.6,12 78,16.6 77.4,21.5"/></svg></div>`;
 
 // "Try the map": a sticky note with three things to do, each ticked off as the visitor does it
 const tryMap = (L: any) => {
@@ -1051,6 +1050,7 @@ const tryMap = (L: any) => {
     + `<p class="try-done" data-try-done hidden><span class="label">All three done.</span> <a href="${u('/atlas')}">Every measure, every year, in the Atlas →</a></p>`
     + `</aside>`;
 };
+
 const census = (slots: Record<string, string>, o: any = {}) => {
   const width = o.width ?? 640, height = o.height ?? 470, fc = districtsGeo(), frame = frameFor(stateGeo(), width, height, 10), layers = homeLayers();
   const PAPER = '#FBFBF8';
@@ -1081,11 +1081,11 @@ const census = (slots: Record<string, string>, o: any = {}) => {
     const grid = y.ticks(3).map((t: number) => `<g><line class="trend-grid" x1="${pad.l}" x2="${SW - pad.r}" y1="${y(t)}" y2="${y(t)}"/><text class="trend-tick" x="${pad.l - 8}" y="${y(t) + 3}" text-anchor="end">${t > 0 && P.zero ? `+${t}` : t}</text></g>`).join('');
     const zero = P.zero ? `<line class="trend-axis" x1="${pad.l}" x2="${SW - pad.r}" y1="${y(0)}" y2="${y(0)}"/>` : '';
     const xt = P.ticks.map((t: number) => `<g><line class="trend-axis" x1="${x(t)}" x2="${x(t)}" y1="${SH - pad.b}" y2="${SH - pad.b + 5}"/><text class="trend-tick" x="${x(t)}" y="${SH - 6}" text-anchor="middle">${t}</text></g>`).join('');
-    return `<div class="strip-layer" data-layer-pen="${L.id}"${hid(li)}><svg viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(P.aria)}"><defs><clipPath id="pen-clip-${L.id}"><rect x="0" y="0" width="${SW}" height="${SH}" data-pen-clip/></clipPath></defs>${band}${grid}${zero}<line class="trend-axis" x1="${pad.l}" x2="${SW - pad.r}" y1="${SH - pad.b}" y2="${SH - pad.b}"/>${xt}<path class="strip-pen" d="${b.pen}" clip-path="url(#pen-clip-${L.id})"/><g class="strip-nib" data-pen-nib><circle r="4"/><line x1="0" y1="-5" x2="7" y2="-16"/></g></svg><figcaption class="label soft">${escapeHtml(P.caption)}</figcaption><p class="source label census-src">${slots[`src-${L.id}`] ?? ''}</p></div>`;
+    return `<div class="strip-layer" data-layer-pen="${L.id}"${hid(li)}><svg viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(P.aria)}"><defs><clipPath id="pen-clip-${L.id}"><rect x="0" y="0" width="${SW}" height="${SH}" data-pen-clip/></clipPath></defs>${band}${grid}${zero}<line class="trend-axis" x1="${pad.l}" x2="${SW - pad.r}" y1="${SH - pad.b}" y2="${SH - pad.b}"/>${xt}<path class="strip-pen" d="${b.pen}" clip-path="url(#pen-clip-${L.id})"/><g class="strip-nib" data-pen-nib><circle r="4"/><line x1="0" y1="-5" x2="7" y2="-16"/></g></svg></div>`;
   };
   return `<div class="census" data-census data-layers='${JSON.stringify(built.map((b: any) => b.client)).replace(/'/g, '&#39;')}'>`
     + `<div class="census-map">`
-    + `<div class="census-controls"><div class="layer-wrap"><p class="layer-ask label">Switch the map</p><div class="layer-switch" role="group" aria-label="Map layer">${layers.map((L: any, i: number) => `<button type="button" class="layer-btn" data-layer-btn="${L.id}" aria-pressed="${i === 0}"><span class="lt-sw" aria-hidden="true">${L.scale.legend.map((e: any) => `<i style="background:${e.color}"></i>`).join('')}</span><span class="lt-name">${escapeHtml(L.button)}</span><span class="lt-sub">${escapeHtml(({ temperature: 'Unusually hot days', rainfall: 'Monsoon against normal', aqi: 'Days with AQI above 100' } as any)[L.id] ?? '')}</span></button>`).join('')}</div></div><p class="census-decade display" aria-live="off" data-decade></p></div>`
+    + `<div class="census-controls"><div class="layer-wrap"><div class="layer-switch" role="group" aria-label="Map layer">${layers.map((L: any, i: number) => `<button type="button" class="layer-btn" data-layer-btn="${L.id}" aria-pressed="${i === 0}"><span class="lt-sw" aria-hidden="true">${L.scale.legend.map((e: any) => `<i style="background:${e.color}"></i>`).join('')}</span><span class="lt-name">${escapeHtml(L.button)}</span></button>`).join('')}</div></div><p class="census-decade display" aria-live="off" data-decade></p></div>`
     + `<svg class="sketch census-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${escapeHtml(first.L.mapAria)}" data-map-svg><defs><pattern id="census-nodata" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#4C535C" stroke-width="0.8" opacity="0.55"/></pattern></defs>`
     + `<g class="census-fill">${outline.map((d: any) => `<path data-lgd="${d.lgd}" d="${d.plain}"/>`).join('')}</g>`
     + `<g class="census-nodata">${outline.map((d: any) => `<path data-lgd="${d.lgd}" d="${d.plain}" fill="url(#census-nodata)"/>`).join('')}</g>`
@@ -1096,7 +1096,7 @@ const census = (slots: Record<string, string>, o: any = {}) => {
     + built.map((b: any, li: number) => `<ol class="census-ticks label" aria-hidden="true" data-layer-ticks="${b.L.id}"${hid(li)}>${b.L.frames.map((f: any) => `<li>${escapeHtml(b.L.id === 'aqi' ? `’${f.tick.slice(2)}` : f.tick)}</li>`).join('')}</ol>`).join('') + `</div>`
     + `<div class="census-legends">${built.map((b: any, li: number) => `<div data-layer-legend="${b.L.id}"${hid(li)}>${legend({ class: 'census-legend', title: b.L.legendTitle, entries: b.L.scale.legend, nodata: !!b.L.nodataLabel, nodataLabel: b.L.nodataLabel, seed: `census-${b.L.id}` })}</div>`).join('')}</div>`
     + `</div>`
-    + `<div class="census-lines">${tryMap(first.L)}${layers.map((L: any, li: number) => `<div data-layer-lines="${L.id}"${hid(li)}>${slots[L.id] ?? ''}</div>`).join('')}${slots.common ?? ''}</div>`
+    + `<div class="census-lines">${tryMap(first.L)}${layers.map((L: any, li: number) => `<div data-layer-lines="${L.id}"${hid(li)}></div>`).join('')}</div>`
     + `<figure class="census-strip">${built.map(strip).join('')}</figure>`
     + `</div>`;
 };
@@ -1137,8 +1137,7 @@ const censusSlots: Record<string, string> = {
   `<p class="census-line" data-sc-cue="${at(kLast)} 1 0.03 0.005">By the ${escapeHtml(s.decade_last)}, it had <strong><span class="cnt" data-sc-count="0 ${s.p90_days_last}" data-sc-count-at="${at(kLast)} ${at(kLast)+0.06}">${s.p90_days_last}</span><span class="cnt-static">${s.p90_days_last}</span></strong>.</p>`,
   darkestIsChange
     ? `<p class="census-line" data-sc-cue="${at(n-1)} 1 0.03 0.005">The darkest district on this map, ${escapeHtml(s.hottest_change_district)}, gained <strong><span class="cnt" data-sc-count="0 ${s.hottest_change_days}" data-sc-count-at="${at(n-1)} ${at(n-1)+0.06}">${s.hottest_change_days}</span><span class="cnt-static">${s.hottest_change_days}</span></strong> such days a year.</p>`
-    : `<p class="census-line" data-sc-cue="${at(n-1)} 1 0.03 0.005">The biggest gain was in ${escapeHtml(s.hottest_change_district)}: <strong>${s.hottest_change_days}</strong> more such days a year.</p>`,
-  `<aside class="mnote census-aside"><span class="label mnote-label">Why this measure</span>Why this measure and not "heat wave days"? A 1-degree grid cell is about 110 km wide, so it smooths out the hottest afternoons. Counting days above each district's own 90th percentile does not depend on absolute thresholds, so it is the fairer way to compare change over time.</aside>`].join(''),
+    : `<p class="census-line" data-sc-cue="${at(n-1)} 1 0.03 0.005">The biggest gain was in ${escapeHtml(s.hottest_change_district)}: <strong>${s.hottest_change_days}</strong> more such days a year.</p>`].join(''),
   rainfall: [
     `<p class="census-line" data-sc-cue="${atR(0)} 1 0.03 0.005">In the ${escapeHtml(F.rain.firstLabel)}, the average district's June to September rain ran <strong>${sgn(F.rain.firstAvg)}%</strong> against its own 1971 to 2020 normal.</p>`,
     `<p class="census-line" data-sc-cue="${atR(kRLast)} 1 0.03 0.005">In the ${escapeHtml(F.rain.lastLabel)}, <strong>${sgn(F.rain.lastAvg)}%</strong>.</p>`,
@@ -1178,18 +1177,29 @@ const censusSlots: Record<string, string> = {
 
   <!-- ============================================================ TITLE PAGE -->
   <section class="ch ch-title" data-chapter="TITLE PAGE" aria-labelledby="h-title">
-    <svg class="title-mark" viewBox="124 202 445 312" aria-hidden="true" focusable="false">
+    <svg class="title-mark" viewBox="124 202 445 312" aria-hidden="true" focusable="false" data-title-mark>
       <defs>
         <linearGradient id="tm-g" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="var(--tm-a)" />
           <stop offset="1" stop-color="var(--tm-b)" />
         </linearGradient>
+        <linearGradient id="tm-g2" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="var(--tm-c)" />
+          <stop offset="1" stop-color="var(--tm-a)" />
+        </linearGradient>
+        <!-- a soft band of light that sweeps across the whole mark now and then -->
+        <linearGradient id="tm-sheen" gradientUnits="userSpaceOnUse" x1="124" y1="202" x2="569" y2="514" gradientTransform="translate(-520 -360)">
+          <stop offset="0.38" stop-color="#fff" stop-opacity="0" />
+          <stop offset="0.5" stop-color="#fff" stop-opacity="0.7" />
+          <stop offset="0.62" stop-color="#fff" stop-opacity="0" />
+          <animateTransform data-tm-sheen attributeName="gradientTransform" type="translate" values="-520 -360; 520 360" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.2 1" />
+        </linearGradient>
       </defs>
-      <g fill="url(#tm-g)">
-        <path class="tm-stroke" d="M259.5 207 346.5 207 390 282.3 346.5 357.7 303 282.3 216 433 172.5 508.4 129 433Z" />
-        <path class="tm-foot" d="M216 433 303 433 346.5 357.7 390 433 346.5 508.4 259.5 508.4Z" />
-        <path class="tm-stroke" d="M433.5 207 520.5 207 564 282.3 520.5 357.7 477 282.3 390 433 346.5 357.7Z" />
-        <path class="tm-foot" d="M390 433 477 433 520.5 357.7 564 433 520.5 508.4 433.5 508.4Z" />
+      <g class="tm-pieces">
+        <g class="tm-piece tm-piece--stroke" style="--i:0; --fx:-34px; --fy:-46px; --fr:-4deg; --d:4.5; --fdur:9s"><g class="tm-float"><path class="tm-fill" d="M259.5 207 346.5 207 390 282.3 346.5 357.7 303 282.3 216 433 172.5 508.4 129 433Z" fill="url(#tm-g)" /><path class="tm-shine" d="M259.5 207 346.5 207 390 282.3 346.5 357.7 303 282.3 216 433 172.5 508.4 129 433Z" fill="url(#tm-sheen)" /></g></g>
+        <g class="tm-piece tm-piece--foot" style="--i:1; --fx:-26px; --fy:40px; --fr:3deg; --d:3.5; --fdur:11s"><g class="tm-float"><path class="tm-fill" d="M216 433 303 433 346.5 357.7 390 433 346.5 508.4 259.5 508.4Z" fill="url(#tm-g2)" /><path class="tm-shine" d="M216 433 303 433 346.5 357.7 390 433 346.5 508.4 259.5 508.4Z" fill="url(#tm-sheen)" /></g></g>
+        <g class="tm-piece tm-piece--stroke" style="--i:2; --fx:40px; --fy:-46px; --fr:4deg; --d:5; --fdur:10s"><g class="tm-float"><path class="tm-fill" d="M433.5 207 520.5 207 564 282.3 520.5 357.7 477 282.3 390 433 346.5 357.7Z" fill="url(#tm-g)" /><path class="tm-shine" d="M433.5 207 520.5 207 564 282.3 520.5 357.7 477 282.3 390 433 346.5 357.7Z" fill="url(#tm-sheen)" /></g></g>
+        <g class="tm-piece tm-piece--foot" style="--i:3; --fx:30px; --fy:40px; --fr:-3deg; --d:4; --fdur:12s"><g class="tm-float"><path class="tm-fill" d="M390 433 477 433 520.5 357.7 564 433 520.5 508.4 433.5 508.4Z" fill="url(#tm-g2)" /><path class="tm-shine" d="M390 433 477 433 520.5 357.7 564 433 520.5 508.4 433.5 508.4Z" fill="url(#tm-sheen)" /></g></g>
       </g>
     </svg>
     <div class="sheet title-sheet">
@@ -1208,6 +1218,39 @@ const censusSlots: Record<string, string> = {
     </div>
     <Fragment set:html={ticker((s.home_ticker ?? s.ticker).map((t) => t.text), {label:"Readings from our datasets", speed:30})} />
   </section>
+
+  <script is:inline>
+  // Hero logo: pointer depth, scroll drift, and a sweep of light once it has landed and every 9s
+  (() => {
+    const mark = document.querySelector('[data-title-mark]');
+    if (!mark || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement, hero = mark.closest('.ch-title');
+    const sheen = mark.querySelector('[data-tm-sheen]');
+    const sweep = () => { if (!document.hidden && !root.classList.contains('is-booting') && scrollY < hero.offsetHeight) sheen?.beginElement?.(); };
+    const kick = () => { setTimeout(sweep, 1700); setInterval(sweep, 9000); };
+    if (root.classList.contains('is-booting')) {
+      const mo = new MutationObserver(() => { if (!root.classList.contains('is-booting')) { mo.disconnect(); kick(); } });
+      mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    } else kick();
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+      const tick = () => {
+        x += (tx - x) * 0.07; y += (ty - y) * 0.07;
+        mark.style.setProperty('--px', x.toFixed(3)); mark.style.setProperty('--py', y.toFixed(3));
+        raf = Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002 ? requestAnimationFrame(tick) : 0;
+      };
+      hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        tx = ((e.clientX - r.left) / r.width - 0.5) * 2; ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        if (!raf) raf = requestAnimationFrame(tick);
+      });
+      hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
+    }
+    let sr = 0;
+    const onScroll = () => { if (sr) return; sr = requestAnimationFrame(() => { sr = 0; mark.style.setProperty('--sy', Math.min(1, Math.max(0, scrollY / (hero.offsetHeight || 1))).toFixed(3)); }); };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  })();
+  </script>
 
   <!-- ============================================ CH. I · THE MAP (pinned) -->
   <section class="ch ch-three" data-sc-act="pin" data-sc-span="6" data-chapter={`CH. I · ${span} SUMMERS`} aria-labelledby="h-three">
@@ -1231,19 +1274,12 @@ const censusSlots: Record<string, string> = {
         <h2 id="h-india" class="display t-xl">We start with one state.</h2>
         <p class="t-lead measure">Before we say anything about India, we map one state properly. Maharashtra first, district by district, from the government's own daily records. Then the next state, with the same method.</p>
         <p class="soft measure">Numbers rarely mean much in isolation. We are building one profile per Indian state, covering climate resilience, energy, macroeconomic health and market activity, designed to be explored rather than only read. Profiles roll out as they clear our data-verification standard, rather than all at once.</p>
-        <div class="one-notes">
-          <Fragment set:html={margin(`${s.district_count} districts, drawn on their 2011 boundaries.`, {to:"sk-mh", label:"Maharashtra"})} />
-          <Fragment set:html={margin(`Daily temperature since ${s.temp_first_year}, daily rainfall since ${s.rain_first_year}, from IMD's gridded records.`, {to:"sk-mh-pt"})} />
-          <Fragment set:html={margin("Thane includes today's Palghar. The data uses 2011 boundaries, so we do too.", {to:"sk-thane-pt"})} />
-        </div>
       </div>
       <figure class="one-map" data-sc-reveal="up" data-sc-reveal-at="0.04 0.3">
         <Fragment set:html={indiaSketch()} />
         <div class="one-keys">
-          <Fragment set:html={sticker(`STATE 01 · ${s.states_mapped[0].toUpperCase()} · ${s.district_count} DISTRICTS`, {tone:"clm", seed:"state-01"})} />
           <p class="label soft">Inked = mapped · Outline = not yet mapped</p>
         </div>
-        <figcaption class="source label">STATE OUTLINES: CENSUS 2011 DISTRICT MAP (DATAMEET), AS OF 2011</figcaption>
       </figure>
     </div>
   </section>
@@ -1309,7 +1345,6 @@ const censusSlots: Record<string, string> = {
         <svg class="five-string" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0,5 C250,15 750,15 1000,5" /></svg>
         {['temperature', 'rainfall', 'air-quality', 'power-stations', 'electricity-supply'].map((slug) => s.catalog.find((c) => c.slug === slug)).filter(Boolean).map((c) => <Fragment set:html={catTag(c)} />)}
       </div>
-      <aside class="mnote five-note"><span class="label mnote-label">Data standard</span>Open formats, CSV and JSON, with source and collection-date metadata attached to every file. Government data is used with source attribution.</aside>
       <p class="five-more"><Fragment set:html={button(`All ${s.catalog.length} datasets`, {href:u("/datasets"), primary:true})} /> <Fragment set:html={button("Dashboards", {href:u("/dashboard"), primary:true})} /></p>
     </div>
   </section>
@@ -1320,10 +1355,6 @@ const censusSlots: Record<string, string> = {
       <h2 id="h-colophon" class="visually-hidden">Colophon</h2>
       <p class="display t-l colophon-line">Bharatnomy is young, independent and building in the open. Write to us at <a href="mailto:namaste@bharatnomy.com">namaste@bharatnomy.com</a>.</p>
       <p class="colophon-sub">We are building our first body of work in public, and we will email when research, datasets or dashboards go live, only when there is something real to share. Until then, browse the datasets.</p>
-      <div class="colophon-small mono soft">
-        <p>Srikar, Partner &amp; CEO · Kartik, Partner · Sanchit, Partner</p>
-        <p>Set in Arial, with Geist Mono for labels. Maps drawn from Census 2011 district boundaries (DataMeet). Data: India Meteorological Department.</p>
-      </div>
     </div>
   </section>
 
@@ -3529,20 +3560,37 @@ html body .title-actions .btn--primary:hover { background: var(--ink); border-co
   overflow: visible;
   --tm-a: #3D6BE0; --tm-b: #1F45B8;
 }
-/* The long diagonals and the feet take two tones, so the M reads as a folded
-   ribbon rather than a flat stamp. */
-.title-mark .tm-stroke { opacity: 0.3; }
-.title-mark .tm-foot { opacity: 0.18; }
-html[data-theme="dark"] .title-mark { --tm-a: #8FAEF5; --tm-b: #5B82E6; }
-html[data-theme="dark"] .title-mark .tm-stroke { opacity: 0.24; }
-html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
-/* Entrance, slow and soft: the logo glides in from the right and fades up. */
-.js .title-mark { animation: mark-glide 3200ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both; }
-@keyframes mark-glide {
-  from { opacity: 0; transform: translate(19%, -50%); }
-  to   { opacity: 1; transform: translate(15%, -50%); }
+/* The long diagonals and the feet take two tones, so the M reads as a folded ribbon.
+   On arrival the four pieces fold in one after another, each from its own side; then they
+   drift very slowly, lean a little toward the pointer (the diagonals more than the feet, so
+   the mark has depth), a band of light crosses it now and then, and it slips up and fades
+   as the page scrolls. Everything stays still for reduced motion. */
+.title-mark { --tm-c: #7C9BEA;
+  translate: 0 calc(var(--sy, 0) * -70px);
+  opacity: calc(1 - var(--sy, 0) * 0.7); }
+.title-mark .tm-piece--stroke { opacity: 0.34; }
+.title-mark .tm-piece--foot { opacity: 0.22; }
+html[data-theme="dark"] .title-mark { --tm-a: #8FAEF5; --tm-b: #5B82E6; --tm-c: #B7C9F7; }
+html[data-theme="dark"] .title-mark .tm-piece--stroke { opacity: 0.26; }
+html[data-theme="dark"] .title-mark .tm-piece--foot { opacity: 0.15; }
+.title-mark .tm-shine { opacity: 0.85; }
+html[data-theme="dark"] .title-mark .tm-shine { opacity: 0.35; }
+.title-mark .tm-piece { translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--py, 0) * var(--d) * 1px); }
+.title-mark :is(.tm-float, .tm-fill, .tm-shine) { transform-box: fill-box; transform-origin: 50% 50%; }
+.js .title-mark :is(.tm-fill, .tm-shine) { animation: tm-in 1500ms cubic-bezier(0.16, 1, 0.3, 1) calc(200ms + var(--i) * 130ms) both; }
+.js .title-mark .tm-float { animation: tm-float var(--fdur) ease-in-out calc(1900ms + var(--i) * 400ms) infinite; }
+@keyframes tm-in {
+  from { opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(0.92); }
+  to   { opacity: 1; transform: none; }
 }
-@media (prefers-reduced-motion: reduce) { .js .title-mark { animation: none; } }
+@keyframes tm-float {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(0, -5px) rotate(0.6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .title-mark :is(.tm-fill, .tm-shine, .tm-float) { animation: none; }
+  .title-mark, .title-mark .tm-piece { translate: none; }
+}
 .ch-title .title-sheet, .ch-title .ticker { position: relative; z-index: 1; }
 .title-sheet { row-gap: var(--s-6); padding-bottom: var(--s-9); max-width: 1640px; padding-left: clamp(16px, 2vw, 40px); }
 .title-h1 {
@@ -3551,11 +3599,11 @@ html[data-theme="dark"] .title-mark .tm-foot { opacity: 0.13; }
   margin-left: -0.05em;
 }
 .title-h1 .ln { display: block; }
-/* Desktop hero: the opening fills the first screen, the headline keeps to the left two thirds
-   (three lines, clear of the logo) and the words sit low, just above the ticker. */
+/* Desktop hero: the opening fills the first screen (up to 860px tall), the headline keeps to the
+   left two thirds (three lines, clear of the logo) and the words sit centred between the bar and the ticker. */
 @media (min-width: 900px) {
-  .ch-title { min-height: min(calc(100svh - 50px), 1000px); display: flex; flex-direction: column; }
-  .ch-title .title-sheet { flex: 1; width: 100%; align-content: end; padding-bottom: var(--s-8); }
+  .ch-title { min-height: min(calc(100svh - 50px), 860px); display: flex; flex-direction: column; }
+  .ch-title .title-sheet { flex: 1; width: 100%; align-content: center; padding-block: var(--s-6); }
   .ch-title .ticker { margin-top: 0; }
   .ch-title .title-h1 { grid-column: 1 / 9; font-size: clamp(2.6rem, min(6.6vw, 12.5vh), 7.3rem); line-height: 0.92; max-width: 9.6em; }
 }

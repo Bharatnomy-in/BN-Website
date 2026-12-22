@@ -176,8 +176,7 @@ function Index({ catalog, open }: { catalog: Entry[]; open: (id: string) => void
           <p className="dk-try label"><span className="soft">Try</span>{TRY.map((w) => <button key={w} type="button" className="dk-try-word" onClick={() => setQ(w)}>{w}</button>)}</p>
         </div>
         <div className="dk-folio label">
-          <span aria-live="polite">{words.length ? `${shown.length} of ${DASHBOARDS.length} dashboards` : "All dashboards · Maharashtra & India"}</span>
-          <span className="soft">{groups.map((g) => `${g} ${DASHBOARDS.filter((d) => d.theme === g).length}`).join(" · ")}</span>
+          <span aria-live="polite">{words.length ? `${shown.length} of ${DASHBOARDS.length} dashboards` : ""}</span>
         </div>
         {words.length && !shown.length ? (
           <p className="dk-none">No dashboard matches “{q}”. <button type="button" onClick={() => setQ("")}>Show all</button> or look in the <a href={u("/datasets")}>datasets</a>.</p>
@@ -185,7 +184,7 @@ function Index({ catalog, open }: { catalog: Entry[]; open: (id: string) => void
         <div className="dk-cards">
           {shown.map((d) => <Card key={d.id} d={d} catalog={catalog} open={open} />)}
           {words.length ? null : <a className="dk-card dk-card--more" href={u("/datasets")}>
-            <span className="tab label"><span>BN-DATA</span><span>Datasets</span></span>
+            <span className="tab label"><span>Datasets</span></span>
             <span className="body">
               <h3>{catalog.length - linked.length} more datasets</h3>
               <span className="line">{catalog.filter((c) => !c.dashboard).map((c) => c.title.replace(/ by district$/i, "")).join(" · ")}</span>

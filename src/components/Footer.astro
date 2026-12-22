@@ -32,10 +32,10 @@ const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.s
         <div class="back-group">
           <p class="label soft">Read</p>
           <ul class="mono">
-            <li><a href={u('/research')}>Research</a></li>
             <li><a href={u('/datasets')}>Datasets</a></li>
+            <li><a href={u('/dashboard')}>Dashboards</a></li>
+            <li><a href={u('/research')}>Research</a></li>
             <li><a href={u('/atlas')}>Atlas</a></li>
-            <li><a href={u('/dashboard')}>Dashboard</a></li>
           </ul>
         </div>
         <div class="back-group">
@@ -50,11 +50,6 @@ const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.s
         <p><a href="mailto:namaste@bharatnomy.com">namaste@bharatnomy.com</a>. We only write when there is something real to share.</p>
         <p>Independent, evidence-based research for citizens and market actors.</p>
         <p class="mono soft">© 2026 Bharatnomy. We maintain no partisan political affiliation.</p>
-        {data && (
-          <p class="stamp label">
-            <a href={`${data.repo}/tree/${data.commit}`} class="stamp-link">DATA @ {data.short}</a> · BUILT {stampDate(data.built)}
-          </p>
-        )}
       </div>
     </div>
   </div>

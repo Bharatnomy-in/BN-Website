@@ -19,9 +19,9 @@ const u = (p: string) =>
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const navItems = [
-  { href: u('/research'), label: 'Research' },
   { href: u('/datasets'), label: 'Datasets' },
   { href: u('/dashboard'), label: 'Dashboards' },
+  { href: u('/research'), label: 'Research' },
   { href: u('/atlas'), label: 'Atlas' },
   { href: u('/about'), label: 'About' },
   { href: u('/careers'), label: 'Careers' },
@@ -29,9 +29,9 @@ const navItems = [
 
 const contentsItems = [
   { href: u('/'), label: 'Home', code: 'BN-000' },
-  { href: u('/research'), label: 'Research', code: 'BN-RES' },
   { href: u('/datasets'), label: 'Datasets', code: 'BN-DATA' },
   { href: u('/dashboard'), label: 'Dashboards', code: 'BN-DASH' },
+  { href: u('/research'), label: 'Research', code: 'BN-RES' },
   { href: u('/atlas'), label: 'Atlas', code: 'BN-ATLAS' },
   { href: u('/about'), label: 'About', code: 'BN-ABT' },
   { href: u('/careers'), label: 'Careers', code: 'BN-JOB' },
@@ -67,13 +67,6 @@ const isCurrent = (href: string) => {
       </svg></span>
 </div>
 <header class="strip">
-  <div class="lens-band" aria-hidden="true">
-    <span></span>
-    <span></span>
-    <span></span>
-    <span></span>
-    <span></span>
-  </div>
 
   <div class="strip-row">
     <a href={u('/')} class="strip-mark" aria-label="Bharatnomy, home">
@@ -93,17 +86,15 @@ const isCurrent = (href: string) => {
               class="label"
               aria-current={isCurrent(item.href) ? 'page' : undefined}
             >
-              {item.label}
-              {isCurrent(item.href) && (
-                <svg
-                  class="strip-underline"
-                  viewBox="0 0 100 6"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path d="M1,3.6 C18,2.2 36,4.6 55,3.1 S88,2.4 99,3.8" />
-                </svg>
-              )}
+              <span class="nav-roll" data-text={item.label}><span>{item.label}</span></span>
+              <svg
+                class="strip-underline"
+                viewBox="0 0 100 6"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path pathLength="1" d="M1,3.6 C18,2.2 36,4.6 55,3.1 S88,2.4 99,3.8" />
+              </svg>
             </a>
           </li>
         ))}
@@ -142,7 +133,7 @@ const isCurrent = (href: string) => {
     inert
   >
     <div class="contents-head">
-      <p class="label">BHARATNOMY · CONTENTS</p>
+      <p class="label">Contents</p>
 
       <button
         class="label contents-close"
@@ -161,8 +152,6 @@ const isCurrent = (href: string) => {
             aria-current={isCurrent(item.href) ? 'page' : undefined}
           >
             <span class="contents-title display">{item.label}</span>
-            <span class="contents-dots" aria-hidden="true"></span>
-            <span class="label">{item.code}</span>
           </a>
         </li>
       ))}
@@ -298,39 +287,13 @@ html[data-theme="dark"] .census-outline .sk-line { stroke: rgba(240, 242, 243, 0
   z-index: 100;
 }
 
-.lens-band {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  height: 5px;
-}
-
-.lens-band span:nth-child(1) {
-  background: var(--lens-clm);
-}
-
-.lens-band span:nth-child(2) {
-  background: var(--lens-eng);
-}
-
-.lens-band span:nth-child(3) {
-  background: var(--lens-mac);
-}
-
-.lens-band span:nth-child(4) {
-  background: var(--lens-eqt);
-}
-
-.lens-band span:nth-child(5) {
-  background: var(--lens-com);
-}
-
 .strip-row {
   max-width: var(--page-max);
   margin-inline: auto;
   padding-inline: var(--gutter);
   display: flex;
   align-items: stretch;
-  min-height: 44px;
+  min-height: 49px;   /* the bar stays 50px tall (49 + its hairline): other pages line up to it */
 }
 
 .strip-row > * {
@@ -394,6 +357,55 @@ html body .btn--primary:hover, html body .btn--primary.is-hover { background: va
 
 .strip-nav a:hover {
   color: var(--accent);
+}
+
+/* Hover: the name rolls up and a fresh copy slides in from below, while a
+   hand-drawn line draws itself in under it (and draws out to the right on leave).
+   The current page keeps its line; on hover it gives a small wiggle. */
+.strip-nav li { display: flex; align-items: center; }
+.strip-nav a { display: inline-flex; align-items: center; }
+.nav-roll {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.nav-roll > span,
+.nav-roll::after {
+  display: block;
+  transition: transform 420ms cubic-bezier(0.65, 0, 0.25, 1);
+}
+.nav-roll::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  transform: translateY(105%);
+}
+.strip-nav a:hover .nav-roll > span,
+.strip-nav a:focus-visible .nav-roll > span { transform: translateY(-105%); }
+.strip-nav a:hover .nav-roll::after,
+.strip-nav a:focus-visible .nav-roll::after { transform: translateY(0); }
+
+.strip-underline path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 480ms cubic-bezier(0.65, 0, 0.25, 1);
+}
+.strip-nav a:hover .strip-underline path,
+.strip-nav a:focus-visible .strip-underline path,
+.strip-nav a[aria-current="page"] .strip-underline path { stroke-dashoffset: 0; }
+.strip-nav a:not(:hover):not(:focus-visible):not([aria-current="page"]) .strip-underline path { transition-duration: 380ms; stroke-dashoffset: 1; }
+.strip-nav a[aria-current="page"]:hover .strip-underline { animation: nav-wiggle 600ms ease-in-out; transform-origin: 50% 50%; }
+@keyframes nav-wiggle {
+  0%, 100% { transform: none; }
+  30% { transform: scaleY(1.9) rotate(-1deg); }
+  60% { transform: scaleY(0.7) rotate(0.6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-roll > span, .nav-roll::after, .strip-underline path { transition: none; }
+  .strip-nav a:hover .nav-roll > span { transform: none; }
+  .strip-nav a:hover .nav-roll::after { transform: translateY(105%); }
+  .strip-nav a[aria-current="page"]:hover .strip-underline { animation: none; }
 }
 
 .strip-underline {
@@ -557,6 +569,63 @@ html.is-booting body *, html.is-booting body *::before, html.is-booting body *::
 html.is-booting .boot *, html.is-booting .boot *::before { animation-play-state: running; }
 @media (prefers-reduced-motion: reduce) { .boot-logo, .boot-mark::before { animation: none; } }
 @media print { .boot { display: none !important; } }
+
+/* ===== Boxes without ink outlines (site-wide) =====
+   Cards, panels, legends, search boxes, controls and secondary buttons used to sit inside
+   a 1px black line, often with a hard black offset shadow. They now float on a soft shadow.
+   Borders turn transparent rather than disappearing, so nothing shifts by a pixel;
+   coloured top edges (lens pages, luggage tags, index cards, the Atlas panes) stay. */
+:root {
+  --lift: 0 1px 2px rgba(22, 24, 28, 0.06), 0 10px 28px -10px rgba(22, 24, 28, 0.18);
+  --lift-hover: 0 2px 4px rgba(22, 24, 28, 0.08), 0 16px 36px -12px rgba(22, 24, 28, 0.26);
+  --lift-sm: 0 1px 2px rgba(22, 24, 28, 0.08), 0 3px 10px -4px rgba(22, 24, 28, 0.16);
+}
+html[data-theme="dark"] {
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -10px rgba(0, 0, 0, 0.6);
+  --lift-hover: 0 2px 4px rgba(0, 0, 0, 0.45), 0 16px 36px -12px rgba(0, 0, 0, 0.7);
+  --lift-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 3px 10px -4px rgba(0, 0, 0, 0.5);
+}
+html body :is(.census-map, .legend, .five-stats, .dsx-search, .table-wrap, .cite, .panel, .lab-go,
+  .dk-search, .dk-card, .dk-panel, .dk-controls, .dk-stats, .dk-facts, .dk-tip, .census-tally,
+  .guide-card, .atlas-notes, .atlas-rulerbar, .maplibregl-ctrl-group, .atlas-maptitle, .metric-pick, .ds-tabs) {
+  border-color: transparent !important;
+  box-shadow: var(--lift) !important;
+}
+html body :is(.lens-page, .tag, .card, .atlas-controls, .atlas-side) {
+  border-right-color: transparent !important;
+  border-bottom-color: transparent !important;
+  border-left-color: transparent !important;
+  box-shadow: var(--lift) !important;
+}
+html body :is(.btn:not(.btn--primary), .layer-btn, .cite-copy, .atlas-compare, .tool, .panel-tab, .cmp-close, .dk-seg, .dk-select) {
+  border-color: transparent !important;
+  box-shadow: var(--lift-sm) !important;
+}
+html body :is(.cite-copy, .dk-card--more) { background-color: var(--paper-raised); }
+html body :is(input, select, textarea):not([type="range"], [type="checkbox"], [type="radio"]) {
+  border-color: transparent !important;
+  background-color: var(--paper-raised) !important;
+  box-shadow: inset 0 0 0 1px rgba(22, 24, 28, 0.1) !important;
+}
+html[data-theme="dark"] body :is(input, select, textarea):not([type="range"], [type="checkbox"], [type="radio"]) { box-shadow: inset 0 0 0 1px rgba(242, 243, 239, 0.14) !important; }
+html body :is(.sticker, .lens-tab) { border-color: transparent !important; }
+/* small chips, badges and key hints: a faint tint instead of an outline */
+html body :is(.dsx-kbd, .dsx-try-word, .dk-try-word, .dsx-badge, .cmp-metric, .cmp-lock) {
+  border-color: transparent !important;
+  background-color: rgba(22, 24, 28, 0.06);
+}
+html[data-theme="dark"] body :is(.dsx-kbd, .dsx-try-word, .dk-try-word, .dsx-badge, .cmp-metric) { background-color: rgba(242, 243, 239, 0.08); }
+html body :is(.dsx-try-word, .dk-try-word):hover { background-color: rgba(22, 24, 28, 0.11); }
+/* the Atlas dataset grid: separate tiles with a small gap, not ruled lines */
+html body .ds-tabs { background: transparent !important; gap: 4px !important; box-shadow: none !important; }
+html body .ds-tabs .ds-tab { box-shadow: var(--lift-sm); }
+/* the "Try the map" note on the home map */
+html body .try-map { border-color: transparent !important; box-shadow: var(--lift) !important; }
+html body .try-count { border-color: transparent !important; background-color: rgba(22, 24, 28, 0.07); }
+/* the dashed inner frame on the luggage tags goes too */
+html body .tag::after { border-color: transparent !important; }
+/* hover: lift a little further instead of the old hard offset shadow */
+html body :is(.dk-card, .tag, .card, .btn:not(.btn--primary), .layer-btn, .atlas-compare, .cite-copy):hover { box-shadow: var(--lift-hover) !important; }
 </style>
 
 <script is:inline>

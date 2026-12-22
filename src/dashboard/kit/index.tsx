@@ -105,7 +105,7 @@ export function DashShell({ entry, also = [], code, title, onBack, children, atl
           <p className="dk-crumbs label">
             <button type="button" onClick={onBack}>Dashboards</button><span aria-hidden="true">/</span>
             <span>Maharashtra</span><span aria-hidden="true">/</span>
-            <span>{code}</span>
+            <span>{title}</span>
           </p>
           <div className="dk-actions">
             <a className="btn btn--small" href={datasetUrl(entry.slug)}><span>Dataset</span></a>
