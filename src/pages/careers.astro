@@ -981,7 +981,7 @@ const pageDescription = "Bharatnomy is a young firm. Write to us and tell us wha
 
   <div class="job sheet bleed bleed-mac">
     <h1 class="visually-hidden">Careers</h1>
-    <Fragment set:html={indexCard("<p>Early is the best time to shape what this becomes. Bharatnomy is a young firm, which means the people who join now will have an outsized hand in what it becomes: not just the research, but how we work and what \"rigorous but readable\" ends up meaning in practice.</p>\n      <p>We are not running a formal hiring process yet, but we are always interested in hearing from people who think across disciplines rather than staying in one lane: economists who read policy, policy people who understand markets, researchers who can write for a reader who is not a specialist.</p>\n      <p>If that is you, tell us what you would want to work on, not just what you have done: <a href=\"mailto:namaste@bharatnomy.com?subject=Working%20with%20Bharatnomy\">namaste@bharatnomy.com</a></p>", {class:"job-card", title:"We're building the team.", meta:"BN-JOB · Careers", seed:"careers", tone:"eng", max:1, as:"section", titleTag:"h2"})} />
+    <Fragment set:html={indexCard("<p>Early is the best time to shape what this becomes. Bharatnomy is a young firm, which means the people who join now will have an outsized hand in what it becomes: not just the research, but how we work and what \"rigorous but readable\" ends up meaning in practice.</p>\n      <p>We are not running a formal hiring process yet, but we are always interested in hearing from people who think across disciplines rather than staying in one lane: economists who read policy, policy people who understand markets, researchers who can write for a reader who is not a specialist.</p>\n      <p>If that is you, tell us what you would want to work on, not just what you have done: <a href=\"mailto:namaste@bharatnomy.com?subject=Working%20with%20Bharatnomy\">namaste@bharatnomy.com</a></p>", {class:"job-card", title:"We're building the team.", tape:true, seed:"careers", tone:"eng", max:1, as:"section", titleTag:"h2"})} />
   </div>
 
     </main>
@@ -1706,6 +1706,9 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 /* ------------------------------------------------------------- careers */
 .job { padding-block: var(--s-9); min-height: 60vh; }
 .job-card { grid-column: 2 / 8; }
+html body .job-card .card-title { margin-bottom: 28px; }   /* one ruled line, so the text stays on the lines */
+html body .job-card .tape--card { left: calc(50% - 56px); right: auto; top: -20px; width: 112px; height: 30px; transform: rotate(-3deg); background: rgba(255, 255, 255, 0.66); border: 0; box-shadow: 0 1px 3px rgba(22, 24, 28, 0.24); }
+html[data-theme="dark"] body .job-card .tape--card { background: rgba(255, 255, 255, 0.26); }
 
 /* ----------------------------------------------------------------- 404 */
 .nf { padding-block: var(--s-8); align-items: center; row-gap: var(--s-5); }
