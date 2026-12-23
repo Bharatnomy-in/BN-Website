@@ -1052,7 +1052,7 @@ const tryMap = (L: any) => {
     + step('district', '<span data-try-hover>Hover over</span> a district', '<span data-try-hover-sub>Read its own tally, then and now</span>')
     + step('layer', 'Try switching to another layer', 'Rainfall and air quality are one click away')
     + `</ol>`
-    + `<p class="try-done" data-try-done hidden><span class="label">All three done.</span> <a href="${u('/atlas')}">Every measure, every year, in the Atlas →</a></p>`
+    + `<p class="try-more">Check out more maps in the <a href="${u('/atlas')}">Atlas</a></p>`
     + `</aside>`;
 };
 
@@ -1324,7 +1324,7 @@ const censusSlots: Record<string, string> = {
     <div class="sheet four-sheet">
       <h2 id="h-four" class="display t-xl four-title" data-sc-in>Why <Fragment set:html={highlighter("now?", "std")} /></h2>
       <div class="four-why" data-sc-in data-sc-stagger="60">
-        <p class="t-lead">Democratic backsliding and social-media-driven misinformation are weakening the evidence base behind public decisions.</p>
+        <p>Democratic backsliding and social-media-driven misinformation are weakening the evidence base behind public decisions.</p>
         <p>At the same time, most existing research on India's economy defaults toward partisan framing or sits behind institutional paywalls. Not because researchers set out to be partisan or exclusive, but because that is the path of least resistance.</p>
         <p>Bharatnomy is built against that default. We are independent by design, and we are writing for people outside the room where policy gets written.</p>
       </div>
@@ -2855,7 +2855,6 @@ if (census && act) {
         });
         tryBox.querySelector('[data-try-count]').textContent = `${tryDone.size} / 3`;
         tryBox.classList.toggle('is-done', !next);
-        tryBox.querySelector('[data-try-done]').hidden = !!next;
         census.classList.toggle('is-try-layer', next === 'layer');
         census.classList.toggle('is-try-district', next === 'district');
     };
@@ -3797,8 +3796,8 @@ html:root .ch-title {
 .try-step[data-try="scroll"].is-next .try-mouse { opacity: 1; }
 .try-step[data-try="scroll"] .try-what { padding-right: 28px; }
 @keyframes try-wheel { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 80% { opacity: 0; transform: translateY(8px); } 100% { opacity: 0; } }
-.try-done { margin: var(--s-3) 0 0; padding-top: var(--s-2); border-top: 1px dashed rgba(22, 24, 28, 0.4); font-size: var(--t-small); }
-.try-done a { color: #2346C7; font-weight: 500; }
+.try-more { margin: var(--s-3) 0 0; padding-top: var(--s-2); border-top: 1px dashed rgba(22, 24, 28, 0.4); font-size: var(--t-small); }
+.try-more a { color: #2346C7; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 /* when a step is the next one, its target on the map gets a soft pulse */
 .census.is-try-layer .layer-btn:not([aria-pressed="true"]) { animation: try-pulse 1.8s ease-in-out infinite; }
 .census.is-try-district .census-outline .sk-d:hover .sk-line { stroke-width: 2.4; }
@@ -3822,12 +3821,15 @@ html:root .ch-title {
 .ch-four { border-top: 0; }
 .four-sheet { row-gap: var(--s-8); }
 .four-title { grid-column: 1 / 11; }
-.four-why { grid-column: 1 / 7; display: grid; gap: var(--s-4); align-content: start; }
+.four-why { grid-column: 1 / 7; display: grid; gap: var(--s-4); align-self: center; font-size: 1.3125rem; line-height: 1.6; }
 .four-why p:not(.label) { max-width: 56ch; }
-.four-lines { grid-column: 8 / 13; display: grid; gap: var(--s-4); align-content: start; }
+.four-lines { grid-column: 8 / 13; display: grid; gap: var(--s-4); align-self: center; }
+/* the label hangs above, so the coloured list itself centres on the text to its left */
+@media (min-width: 900px) { .four-lines { position: relative; } .four-lines > .label { position: absolute; bottom: calc(100% + var(--s-3)); left: 0; margin: 0; } }
+@media (max-width: 899px) { .four-why { font-size: 1.0625rem; } }
 .hard { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: var(--hair); }
-.hard li { display: grid; grid-template-columns: 44px 1fr; gap: var(--s-3); padding: var(--s-4) 0; border-bottom: var(--hair-soft); }
-.hard-n { color: var(--accent); padding-top: 3px; }
+.hard li { display: grid; grid-template-columns: 44px 1fr; gap: var(--s-3); align-items: center; padding: var(--s-4) 0 var(--s-4) var(--s-4); border-bottom: var(--hair-soft); }
+.hard-n { color: var(--accent); }
 .ground-ink .hl-mark path { fill: var(--accent-wash); }
 .ground-ink a { color: var(--accent) !important; }
 
@@ -3852,6 +3854,8 @@ html body .five-more .btn--primary { background: var(--ink); color: var(--paper)
 
 /* --------------------------------------------------------------- colophon */
 .ch-colophon { padding-bottom: var(--s-8); }
+/* the last section runs straight into the footer */
+body main + .back { margin-top: 0; border-top: 0; }
 .colophon-sheet { row-gap: var(--s-5); }
 .colophon-line { grid-column: 1 / 11; max-width: 24ch; }
 .colophon-sub { grid-column: 1 / 7; max-width: 56ch; }
