@@ -183,7 +183,18 @@ export function Panel({ title, span = 6, right, children }: {
     </figure>
   );
 }
-export function Loading({ what }: { what: string }) { return <div className="dk-state"><p className="label">Loading {what}…</p></div>; }
+/** The breathing logo, as on the site's opening screen (Navbar.astro). `what` is only read out by screen readers. */
+export function Breathing({ what }: { what: string }) {
+  return (
+    <span className="dk-breathe" role="status" aria-label={`Loading ${what}`}>
+      <svg viewBox="0 0 720 720" aria-hidden="true" focusable="false">
+        <circle cx="360" cy="360" r="360" fill="#426BD0" />
+        <path fill="#fff" d="M259.5 207 346.5 207 390 282.3 346.5 357.7 303 282.3 216 433 172.5 508.4 129 433ZM216 433 303 433 346.5 357.7 390 433 346.5 508.4 259.5 508.4ZM433.5 207 520.5 207 564 282.3 520.5 357.7 477 282.3 390 433 346.5 357.7ZM390 433 477 433 520.5 357.7 564 433 520.5 508.4 433.5 508.4Z" />
+      </svg>
+    </span>
+  );
+}
+export function Loading({ what }: { what: string }) { return <div className="dk-state"><Breathing what={what} /></div>; }
 export function Failed({ message }: { message: string }) {
   return <div className="dk-state"><div><p className="label">Could not load data</p><p className="soft">{message}</p></div></div>;
 }
@@ -243,7 +254,8 @@ export function DistrictMap({ values, scale, selected, onSelect, label, format, 
     const gp = geoPath(proj);
     return geo.value.features.map((f) => ({ lgd: String(f.properties.lgd), name: f.properties.name, d: gp(f as never) ?? "" }));
   }, [geo, height]);
-  if (geo.status !== "ready") return <div style={{ height }} className="dk-empty">{geo.status === "error" ? geo.message : "Loading map…"}</div>;
+  if (geo.status !== "ready") return geo.status === "error" ? <div style={{ height }} className="dk-empty">{geo.message}</div>
+    : <div style={{ height }} className="dk-maploading"><Breathing what="the map" /></div>;
   return (
     <div className="dk-rel" ref={tip.ref}>
       <svg className="dk-chart dk-map" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={label}>
