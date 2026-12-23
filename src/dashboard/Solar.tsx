@@ -2,7 +2,7 @@
 // the annual solar resource (Global Solar Atlas 2.0, 1999–2018 climate).
 import { useMemo } from "react";
 import {
-  DashShell, Controls, Control, Select, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart,
+  DashShell, Controls, Control, Select, Stats, Stat, Grid, Live, Panel, DistrictMap, Rank, LineChart,
   Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, fmt, num, mean, MONTHS, MONTHS_LONG, STOPS, signed, Scatter, useDistricts,
 } from "./kit";
 import type { DashProps } from "./home";
@@ -61,6 +61,34 @@ function View({ rows, annual, entry, annualEntry, onBack }: { rows: Monthly[]; a
         <Stat label="Monsoon dip" value={signed(dip, 0)} unit="%" />
       </Stats>
 
+      {/* the options and everything they change, together */}
+      <Live>
+      <Controls>
+        <Control label="Month"><Select label="Month" value={String(month)} onChange={(v) => setMonth(+v)} options={[{ value: "0", label: "Year average" }, ...M12.map((mo) => ({ value: String(mo), label: MONTHS_LONG[mo - 1] }))]} /></Control>
+        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
+      </Controls>
+
+      <Grid>
+        <Panel span={7} title={`PV output, ${label}`}>
+          <DistrictMap values={values} label={`Solar PV output by district, ${label}`} selected={district} onSelect={setDistrict} format={f}
+            scale={{ kind: "warm", breaks: "quantile", decimals: 2, unit: "", domainValues: allVals }} />
+        </Panel>
+        <Panel span={5} title={`Ranking, ${label}`}>
+          <Rank relative label={`Districts ranked by PV output, ${label}`} rows={districts.map((d) => ({ key: d.lgd, name: d.name, value: values[d.lgd] }))} format={(v) => (v == null ? "no data" : fmt(v, 2))} selected={district} onSelect={setDistrict} limit={15} />
+        </Panel>
+        <Panel span={12} title="The solar year">
+          <LineChart label="PV output by calendar month" x={MONTHS} unit="kWh/kWp/day" decimals={2} height={260} highlight={month ? MONTHS[month - 1] : undefined}
+            series={[
+              ...(district ? [{ label: name ?? "", values: grid[district], color: "var(--accent)", width: 2.4 }] : []),
+              { label: "35-district average", values: stateCurve, color: "var(--ink)" },
+              { label: `${ranked[0]?.name} (sunniest)`, values: grid[ranked[0]?.lgd] ?? [], color: "var(--lens-eng)", dash: true },
+              { label: `${ranked[ranked.length - 1]?.name} (least sunny)`, values: grid[ranked[ranked.length - 1]?.lgd] ?? [], color: "var(--ink-soft)", dash: true },
+            ]} />
+        </Panel>
+      </Grid>
+      </Live>
+
+      {/* the charts that stay the same */}
       <Grid>
         <Panel span={12} title="Every district, every month">
           <div className="dk-heat" role="table" aria-label="PV output by district and month">
@@ -110,30 +138,6 @@ function View({ rows, annual, entry, annualEntry, onBack }: { rows: Monthly[]; a
             </div>
           </Panel>
         ) : null}
-      </Grid>
-
-      <Controls>
-        <Control label="Month"><Select label="Month" value={String(month)} onChange={(v) => setMonth(+v)} options={[{ value: "0", label: "Year average" }, ...M12.map((mo) => ({ value: String(mo), label: MONTHS_LONG[mo - 1] }))]} /></Control>
-        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
-      </Controls>
-
-      <Grid>
-        <Panel span={7} title={`PV output, ${label}`}>
-          <DistrictMap values={values} label={`Solar PV output by district, ${label}`} selected={district} onSelect={setDistrict} format={f}
-            scale={{ kind: "warm", breaks: "quantile", decimals: 2, unit: "", domainValues: allVals }} />
-        </Panel>
-        <Panel span={5} title={`Ranking, ${label}`}>
-          <Rank relative label={`Districts ranked by PV output, ${label}`} rows={districts.map((d) => ({ key: d.lgd, name: d.name, value: values[d.lgd] }))} format={(v) => (v == null ? "no data" : fmt(v, 2))} selected={district} onSelect={setDistrict} limit={15} />
-        </Panel>
-        <Panel span={12} title="The solar year">
-          <LineChart label="PV output by calendar month" x={MONTHS} unit="kWh/kWp/day" decimals={2} height={260} highlight={month ? MONTHS[month - 1] : undefined}
-            series={[
-              ...(district ? [{ label: name ?? "", values: grid[district], color: "var(--accent)", width: 2.4 }] : []),
-              { label: "35-district average", values: stateCurve, color: "var(--ink)" },
-              { label: `${ranked[0]?.name} (sunniest)`, values: grid[ranked[0]?.lgd] ?? [], color: "var(--lens-eng)", dash: true },
-              { label: `${ranked[ranked.length - 1]?.name} (least sunny)`, values: grid[ranked[ranked.length - 1]?.lgd] ?? [], color: "var(--ink-soft)", dash: true },
-            ]} />
-        </Panel>
       </Grid>
     </DashShell>
   );

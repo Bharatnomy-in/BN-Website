@@ -167,6 +167,8 @@ export function Stat({ label, value, unit }: { label: string; value: ReactNode; 
   );
 }
 
+/** The options and every panel they change. The options bar stays in view for as long as this block does. */
+export function Live({ children }: { children: ReactNode }) { return <div className="dk-live">{children}</div>; }
 export function Grid({ children }: { children: ReactNode }) { return <div className="dk-grid">{children}</div>; }
 export function Panel({ title, span = 6, right, children }: {
   title: string; span?: 4 | 5 | 6 | 7 | 8 | 12; right?: ReactNode; children: ReactNode;

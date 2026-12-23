@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { METRICS } from "../config/metrics.mjs";
 import {
-  DashShell, Controls, Control, Select, Segmented, YearSlider, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
+  DashShell, Controls, Control, Select, Segmented, YearSlider, Stats, Stat, Grid, Live, Panel, DistrictMap, Rank, LineChart, Bars,
   Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, parseOneOf, fmt, signed, num, mean, STOPS, Stripes, HeatGrid, slope,
 } from "./kit";
 import type { DashProps } from "./home";
@@ -76,25 +76,21 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
   return (
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-01" title="Temperature & heat"
       atlasQuery={{ metric: m.id, year: view === "year" ? year : undefined, view: view === "change" ? "change" : undefined, district: district ?? undefined }}>
-      <Grid>
-        <Panel span={12} title="Warming stripes: average daily maximum vs 1981–2010, 35-district average">
-          <Stripes label="Annual temperature anomaly stripes" x={years} values={stripes} format={(v) => (v == null ? "no data" : `${signed(v, 2)} °C`)} />
-        </Panel>
-      </Grid>
-
-      <Controls>
-        <Control label="Measure"><Select label="Measure" value={metricId} onChange={setMetric} options={ALL.map((x) => ({ value: x.id, label: x.short }))} /></Control>
-        <Control label="View"><Segmented label="View" value={view} onChange={setView} options={[{ value: "year", label: "One year" }, { value: "change", label: `${B[0]}–${String(B[1]).slice(2)} vs ${A[0]}–${String(A[1]).slice(2)}` }]} /></Control>
-        {view === "year" ? <Control label="Year"><YearSlider value={year} years={years} onChange={setYear} /></Control> : null}
-        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
-      </Controls>
-
       <Stats>
         <Stat label={`${year} · 35-district average`} value={fmt(mean(yr.map((r) => num(r[m.id]))), m.decimals)} unit={m.unit} />
         <Stat label={`Highest, ${year}`} value={name([...yr].sort((a, b) => (num(b[m.id]) ?? -1e9) - (num(a[m.id]) ?? -1e9))[0]?.lgd_district_code ?? null) || "—"} />
         <Stat label={`Change, ${B[0]}–${B[1]} vs ${A[0]}–${A[1]}`} value={signed(stateChange, m.decimals)} unit={m.unit} />
         <Stat label="Districts that rose" value={rising} unit="of 35" />
       </Stats>
+
+      {/* the options and everything they change, together */}
+      <Live>
+      <Controls>
+        <Control label="Measure"><Select label="Measure" value={metricId} onChange={setMetric} options={ALL.map((x) => ({ value: x.id, label: x.short }))} /></Control>
+        <Control label="View"><Segmented label="View" value={view} onChange={setView} options={[{ value: "year", label: "One year" }, { value: "change", label: `${B[0]}–${String(B[1]).slice(2)} vs ${A[0]}–${String(A[1]).slice(2)}` }]} /></Control>
+        {view === "year" ? <Control label="Year"><YearSlider value={year} years={years} onChange={setYear} /></Control> : null}
+        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
+      </Controls>
 
       <Grid>
         <Panel span={7} title={view === "change" ? `${m.short}: change` : `${m.short}, ${year}`}>
@@ -145,6 +141,14 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
         </Panel>
         <Panel span={12} title={`${m.short}: decade averages by district`}>
           <HeatGrid label="Decade averages by district" rows={decadeGrid} cols={decades.map((d) => `${d}s`)} kind={(m.scale in STOPS ? m.scale : "warm") as ScaleKind} breaks={m.breaks === "diverging-symmetric" ? "diverging-symmetric" : "quantile"} decimals={m.decimals} format={(v) => f(v)} selected={district} onSelect={setDistrict} />
+        </Panel>
+      </Grid>
+      </Live>
+
+      {/* the charts that stay the same */}
+      <Grid>
+        <Panel span={12} title="Warming stripes: average daily maximum vs 1981–2010, 35-district average">
+          <Stripes label="Annual temperature anomaly stripes" x={years} values={stripes} format={(v) => (v == null ? "no data" : `${signed(v, 2)} °C`)} />
         </Panel>
       </Grid>
     </DashShell>

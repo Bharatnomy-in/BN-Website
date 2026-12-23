@@ -2,7 +2,7 @@
 // main cooking fuel, Census 2011 (HH-14), all / rural / urban households.
 import { useMemo } from "react";
 import {
-  DashShell, Controls, Control, Select, Segmented, Stats, Stat, Grid, Panel, DistrictMap, Rank, StackRows,
+  DashShell, Controls, Control, Select, Segmented, Stats, Stat, Grid, Live, Panel, DistrictMap, Rank, StackRows,
   Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, signed, num, mean, HeatGrid, Scatter,
 } from "./kit";
 import type { DashProps } from "./home";
@@ -78,26 +78,19 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
       title="Household energy access"
       atlasQuery={{ metric: res === "Total" && ["lighting_electricity_pct", "lighting_kerosene_pct", "lighting_solar_energy_pct", "cooking_fuel_lpg_png_pct", "cooking_fuel_fire_wood_pct", "cooking_fuel_kerosene_pct"].includes(ind) ? ind : undefined, district: district ?? undefined }}>
       <Stats>
+        <Stat label={`${res === "Total" ? "All" : res} homes · lit by electricity`} value={fmt(avg("lighting_electricity_pct"), 1)} unit="%" />
+        <Stat label="Cook with LPG / PNG" value={fmt(avg("cooking_fuel_lpg_png_pct"), 1)} unit="%" />
+        <Stat label="Solid fuel ahead of LPG" value={moreSolid} unit={`of ${cur.length} districts`} />
         <Stat label="Rural–urban gap, LPG" value={fmt((avg("cooking_fuel_lpg_png_pct", "Urban") ?? 0) - (avg("cooking_fuel_lpg_png_pct", "Rural") ?? 0), 0)} unit="points" />
       </Stats>
 
-      <Grid>
-        <Panel span={12} title="All, rural and urban homes, district averages">
-          <HeatGrid label="Household energy indicators for all, rural and urban homes" rows={gridRows} cols={["All", "Rural", "Urban"]} kind="forest" decimals={0} format={f} />
-        </Panel>
-      </Grid>
-
+      {/* the options and everything they change, together */}
+      <Live>
       <Controls>
         <Control label="Indicator"><Select label="Indicator" value={ind} onChange={setInd} options={IND.map((x) => ({ value: x.id, label: x.label, group: x.group }))} /></Control>
         <Control label="Households"><Segmented label="Households" value={res} onChange={setRes} options={[{ value: "Total", label: "All" }, { value: "Rural", label: "Rural" }, { value: "Urban", label: "Urban" }]} /></Control>
         <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
       </Controls>
-
-      <Stats>
-        <Stat label={`${res === "Total" ? "All" : res} homes · lit by electricity`} value={fmt(avg("lighting_electricity_pct"), 1)} unit="%" />
-        <Stat label="Cook with LPG / PNG" value={fmt(avg("cooking_fuel_lpg_png_pct"), 1)} unit="%" />
-        <Stat label="Solid fuel ahead of LPG" value={moreSolid} unit={`of ${cur.length} districts`} />
-      </Stats>
 
       <Grid>
         <Panel span={7} title={`${m.label} (${m.group.toLowerCase()}), ${res === "Total" ? "all" : res.toLowerCase()} homes`}>
@@ -142,6 +135,14 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: Entry; onBack: () =
         </Panel>
         <Panel span={6} title="Solid fuel: wood, crop residue, dung or coal">
           <Rank label="Districts by solid fuel share" rows={cur.map((r) => ({ key: r.lgd_district_code, name: r.district, value: solid(r) }))} format={f} selected={district} onSelect={setDistrict} limit={12} />
+        </Panel>
+      </Grid>
+      </Live>
+
+      {/* the charts that stay the same */}
+      <Grid>
+        <Panel span={12} title="All, rural and urban homes, district averages">
+          <HeatGrid label="Household energy indicators for all, rural and urban homes" rows={gridRows} cols={["All", "Rural", "Urban"]} kind="forest" decimals={0} format={f} />
         </Panel>
       </Grid>
     </DashShell>

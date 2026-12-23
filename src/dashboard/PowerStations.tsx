@@ -2,7 +2,7 @@
 // FY2017-18 to FY2025-26, plus installed capacity by fuel from WRI's plant list.
 import { useMemo } from "react";
 import {
-  DashShell, Controls, Control, Select, YearSlider, Segmented, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
+  DashShell, Controls, Control, Select, YearSlider, Segmented, Stats, Stat, Grid, Live, Panel, DistrictMap, Rank, LineChart, Bars,
   Loading, Failed, useJSON, dataUrl, useParam, parseOneOf, fmt, num, sum, HeatGrid, Scatter,
 } from "./kit";
 import type { DashProps } from "./home";
@@ -76,12 +76,6 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
   return (
     <DashShell entry={entry} also={plantEntry ? [plantEntry] : []} onBack={onBack} code="BN-DASH-04"
       title="Power stations & CO2">
-      <Controls>
-        <Control label="Financial year"><YearSlider label="Financial year" value={fys.indexOf(fy)} years={idx} onChange={(i) => setFy(fys[i])} format={(i) => `FY${fys[i]}`} /></Control>
-        <Control label="Measure"><Segmented label="Measure" value={mid} onChange={setM} options={MEAS.map((x) => ({ value: x.id, label: x.label }))} /></Control>
-        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
-      </Controls>
-
       <Stats>
         <Stat label={`FY${fy} · ${name ?? "Maharashtra"} · generated`} value={fmt(gen(yr) / 1000, 1)} unit="TWh" />
         <Stat label="CO2 emitted" value={fmt(co2(yr) / 1e6, 1)} unit="Mt" />
@@ -89,7 +83,23 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
         <Stat label="Coal's share" value={gen(yr) ? fmt((coalGen / gen(yr)) * 100, 0) : "—"} unit="% of generation" />
       </Stats>
 
+      <Live>
+      <Controls>
+        <Control label="Financial year"><YearSlider label="Financial year" value={fys.indexOf(fy)} years={idx} onChange={(i) => setFy(fys[i])} format={(i) => `FY${fys[i]}`} /></Control>
+        <Control label="Measure"><Segmented label="Measure" value={mid} onChange={setM} options={MEAS.map((x) => ({ value: x.id, label: x.label }))} /></Control>
+        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
+      </Controls>
+
       <Grid>
+        <Panel span={6} title={`${m.label} by district, FY${fy}`}>
+          <DistrictMap values={byDistrict} label={`${m.label} by district, FY${fy}`} selected={district} onSelect={setDistrict} format={fv}
+            scale={{ kind: "warm", breaks: "quantile", decimals: m.d, unit: m.unit }} />
+        </Panel>
+        <Panel span={6} title={`${m.label} by ${group}, FY${fy}`}
+          right={<Segmented label="Group by" value={group} onChange={setGroup} options={[{ value: "fuel", label: "Fuel" }, { value: "sector", label: "Sector" }, { value: "owner", label: "Owner" }]} />}>
+          <Rank label={`${m.label} by ${group}`} rows={groups} format={fv} limit={12} />
+        </Panel>
+
         <Panel span={7} title={`Generation by fuel, every year${name ? `, ${name}` : ""}`}>
           <Bars label="Net generation by fuel per financial year" x={fys} highlight={fy} onPick={(y) => setFy(String(y))} height={260} unit="GWh"
             xFormat={(y) => String(y).slice(2)}
@@ -101,15 +111,6 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
               { label: "CO2, Mt", values: fys.map((y) => co2(scope(y)) / 1e6), color: "var(--ink)" },
               { label: "Intensity, t/MWh × 100", values: fys.map((y) => { const g = gen(scope(y)); return g ? (co2(scope(y)) / (g * 1000)) * 100 : null; }), color: "var(--accent)", dash: true },
             ]} />
-        </Panel>
-
-        <Panel span={6} title={`${m.label} by district, FY${fy}`}>
-          <DistrictMap values={byDistrict} label={`${m.label} by district, FY${fy}`} selected={district} onSelect={setDistrict} format={fv}
-            scale={{ kind: "warm", breaks: "quantile", decimals: m.d, unit: m.unit }} />
-        </Panel>
-        <Panel span={6} title={`${m.label} by ${group}, FY${fy}`}
-          right={<Segmented label="Group by" value={group} onChange={setGroup} options={[{ value: "fuel", label: "Fuel" }, { value: "sector", label: "Sector" }, { value: "owner", label: "Owner" }]} />}>
-          <Rank label={`${m.label} by ${group}`} rows={groups} format={fv} limit={12} />
         </Panel>
 
         <Panel span={12} title={`Stations, FY${fy}${name ? ` · ${name}` : ""}`}>
@@ -155,6 +156,7 @@ function View({ rows, plants, entry, plantEntry, onBack }: { rows: Row[]; plants
             cols={fys.map((y) => y.slice(2))} kind="warm" decimals={0} format={(v) => (v == null ? "no data" : `${fmt(v, 0)} GWh`)} activeCol={fys.indexOf(fy)} onCol={(i) => setFy(fys[i])} />
         </Panel>
       </Grid>
+      </Live>
     </DashShell>
   );
 }

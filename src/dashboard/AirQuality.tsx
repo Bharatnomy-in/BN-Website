@@ -1,7 +1,7 @@
 // BN-DASH-03: air quality days by district, CPCB AQI bulletins, 2015–2026.
 import { useMemo } from "react";
 import {
-  DashShell, Controls, Control, Select, YearSlider, Segmented, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
+  DashShell, Controls, Control, Select, YearSlider, Segmented, Stats, Stat, Grid, Live, Panel, DistrictMap, Rank, LineChart, Bars,
   Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, parseOneOf, fmt, num, sum, HeatGrid, Scatter, mean,
 } from "./kit";
 import type { DashProps } from "./home";
@@ -69,30 +69,20 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
   return (
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-03"
       title="Air quality">
-      <Grid>
-        <Panel span={12} title="Share of days with AQI above 100, every district and year">
-          <HeatGrid label="Share of days above AQI 100 by district and year" rows={aqGrid} cols={years.map((y) => (y === 2026 ? "26*" : `'${String(y).slice(2)}`))} kind="warm" decimals={0} format={(v) => (v == null ? "no monitor" : `${fmt(v, 1)}%`)} selected={district} onSelect={setDistrict} activeCol={years.indexOf(year)} onCol={(i) => setYear(years[i])} />
-        </Panel>
-        <Panel span={6} title={`Change in days above 100, to ${lastFull}`}>
-          <Rank label="Change in share of days above AQI 100" rows={change} format={(v) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), 1)} pts`)} selected={district} onSelect={setDistrict} limit={12} />
-        </Panel>
-        <Panel span={6} title={`Average AQI against days above 100, ${fullYears[0]}–${lastFull} means`}>
-          <Scatter label="Average AQI against share of days above 100" xLabel="Average AQI" yLabel="Days above 100, %" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)} points={coverage} selected={district} onSelect={setDistrict} height={280} />
-        </Panel>
-      </Grid>
-
-      <Controls>
-        <Control label="Measure"><Select label="Measure" value={mid} onChange={setM} options={MEASURES.map((x) => ({ value: x.id, label: x.short }))} /></Control>
-        <Control label="Year"><YearSlider value={year} years={years} onChange={setYear} format={(y) => (y === 2026 ? "2026 (part)" : String(y))} /></Control>
-        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All monitored districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
-      </Controls>
-
       <Stats>
         <Stat label={`${year} · districts monitored`} value={yr.length} unit={`of 36`} />
         <Stat label={`${name ?? "All districts"} · AQI above 100`} value={fmt(share100(year), 1)} unit="% of days" />
         <Stat label="Worst air" value={sorted[0]?.district ?? "—"} />
         <Stat label="Cleanest air" value={sorted[sorted.length - 1]?.district ?? "—"} />
       </Stats>
+
+      {/* the options and everything they change, together */}
+      <Live>
+      <Controls>
+        <Control label="Measure"><Select label="Measure" value={mid} onChange={setM} options={MEASURES.map((x) => ({ value: x.id, label: x.short }))} /></Control>
+        <Control label="Year"><YearSlider value={year} years={years} onChange={setYear} format={(y) => (y === 2026 ? "2026 (part)" : String(y))} /></Control>
+        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All monitored districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
+      </Controls>
 
       <Grid>
         <Panel span={7} title={`${m.short}, ${year}`}>
@@ -138,6 +128,20 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
               </tbody>
             </table>
           </div>
+        </Panel>
+      </Grid>
+      </Live>
+
+      {/* the charts that stay the same */}
+      <Grid>
+        <Panel span={12} title="Share of days with AQI above 100, every district and year">
+          <HeatGrid label="Share of days above AQI 100 by district and year" rows={aqGrid} cols={years.map((y) => (y === 2026 ? "26*" : `'${String(y).slice(2)}`))} kind="warm" decimals={0} format={(v) => (v == null ? "no monitor" : `${fmt(v, 1)}%`)} selected={district} onSelect={setDistrict} activeCol={years.indexOf(year)} onCol={(i) => setYear(years[i])} />
+        </Panel>
+        <Panel span={6} title={`Change in days above 100, to ${lastFull}`}>
+          <Rank label="Change in share of days above AQI 100" rows={change} format={(v) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), 1)} pts`)} selected={district} onSelect={setDistrict} limit={12} />
+        </Panel>
+        <Panel span={6} title={`Average AQI against days above 100, ${fullYears[0]}–${lastFull} means`}>
+          <Scatter label="Average AQI against share of days above 100" xLabel="Average AQI" yLabel="Days above 100, %" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)} points={coverage} selected={district} onSelect={setDistrict} height={280} />
         </Panel>
       </Grid>
     </DashShell>

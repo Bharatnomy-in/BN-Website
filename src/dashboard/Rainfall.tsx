@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { METRICS } from "../config/metrics.mjs";
 import {
-  DashShell, Controls, Control, Select, YearSlider, Stats, Stat, Grid, Panel, DistrictMap, Rank, LineChart, Bars,
+  DashShell, Controls, Control, Select, YearSlider, Stats, Stat, Grid, Live, Panel, DistrictMap, Rank, LineChart, Bars,
   Loading, Failed, useJSON, dataUrl, useParam, parseIntIn, fmt, signed, num, mean, STOPS, HeatGrid, Scatter, slope,
 } from "./kit";
 import type { DashProps } from "./home";
@@ -74,39 +74,20 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
     <DashShell entry={entry} onBack={onBack} code="BN-DASH-02"
       title="Rainfall & monsoon"
       atlasQuery={{ metric: m.id, year, district: district ?? undefined }}>
-      <Grid>
-        <Panel span={6} title="Monsoon category, every year">
-          <Bars label="Districts by monsoon category per year" x={years} highlight={year} onPick={(y) => setYear(+y)} height={240}
-            stacks={CATS.map((c, i) => ({ label: c, color: STOPS.category[i], values: years.map((y) => (byYear.get(y) ?? []).filter((r) => r.monsoon_category === c).length) }))} />
-        </Panel>
-        <Panel span={6} title="Districts in monsoon drought">
-          <Bars label="Districts in drought per year" x={years} highlight={year} onPick={(y) => setYear(+y)} height={240}
-            stacks={DROUGHT.map((c, i) => ({ label: c, color: STOPS.dry[i + 2], values: years.map((y) => (byYear.get(y) ?? []).filter((r) => r.monsoon_drought_class === c).length) }))} />
-        </Panel>
-        <Panel span={6} title="Monsoon size against reliability, by district">
-          <Scatter label="Average monsoon rainfall against its year-to-year variability" xLabel="Average Jun–Sep rainfall, mm" yLabel="Variability (CV), %" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)}
-            points={reliab.map((r) => ({ key: r.key, name: r.name, x: r.mean, y: r.cv }))} selected={district} onSelect={setDistrict} />
-        </Panel>
-        <Panel span={6} title={`Monsoon rainfall trend per decade, ${years[0]}–${years[years.length - 1]}`}>
-          <Rank label="Monsoon rainfall trend per decade" rows={reliab.map((r) => ({ key: r.key, name: r.name, value: r.trend }))} format={(v) => (v == null ? "no data" : `${signed(v, 1)} mm/dec`)} selected={district} onSelect={setDistrict} limit={12} />
-        </Panel>
-        <Panel span={12} title="Monsoon departure from normal, decade averages by district">
-          <HeatGrid label="Monsoon departure by district and decade" rows={depGrid} cols={decs.map((d) => `${d}s`)} kind="wetdry" breaks="diverging-symmetric" decimals={0} format={(v) => (v == null ? "no data" : `${signed(v, 1)}%`)} selected={district} onSelect={setDistrict} />
-        </Panel>
-      </Grid>
-
-      <Controls>
-        <Control label="Measure"><Select label="Measure" value={metricId} onChange={setMetric} options={ALL.map((x) => ({ value: x.id, label: x.short }))} /></Control>
-        <Control label="Year"><YearSlider value={year} years={years} onChange={setYear} /></Control>
-        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
-      </Controls>
-
       <Stats>
         <Stat label={`Monsoon ${year} · state average`} value={signed(mean(dep), 1)} unit="% vs normal" />
         <Stat label="Deficient or worse" value={catCount("deficient") + catCount("large deficient")} unit="districts" />
         <Stat label="In drought (SPI)" value={inDrought} unit="districts" />
         <Stat label="Driest district" value={driest ? driest.district : "—"} />
       </Stats>
+
+      {/* the options and everything they change, together */}
+      <Live>
+      <Controls>
+        <Control label="Measure"><Select label="Measure" value={metricId} onChange={setMetric} options={ALL.map((x) => ({ value: x.id, label: x.short }))} /></Control>
+        <Control label="Year"><YearSlider value={year} years={years} onChange={setYear} /></Control>
+        <Control label="District"><Select label="District" value={district ?? ""} onChange={(v) => setDistrict(v || null)} options={[{ value: "", label: "All districts" }, ...districts.map((d) => ({ value: d.lgd, label: d.name }))]} /></Control>
+      </Controls>
 
       <Grid>
         <Panel span={7} title={`${m.short}, ${year}`}>
@@ -149,6 +130,29 @@ function View({ rows, entry, onBack }: { rows: Row[]; entry: DashProps["entries"
               </table>
             </div>
           ) : <p className="dk-empty">No district selected.</p>}
+        </Panel>
+      </Grid>
+      </Live>
+
+      {/* the charts that stay the same */}
+      <Grid>
+        <Panel span={6} title="Monsoon category, every year">
+          <Bars label="Districts by monsoon category per year" x={years} highlight={year} onPick={(y) => setYear(+y)} height={240}
+            stacks={CATS.map((c, i) => ({ label: c, color: STOPS.category[i], values: years.map((y) => (byYear.get(y) ?? []).filter((r) => r.monsoon_category === c).length) }))} />
+        </Panel>
+        <Panel span={6} title="Districts in monsoon drought">
+          <Bars label="Districts in drought per year" x={years} highlight={year} onPick={(y) => setYear(+y)} height={240}
+            stacks={DROUGHT.map((c, i) => ({ label: c, color: STOPS.dry[i + 2], values: years.map((y) => (byYear.get(y) ?? []).filter((r) => r.monsoon_drought_class === c).length) }))} />
+        </Panel>
+        <Panel span={6} title="Monsoon size against reliability, by district">
+          <Scatter label="Average monsoon rainfall against its year-to-year variability" xLabel="Average Jun–Sep rainfall, mm" yLabel="Variability (CV), %" xFmt={(v) => fmt(v, 0)} yFmt={(v) => fmt(v, 0)}
+            points={reliab.map((r) => ({ key: r.key, name: r.name, x: r.mean, y: r.cv }))} selected={district} onSelect={setDistrict} />
+        </Panel>
+        <Panel span={6} title={`Monsoon rainfall trend per decade, ${years[0]}–${years[years.length - 1]}`}>
+          <Rank label="Monsoon rainfall trend per decade" rows={reliab.map((r) => ({ key: r.key, name: r.name, value: r.trend }))} format={(v) => (v == null ? "no data" : `${signed(v, 1)} mm/dec`)} selected={district} onSelect={setDistrict} limit={12} />
+        </Panel>
+        <Panel span={12} title="Monsoon departure from normal, decade averages by district">
+          <HeatGrid label="Monsoon departure by district and decade" rows={depGrid} cols={decs.map((d) => `${d}s`)} kind="wetdry" breaks="diverging-symmetric" decimals={0} format={(v) => (v == null ? "no data" : `${signed(v, 1)}%`)} selected={district} onSelect={setDistrict} />
         </Panel>
       </Grid>
     </DashShell>
