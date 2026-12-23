@@ -1048,7 +1048,7 @@ const tryMap = (L: any) => {
   return `<aside class="try-map" data-try-map aria-label="Three things to try on the map">`
     + `<p class="label try-head"><span>Try the map</span><span class="try-count" data-try-count>0 / 3</span></p>`
     + `<ol class="try-steps">`
-    + step('scroll', 'Scroll down to play through time', `${escapeHtml(f0.tick)} → ${escapeHtml(fN.tick)}, one frame per step`, `<span class="try-bar" aria-hidden="true"><i data-try-bar></i></span><span class="try-mouse" aria-hidden="true"><i></i></span>`)
+    + step('scroll', 'Scroll to move through time', `${escapeHtml(f0.tick)} → ${escapeHtml(fN.tick)}, one frame per step`, `<span class="try-bar" aria-hidden="true"><i data-try-bar></i></span><span class="try-mouse" aria-hidden="true"><i></i></span>`)
     + step('district', '<span data-try-hover>Hover over</span> a district', '<span data-try-hover-sub>Read its own tally, then and now</span>')
     + step('layer', 'Try switching to another layer', 'Rainfall and air quality are one click away')
     + `</ol>`
