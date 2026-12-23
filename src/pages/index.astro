@@ -1220,7 +1220,7 @@ const censusSlots: Record<string, string> = {
         </p>
       </div>
     </div>
-    <Fragment set:html={linkTicker(Object.entries(DASHBOARD_NAMES).map(([id, text]) => ({ text, href: u(`/dashboard?d=${id}`) })), "Dashboards")} />
+    <Fragment set:html={linkTicker(Object.entries(DASHBOARD_NAMES).map(([id, text]) => ({ text: text.replace(/\b[a-z]/g, (c) => c.toUpperCase()), href: u(`/dashboard?d=${id}`) })), "Dashboards")} />
   </section>
 
   <script is:inline>
@@ -1297,7 +1297,7 @@ const censusSlots: Record<string, string> = {
         <h2 id="h-india" class="display t-xl">Every state has its own story.</h2>
         <p class="t-lead measure">Numbers rarely mean much in isolation.<br />We are building an individual profile for every Indian state, covering climate resilience, energy, macroeconomic health and market activity, designed to be explored together rather than in silos.</p>
         <p class="t-lead measure">We are currently building Maharashtra's profile.</p>
-        <p class="soft measure one-ask">Need another state or district? <a href="mailto:namaste@bharatnomy.com">Tell us what you need</a>.</p>
+        <p class="soft measure one-ask">Need another state or district? <a href="#contact">Tell us what you need</a>.</p>
       </div>
       <figure class="one-map" data-sc-reveal="up" data-sc-reveal-at="0.04 0.3">
         <Fragment set:html={indiaSketch()} />
@@ -1376,11 +1376,10 @@ const censusSlots: Record<string, string> = {
   </section>
 
   <!-- ============================================================= COLOPHON -->
-  <section class="ch ch-colophon ch-tint" data-chapter="COLOPHON" aria-labelledby="h-colophon">
+  <section id="contact" class="ch ch-colophon ch-tint" data-chapter="COLOPHON" aria-labelledby="h-colophon">
     <div class="sheet colophon-sheet">
       <h2 id="h-colophon" class="visually-hidden">Colophon</h2>
       <p class="display t-l colophon-line">Bharatnomy is young, independent and building in the open. Write to us at <a href="mailto:namaste@bharatnomy.com">namaste@bharatnomy.com</a>.</p>
-      <p class="colophon-sub">We are building our first body of work in public, and we will email when research, datasets or dashboards go live, only when there is something real to share. Until then, browse the datasets.</p>
     </div>
   </section>
 
@@ -3830,6 +3829,7 @@ html:root .ch-title {
 .hard { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: var(--hair); }
 .hard li { display: grid; grid-template-columns: 44px 1fr; gap: var(--s-3); align-items: center; padding: var(--s-4) 0 var(--s-4) var(--s-4); border-bottom: var(--hair-soft); }
 .hard-n { color: var(--accent); }
+.hard strong { display: block; }   /* the explanation starts on its own line */
 .ground-ink .hl-mark path { fill: var(--accent-wash); }
 .ground-ink a { color: var(--accent) !important; }
 
@@ -3858,7 +3858,6 @@ html body .five-more .btn--primary { background: var(--ink); color: var(--paper)
 body main + .back { margin-top: 0; border-top: 0; }
 .colophon-sheet { row-gap: var(--s-5); }
 .colophon-line { grid-column: 1 / 11; max-width: 24ch; }
-.colophon-sub { grid-column: 1 / 7; max-width: 56ch; }
 .colophon-small { grid-column: 1 / -1; display: grid; gap: var(--s-1); margin-top: var(--s-5); border-top: var(--hair-soft); padding-top: var(--s-4); }
 
 /* ----------------------------------------------------------------- mobile */
@@ -3866,7 +3865,7 @@ body main + .back { margin-top: 0; border-top: 0; }
   .ch-title, .ch-one, .ch-four, .ch-five, .ch-colophon { padding-block: var(--s-8); }
   .title-h1, .title-sub,
   .one-text, .one-map, .four-title, .four-why, .four-lines,
-  .five-head, .five-who, .five-note, .five-more, .colophon-line, .colophon-sub { grid-column: 1 / -1; grid-row: auto; }
+  .five-head, .five-who, .five-note, .five-more, .colophon-line { grid-column: 1 / -1; grid-row: auto; }
   .title-h1 { font-size: clamp(2.2rem, 11.6vw, 5rem); }
   .title-mark { display: none; }
   .one-text { padding-top: 0; }
