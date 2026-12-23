@@ -81,7 +81,7 @@ const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.s
 @media (min-width: 900px) { .back-group + .back-group { padding-top: 25.6px; } }   /* About and Careers stay a little apart from the links above */
 .back-group a, .back a { color: var(--ink); }
 .back .stamp { border-color: var(--ink); }
-.back-text { display: grid; align-content: start; gap: var(--s-3); font-size: var(--t-small); max-width: 46ch; }
+.back-text { display: grid; align-self: center; gap: var(--s-3); font-size: var(--t-small); max-width: 46ch; }
 .stamp { display: inline-block; justify-self: start; border: var(--hair); padding: 5px 9px; transform: rotate(-1.5deg); margin-top: var(--s-2); }
 .stamp-link { color: inherit; text-decoration: none; }
 .stamp-link:hover { text-decoration: underline; }
@@ -89,7 +89,7 @@ const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.s
    it renders the same on every page, as it does on Dashboards */
 .back .back-mark { font-family: var(--f-brand, "Bricolage Grotesque", sans-serif); font-size: min(14.5vw, 14rem); line-height: 0.8; font-weight: 800; letter-spacing: -0.04em; text-transform: none; }
 .back .back-group ul.mono { font-family: var(--f-text); font-size: 1.0625rem; letter-spacing: 0; text-transform: none; }
-.back .back-text { font-family: var(--f-text); font-size: 0.9375rem; line-height: 1.6; }
+.back .back-text { font-family: var(--f-text); font-size: 1.125rem; line-height: 1.55; }
 .back .back-text .mono { font-family: var(--f-text); font-size: inherit; letter-spacing: 0; text-transform: none; }
 .back .label { font-family: var(--f-text); font-size: 0.84rem; letter-spacing: 0; }
 @media (max-width: 899px) {
