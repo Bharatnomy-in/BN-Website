@@ -1110,7 +1110,7 @@ const pageDescription = isIndex
 
         <section class="sheet dsx-table-sec" aria-labelledby="dsx-table-h">
           <div class="dsx-table-head">
-            <h2 id="dsx-table-h" class="display t-m">All {catalog.length} datasets</h2>
+            <h2 id="dsx-table-h" class="display t-m">All datasets</h2>
             <p class="soft">Each download is a zip with the CSV, the JSON and the README (source, method, columns). Licence: CC BY 4.0. <a href="#how-to-cite">How to cite</a>.</p>
           </div>
           <div class="dsx-search" role="search">
@@ -1134,7 +1134,7 @@ const pageDescription = isIndex
               <div id="dsx-suggestions" class="dsx-suggestions" role="listbox" hidden></div>
             </div>
             <p class="dsx-try" id="dsx-try"><span class="label soft">Try</span>{['heat wave', 'monsoon', 'air quality', 'power', 'CO2', 'solar', 'tap water', 'forest'].map((w) => <button type="button" class="dsx-try-word" data-dsx-try={w}>{w}</button>)}</p>
-            <p class="label soft dsx-count" aria-live="polite" data-dsx-count>Showing 5 of {catalog.length} datasets</p>
+            <p class="label soft dsx-count" aria-live="polite" data-dsx-count></p>
           </div>
           <div class="table-wrap">
             <table class="dense dsx-table" data-sortable>
@@ -1165,7 +1165,7 @@ const pageDescription = isIndex
               </tbody>
             </table>
           </div>
-          <p class="dsx-more"><button type="button" class="btn" data-dsx-all><span data-dsx-all-label>Show all {catalog.length} datasets</span></button></p>
+          <p class="dsx-more"><button type="button" class="btn" data-dsx-all><span data-dsx-all-label>Show all</span></button></p>
         </section>
 
         <section class="sheet dsx-graph-line" aria-label="How the datasets connect">
@@ -1449,7 +1449,7 @@ if (dsxQ) {
         }
 
         if (empty) empty.hidden = shown > 0;
-        if (count) count.textContent = searching ? `${shown} of ${rows.length} datasets match` : `Showing ${shown} of ${rows.length} datasets`;
+        if (count) count.textContent = searching ? `${shown} of ${rows.length} datasets match` : '';
         if (allBtn) allBtn.parentElement.hidden = searching || rows.length <= LIMIT;
     };
 
@@ -1554,7 +1554,7 @@ if (dsxQ) {
 
     allBtn?.addEventListener('click', () => {
         expanded = !expanded;
-        document.querySelector('[data-dsx-all-label]').textContent = expanded ? 'Show the first five' : `Show all ${rows.length} datasets`;
+        document.querySelector('[data-dsx-all-label]').textContent = expanded ? 'Show few' : 'Show all';
         apply();
     });
     document.querySelectorAll('[data-dsx-try]').forEach((b) => b.addEventListener('click', () => {
@@ -2125,6 +2125,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .dsx-suggestion-meta { font-family: var(--f-text); font-size: 0.65rem; color: var(--ink-soft); white-space: nowrap; }
 .dsx-suggestion-empty { padding: 14px; color: var(--ink-soft); font-size: 0.85rem; }
 .dsx-count { grid-column: 1 / -1; margin: 0; }
+.dsx-count:empty { display: none; }
 .dsx-table tr[hidden] { display: none; }
 .dsx-src { max-width: 26ch; }
 .dsx-zip { white-space: nowrap; }
