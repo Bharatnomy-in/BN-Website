@@ -1,6 +1,7 @@
 ---
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
+import { DATASET_TEXT, COLUMN_TEXT, plainText } from '../../config/dataset-text.mjs';
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -982,10 +983,10 @@ export function getStaticPaths() {
 const s = stats();
 const isIndex = Astro.params.slug == null;
 // All datasets (catalog), the five on the hanging line, and this page's entry.
-const catalog = s.catalog;
+const catalog = s.catalog.map((c) => ({ ...c, source: plainText(c.source), summary: plainText(c.summary) }));
 const featured = catalog.filter((c) => c.featured).sort((a, b) => a.featured! - b.featured!);
 const cat = catalog.find((c) => c.slug === Astro.params.slug);
-// Temperature and rainfall have the full page (map, trend); the rest a README page.
+// Every dataset page has the same parts; temperature and rainfall also get a map.
 const RICH = ['temperature', 'rainfall'];
 const isRich = !!cat && RICH.includes(cat.slug);
 // where a dataset leads: its dashboard (detailed analysis) and, if it maps well, the Atlas
@@ -995,7 +996,15 @@ const goButtons = (c: CatalogEntry, atlasHref?: string) => [
   c.dashboard ? button('Dashboard', { href: dashHref(c)!, primary: true }) : '',
   c.atlas ? button('Map', { href: atlasHref ?? u(`/atlas?dataset=${c.slug}`) }) : '',
 ].join('');
-const gr = cat && !isRich ? parseReadme(readme(cat.slug)) : null;
+// The page's words are in src/config/dataset-text.mjs; the columns come from the README.
+const text = cat ? (DATASET_TEXT as Record<string, { what: string; how: string[]; notes: string[]; source: { name: string; links: string[]; linkNames?: string[] } }>)[cat.slug] : null;
+if (cat && !text) throw new Error(`Add the text for "${cat.slug}" to src/config/dataset-text.mjs`);
+// one row per column: name, meaning, unit (some READMEs have only name and meaning)
+const columnRows = (cat ? tableRows(parseReadme(readme(cat.slug)).sections['Columns'] ?? '') : []).flatMap((c) =>
+  c[0].replace(/`/g, '').split(/,\s*/).map((name) => ({
+    name, unit: c.length > 2 ? c[2] : '',
+    meaning: (COLUMN_TEXT as Record<string, string>)[name] ?? plainText(c.length > 2 ? c[3] : c[1]),
+  })));
 const zipHref = (c: CatalogEntry) => u(`/data/${c.slug}/${c.folder}.zip`);
 const themes = [...new Set(catalog.map((c) => c.theme))];
 
@@ -1051,13 +1060,6 @@ const citeBlock = (c: CatalogEntry, id: string) => {
 // The fallback is used only while rendering the listing route. The detail
 // branch is not rendered there; dataset URLs are generated from getStaticPaths.
 const d = s.datasets.find((x) => x.slug === Astro.params.slug && RICH.includes(x.slug)) ?? s.datasets[0];
-const r = parseReadme(readme(d.slug));
-const sec = r.sections;
-const source = sec['Source'] ?? '';
-const scriptUrl = source.match(/\*\*Script:\*\*.*?\((https?:[^)]+)\)/)?.[1];
-const downloaded = source.match(/\*\*Downloaded:\*\*\s*(.+)/)?.[1]?.trim();
-const columns = tableRows(sec['Columns'] ?? '');
-const notes = bullets(sec['Notes from the warehouse'] ?? '');
 const meta = METRICS.find((m) => m.id === d.defaultMetric)!;
 const mf = metricFile(d.slug, d.defaultMetric);
 const latest = mf.years[mf.years.length - 1];
@@ -1065,17 +1067,11 @@ const vals = yearSlice(mf, latest) as Record<string, number>;
 const cls = classify({ kind: meta.scale as any, breaks: meta.breaks, values: Object.values(vals), decimals: meta.decimals, unit: meta.unit, fixed: meta.fixed });
 const colors = Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, cls.color(v)]));
 const vv = Object.values(vals).sort((a, b) => a - b);
-const isTemp = d.slug === 'temperature';
-const baseline: [number, number] = isTemp ? [1991, 2020] : [1971, 2020];
-const srcLine = `${d.source}, ${d.first_year}–${d.last_year} · District indices computed by Bharatnomy`;
 const atlas = u(`/atlas?dataset=${d.slug}&metric=${d.defaultMetric}&year=${latest}`);
-const ds = districts();
-const top = Object.entries(vals).sort((a, b) => b[1] - a[1])[0];
-const topName = ds.find((x) => x.lgd === top[0])?.name;
 const pageTitle = isIndex ? 'Datasets' : cat!.title;
 const pageDescription = isIndex
   ? `Cleaned, documented and free district-level datasets on India: ${catalog.length} for Maharashtra, from temperature and rainfall to air quality, power and forests.`
-  : isRich ? r.intro.split('\n')[0] : cat!.summary.split('\n')[0];
+  : text!.what;
 
 ---
 <!doctype html>
@@ -1185,108 +1181,32 @@ const pageDescription = isIndex
 
       </div>
       </>
-    ) : !isRich ? (
-      <>
+    ) : (
       <article class="lab sheet lab--plain">
         <header class="lab-head">
           <p class="label soft"><a href={u("/datasets")}>Datasets</a></p>
           <h1 class="display t-xl">{cat!.title}</h1>
-          <p class="label lab-cover">Maharashtra · {cat!.districts} {cat!.districts === 1 ? 'district' : 'districts'} · {cat!.period} · {cat!.lens}</p>
+          <p class="label lab-cover">Maharashtra · {cat!.level === 'state' ? 'State total' : `${cat!.districts} districts`} · {cat!.period}</p>
         </header>
 
         <div class="lab-main">
-          <p class="t-lead lab-summary" set:html={inline(cat!.summary)} />
-
-          <section class="lab-sec" aria-labelledby="g-what">
-            <h2 id="g-what" class="display t-m">What is in it</h2>
-            <p>{cat!.rows.toLocaleString('en-IN')} rows and {cat!.columns} columns, covering {cat!.districts} of Maharashtra's districts{cat!.period ? `, ${cat!.period}` : ''}.</p>
-            <Fragment set:html={block(gr!.sections['Where this comes from'] ?? '')} />
-          </section>
-
-          {(gr!.sections['How it is computed'] || gr!.sections['Bharatnomy calculation']) && (
-            <section class="lab-sec" aria-labelledby="g-how">
-              <h2 id="g-how" class="display t-m">How it is computed</h2>
-              <Fragment set:html={block(gr!.sections['How it is computed'] ?? gr!.sections['Bharatnomy calculation'] ?? '')} />
-            </section>
+          {isRich && (
+            <figure class="lab-map">
+              <Fragment set:html={sketchMap({title:`${meta.label}, ${latest}`, values:vals, range:[vv[0],vv[vv.length-1]], colors, unit:meta.unit, width:620, height:455, seedSalt:latest})} />
+              <Fragment set:html={legend({title:`${meta.short} · ${latest}${meta.unit && meta.unit !== 'SPI' ? ' · ' + meta.unit : ''}`, entries:cls.legend, seed:d.slug})} />
+              <figcaption class="source label">{meta.label}, {latest}</figcaption>
+            </figure>
           )}
-
-          <section class="lab-sec" aria-labelledby="g-cols">
-            <h2 id="g-cols" class="display t-m">Columns</h2>
-            <div class="table-wrap">
-              <table class="dense">
-                <thead><tr><th scope="col">Column</th><th scope="col">Meaning</th><th scope="col">Unit</th></tr></thead>
-                <tbody>{tableRows(gr!.sections['Columns'] ?? '').map((c) => <tr><td><code>{c[0].replace(/`/g, '')}</code></td><td set:html={inline(c[3] ?? '')} /><td class="mono">{c[2] || '–'}</td></tr>)}</tbody>
-              </table>
-            </div>
-          </section>
-
-          {bullets(gr!.sections['Notes from the warehouse'] ?? '').length > 0 && (
-            <section class="lab-sec" aria-labelledby="g-notes">
-              <h2 id="g-notes" class="display t-m">Notes and caveats</h2>
-              <ul>{bullets(gr!.sections['Notes from the warehouse'] ?? '').map((n) => <li set:html={inline(n)} />)}</ul>
-            </section>
-          )}
-
-          <section class="lab-sec" aria-labelledby="g-src">
-            <h2 id="g-src" class="display t-m">Source</h2>
-            <Fragment set:html={block(gr!.sections['Source'] ?? '')} />
-            <p>This release is built from the data repo at commit <a href={`${s.data.repo}/tree/${s.data.commit}/${cat!.path}`}><code>{s.data.short}</code></a> ({stampDate(s.data.date)}). Any change to the data or method will be listed here with its date.</p>
-          </section>
-
-          <section class="lab-sec" aria-labelledby="g-cite">
-            <h2 id="g-cite" class="display t-m">How to cite</h2>
-            <Fragment set:html={citeBlock(cat!, 'cite-' + cat!.slug)} />
-          </section>
-        </div>
-
-        <aside class="lab-side">
-          <div class="lab-side-inner">
-            <Fragment set:html={panel(`Coverage`, [
-              cat!.level === 'state' ? { label:'Geography', value:'Maharashtra', note:'State total' } : { label:'Districts', value:String(cat!.districts), note:'2011 boundaries' },
-              { label:'Period', value:cat!.period ?? '–' },
-              { label:'Rows', value:cat!.rows.toLocaleString('en-IN') },
-              { label:'Columns', value:String(cat!.columns) },
-              { label:'Licence', value:'CC BY 4.0' },
-            ], {tone:'clm'})} />
-            {(cat!.dashboard || inAtlas) && <div class="lab-go"><Fragment set:html={goButtons(cat!)} /></div>}
-            <div class="lab-dl">
-              <Fragment set:html={button(`Zip · CSV + JSON + README · ${cat!.zip_kb} KB`, {href:zipHref(cat!), download:true, primary:!cat!.dashboard})} />
-              <Fragment set:html={button(`CSV · ${cat!.csv_kb} KB`, {href:u(`/data/${cat!.slug}/${cat!.folder}.csv`), download:true})} />
-              <Fragment set:html={button(`JSON · ${cat!.json_kb} KB`, {href:u(`/data/${cat!.slug}/${cat!.folder}.json`), download:true})} />
-              <Fragment set:html={button("README (.md)", {href:u(`/data/${cat!.slug}/README.md`), download:true})} />
-            </div>
-            {cat!.source_url && <p class="lab-links mono"><a class="ext" href={cat!.source_url}>Original source</a></p>}
-          </div>
-        </aside>
-      </article>
-      </>
-    ) : (
-      <>
-      <article class="lab sheet">
-        <header class="lab-head">
-          <p class="label soft"><a href={u("/datasets")}>Datasets</a></p>
-          <h1 class="display t-xl">{d.title}</h1>
-          <p class="label lab-cover">Maharashtra · {d.districts} districts · {d.first_year}–{d.last_year} · {d.lens}</p>
-        </header>
-
-        <div class="lab-main">
-          <p class="t-lead lab-summary" set:html={inline(r.intro)} />
-
-          <figure class="lab-map">
-            <Fragment set:html={sketchMap({title:`${meta.label}, ${latest}`, values:vals, range:[vv[0],vv[vv.length-1]], colors, unit:meta.unit, width:620, height:455, seedSalt:latest})} />
-            <Fragment set:html={legend({title:`${meta.short} · ${latest}${meta.unit && meta.unit !== 'SPI' ? ' · ' + meta.unit : ''}`, entries:cls.legend, seed:d.slug})} />
-            <figcaption class="source label">Source: {srcLine} · {meta.label} · {latest} · {cat?.dashboard && <><a href={dashHref(cat)!}>Open in dashboard</a> · </>}<a href={atlas}>Open in Atlas</a></figcaption>
-          </figure>
 
           <section class="lab-sec" aria-labelledby="s-what">
-            <h2 id="s-what" class="display t-m">What is in it</h2>
-            <p>One row per district per year: {d.rows.toLocaleString('en-IN')} rows, {d.columns} columns, {d.districts} districts, {d.first_year} to {d.last_year}. In {latest}, the highest {meta.short.toLowerCase()} was in {topName}: {fmt(top[1], meta.decimals)}{meta.unit === '%' ? '%' : ' ' + meta.unit}.</p>
-            <Fragment set:html={block(source)} />
+            <h2 id="s-what" class="display t-m">What it is</h2>
+            <p set:html={inline(text!.what)} />
+            <p class="soft">{cat!.rows.toLocaleString('en-IN')} rows and {cat!.columns} columns.</p>
           </section>
 
           <section class="lab-sec" aria-labelledby="s-how">
             <h2 id="s-how" class="display t-m">How it is computed</h2>
-            <Fragment set:html={block(sec['How it is computed'] ?? '')} />
+            {text!.how.length > 1 ? <ul>{text!.how.map((t) => <li set:html={inline(t)} />)}</ul> : <p set:html={inline(text!.how[0])} />}
           </section>
 
           <section class="lab-sec" aria-labelledby="s-cols">
@@ -1294,25 +1214,20 @@ const pageDescription = isIndex
             <div class="table-wrap">
               <table class="dense">
                 <thead><tr><th scope="col">Column</th><th scope="col">Meaning</th><th scope="col">Unit</th></tr></thead>
-                <tbody>{columns.map((c) => <tr><td><code>{c[0].replace(/`/g, '')}</code></td><td set:html={inline(c[3] ?? '')} /><td class="mono">{c[2] || '–'}</td></tr>)}</tbody>
+                <tbody>{columnRows.map((c) => <tr><td class="col-name"><code set:html={c.name.replace(/_/g, '_<wbr>')} /></td><td set:html={inline(c.meaning)} /><td class="mono">{c.unit || '–'}</td></tr>)}</tbody>
               </table>
             </div>
           </section>
 
           <section class="lab-sec" aria-labelledby="s-notes">
             <h2 id="s-notes" class="display t-m">Notes and caveats</h2>
-            <ul>{notes.map((n) => <li set:html={inline(n)} />)}</ul>
+            <ul>{text!.notes.map((t) => <li set:html={inline(t)} />)}</ul>
           </section>
 
-          <section class="lab-sec" aria-labelledby="s-trend">
-            <h2 id="s-trend" class="display t-m">Over time</h2>
-            <Fragment set:html={trendFigure({caption:`35-district average · ${meta.label} · ${d.first_year}–${d.last_year}`, years:mf.years, series:[{label:'35-district average', values:mf.state_mean, style:'faint'}], rolling:10, baseline, highlight:latest, zeroLine:meta.breaks !== 'quantile', unit:meta.unit, decimals:meta.decimals, title:`${meta.label}, 35-district average`, width:720, height:250, source:srcLine, href:atlas})} />
-            <p class="soft lab-small">The 35-district average is a simple mean of the districts, not weighted by area. The blue line is the 10-year rolling mean; the shaded band is the {baseline[0]} to {baseline[1]} normal.</p>
-          </section>
-
-          <section class="lab-sec" aria-labelledby="s-changes">
-            <h2 id="s-changes" class="display t-m">Changes</h2>
-            <p>This release is built from the data repo at commit <a href={`${s.data.repo}/tree/${s.data.commit}/${d.path}`}><code>{s.data.short}</code></a> ({stampDate(s.data.date)}){downloaded && <>, from IMD files downloaded on {downloaded}</>}. Any change to the data or method will be listed here with its date.</p>
+          <section class="lab-sec" aria-labelledby="s-src">
+            <h2 id="s-src" class="display t-m">Source</h2>
+            <p>{text!.source.name}.</p>
+            <p>{text!.source.links.map((href, i) => <>{i > 0 && ' · '}<a class="ext" href={href}>{text!.source.linkNames?.[i] ?? 'Original data'}</a></>)}</p>
           </section>
 
           <section class="lab-sec" aria-labelledby="s-cite">
@@ -1323,32 +1238,15 @@ const pageDescription = isIndex
 
         <aside class="lab-side">
           <div class="lab-side-inner">
-            <Fragment set:html={panel(`Coverage`, [
-              { label:'Districts', value:String(d.districts), note:'2011 boundaries' },
-              { label:'Years', value:`${d.first_year}–${d.last_year}` },
-              { label:'Rows', value:d.rows.toLocaleString('en-IN') },
-              { label:'Columns', value:String(d.columns) },
-              { label:'Licence', value:'CC BY 4.0' },
-            ], {tone:'clm'})} />
-            <div class="lab-go"><Fragment set:html={goButtons(cat!, atlas)} /></div>
+            {(cat!.dashboard || inAtlas) && <div class="lab-go"><Fragment set:html={goButtons(cat!, isRich ? atlas : undefined)} /></div>}
             <div class="lab-dl">
               <Fragment set:html={button(`Zip · CSV + JSON + README · ${cat!.zip_kb} KB`, {href:zipHref(cat!), download:true, primary:!cat!.dashboard})} />
-              <Fragment set:html={button(`CSV · ${d.csv_kb} KB`, {href:u(`/data/${d.slug}/${d.folder}.csv`), download:true})} />
-              <Fragment set:html={button(`JSON · ${d.json_kb} KB`, {href:u(`/data/${d.slug}/${d.folder}.json`), download:true})} />
-              <Fragment set:html={button("README (.md)", {href:u(`/data/${d.slug}/README.md`), download:true})} />
-            </div>
-            <p class="lab-links mono"><a class="ext" href={d.sourceUrl}>Source: IMD gridded data</a>{scriptUrl && <><br /><a class="ext" href={scriptUrl}>Build script on GitHub</a></>}</p>
-            <div class="lab-notes">
-              <Fragment set:html={margin("Thane includes today's Palghar. The data uses 2011 boundaries, so we do too.", {label:"2011 boundaries"})} />
-              {isTemp
-                ? <Fragment set:html={margin("A 1-degree grid cell is about 110 km wide, so it smooths out the hottest afternoons. Heat wave counts are low and best read as a trend.", {label:"Grid smoothing"})} />
-                : <Fragment set:html={margin("IMD's grid gives Pune an exceptional 2005 (4,342 mm against a 1971 to 2020 average of 1,011 mm). We keep it as IMD published it.", {label:"Pune, 2005"})} />}
-              <Fragment set:html={margin("Mumbai City and Mumbai Suburban rest on very few grid cells, so their figures describe the surrounding area as much as the district.", {label:"Small districts"})} />
+              <Fragment set:html={button(`CSV · ${cat!.csv_kb} KB`, {href:u(`/data/${cat!.slug}/${cat!.folder}.csv`), download:true})} />
+              <Fragment set:html={button(`JSON · ${cat!.json_kb} KB`, {href:u(`/data/${cat!.slug}/${cat!.folder}.json`), download:true})} />
             </div>
           </div>
         </aside>
       </article>
-      </>
     )}
 
     </main>
@@ -2252,6 +2150,7 @@ table.dense, .md-table table { width: 100%; border-collapse: collapse; font-size
 .lab-sec p { margin: 0; }
 .lab-sec .table-wrap, .lab-sec .md-table { max-width: none; }
 .lab-small { font-size: var(--t-small); }
+.lab-sec .col-name { min-width: 8.5rem; overflow-wrap: break-word; }
 .cite-wrap { display: grid; gap: var(--s-4); }
 .cite-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0; color: var(--ink-soft); }
 .cite-select { appearance: none; min-height: 40px; min-width: 9rem; padding: 6px 32px 6px 12px; border: var(--hair); border-radius: 0; color: var(--ink); font-weight: 500; cursor: pointer;
