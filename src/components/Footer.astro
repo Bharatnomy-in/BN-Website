@@ -1,4 +1,6 @@
 ---
+import Analytics from './Analytics.astro';
+
 interface Props {
   stats?: {
     data?: {
@@ -41,6 +43,7 @@ const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.s
           <ul class="mono">
             <li><a href={u('/about')}>About</a></li>
             <li><a href={u('/careers')}>Careers</a></li>
+            <li><a href={u('/privacy')}>Privacy</a></li>
           </ul>
         </div>
       </nav>
@@ -51,6 +54,7 @@ const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.s
     </div>
   </div>
 </footer>
+<Analytics />
 <style is:global>
 /* ------------------------------------------------------------------ Footer */
 .back {

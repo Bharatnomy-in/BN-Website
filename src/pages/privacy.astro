@@ -1,0 +1,89 @@
+---
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+const u = (p: string) => (/^(https?:|mailto:|#|data:)/.test(p) ? p : BASE + (p.startsWith('/') ? p : `/${p}`));
+const pageDescription = 'What bharatnomy.com counts about visits, and how to change your choice.';
+---
+<!doctype html>
+<html lang="en" data-base={BASE}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy · Bharatnomy</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href={u('/favicon.png')} type="image/png" />
+    <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
+    <meta name="theme-color" content="#E5EAE2" />
+  </head>
+  <body data-base={BASE}>
+    <a class="pv-skip" href="#main">Skip to content</a>
+    <Navbar />
+    <main id="main">
+      <header class="pv-head"><h1 class="display">Privacy</h1></header>
+      <div class="pv-body">
+        <h2>What we count</h2>
+        <p>If you accept, Google Analytics tells us which pages, dashboards and datasets people open and download, how they found us, their approximate location (such as city and country), and the kind of device and browser they use. We use this only to improve the site. We do not use it for advertising.</p>
+
+        <h2>If you decline</h2>
+        <p>Google Analytics is not loaded and your visit is not counted. Everything on the site works the same.</p>
+
+        <h2>Cookies and saved settings</h2>
+        <p>Google Analytics sets cookies whose names start with _ga, which can last up to two years. Google processes this information on our behalf, and may do so outside India. Your browser also remembers your cookie choice and settings such as dark mode. Those stay on your device.</p>
+
+        <h2>Hosting</h2>
+        <p>The site is hosted on GitHub Pages. GitHub may log visitors' IP addresses for security, whatever you choose here.</p>
+
+        <h2>Your choice</h2>
+        <p data-ck-state role="status"></p>
+        <div class="ck-actions pv-actions">
+          <button type="button" data-ck-set="yes">Accept</button>
+          <button type="button" data-ck-set="no">Decline</button>
+        </div>
+
+        <h2>Questions</h2>
+        <p>Write to <a href="mailto:namaste@bharatnomy.com">namaste@bharatnomy.com</a>.</p>
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>
+<style is:global>
+  :root {
+    --paper: #E5EAE2; --paper-raised: #F6F8F4;
+    --ink: #16181C; --ink-soft: #4C535C; --ink-faint: rgba(22, 24, 28, 0.32);
+    --accent: #2346C7; --lens-eqt: #3F5F8F; --tint-eqt: #DCE4EE;
+    --f-display: "Bricolage Grotesque", Arial, sans-serif;
+    --f-text: "IBM Plex Sans", Arial, "Helvetica Neue", sans-serif;
+    --t-label: 0.84rem; --t-small: 0.9375rem;
+    --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 40px; --s-8: 56px; --s-9: 80px;
+    --dot: rgba(22, 24, 28, 0.20);
+    --gutter: clamp(16px, 4vw, 40px); --page-max: 1440px;
+    --hair: 1px solid var(--ink); --hair-soft: 1px solid var(--ink-faint);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-synthesis-weight: none; }
+  body {
+    margin: 0; min-height: 100vh; overflow-x: hidden;
+    font-family: var(--f-text); font-size: 1.0625rem; line-height: 1.6; color: var(--ink);
+    background-color: var(--paper);
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+    background-size: 20px 20px; background-position: -1px -1px;
+  }
+  body p, body ul { margin: 0; }
+  button { font: inherit; color: inherit; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .label { font-family: var(--f-text); font-size: var(--t-label); }
+  .display { font-family: var(--f-display); }
+  .pv-skip { position: absolute; left: -999px; top: 8px; z-index: 200; padding: 10px 14px; background: var(--ink); color: var(--paper); }
+  .pv-skip:focus { left: 8px; }
+  .pv-head { background: var(--tint-eqt); padding: var(--s-8) max(var(--gutter), calc((100vw - var(--page-max)) / 2 + var(--gutter))) var(--s-6); }
+  .pv-head h1 { margin: 0 0 -0.06em -0.05em; font-weight: 800; font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.95; }
+  .pv-body { max-width: var(--page-max); margin-inline: auto; padding: var(--s-7) var(--gutter) 0; }
+  .pv-body > * { max-width: 66ch; }
+  .pv-body h2 { margin: var(--s-7) 0 var(--s-2); font-family: var(--f-display); font-weight: 800; font-size: 1.5rem; line-height: 1.15; }
+  .pv-body h2:first-child { margin-top: 0; }
+  .pv-actions { max-width: 20rem; margin-top: var(--s-4); }
+</style>
