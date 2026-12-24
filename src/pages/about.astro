@@ -1032,6 +1032,31 @@ const pageDescription = "Bharatnomy is an independent research firm studying Ind
           </div>
         ))}
       </div>
+      <script is:inline>
+// Every visit deals the people out to the six places on the board in a new order. The places keep
+// their own tilt, paper and tape, so the board always looks composed; only who sits where changes.
+(() => {
+  const slots = [...document.querySelectorAll('.board .note')];
+  const cols = [...document.querySelectorAll('.board-col')];
+  if (slots.length < 2) return;
+  const deal = () => {
+    const people = slots.map((n) => ({ h: n.offsetHeight, parts: [...n.childNodes] }));
+    let best = null, bestGap = Infinity;
+    for (let t = 0; t < 30; t++) {
+      const order = [...people];
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      // three long notes on one side would leave a hole on the other: deal again
+      const sums = cols.map((c) => order.reduce((a, o, i) => a + (c.contains(slots[i]) ? o.h : 0), 0));
+      const gap = Math.max(...sums) - Math.min(...sums);
+      if (gap < bestGap) { best = order; bestGap = gap; }
+      if (gap < 130) break;
+    }
+    slots.forEach((n, i) => n.replaceChildren(...best[i].parts));
+  };
+  deal();
+  addEventListener('pageshow', (e) => { if (e.persisted) deal(); });   // also when coming back with the Back button
+})();
+      </script>
     </section>
   </div>
 
